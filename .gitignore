@@ -18,14 +18,16 @@ dist/
 build/
 out/
 *.tsbuildinfo
-*.js
-*.js.map
-*.d.ts
-*.d.ts.map
+# Only ignore compiled JS/TS files in src directory
+src/**/*.js
+src/**/*.js.map
+src/**/*.d.ts
+src/**/*.d.ts.map
 # Keep config files
 !vitest.config.ts
 !.eslintrc.js
 !jest.config.js
+!tsconfig.json
 
 # ============================
 # Testing & Coverage
@@ -55,13 +57,20 @@ secrets/
 # ============================
 # IDE & Editors
 # ============================
-# VSCode
+# VSCodium
+.vscodium/*
+!.vscodium/settings.json
+!.vscodium/tasks.json
+!.vscodium/launch.json
+!.vscodium/extensions.json
+*.code-workspace
+
+# VSCode (if anyone uses it)
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-*.code-workspace
 
 # IntelliJ/WebStorm
 .idea/
@@ -80,7 +89,6 @@ secrets/
 .netrwhist
 
 # Emacs
-*~
 \#*\#
 .\#*
 
@@ -210,8 +218,10 @@ examples/*.tmp.md
 sessions/
 *.session.json
 
-.claude/
-.claude/**/*
-
-CLAUDE.md
+# MCP configuration (local)
 .mcp.json
+.claude/*
+CLAUDE.md
+
+.vscodium/*
+.husky/

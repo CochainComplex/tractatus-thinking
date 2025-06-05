@@ -95,6 +95,15 @@ The Wittgenstein Thinking MCP Server analyzes concepts using Ludwig Wittgenstein
 
 **Think of it as:** Sequential thinking answers "HOW?", Wittgenstein thinking answers "WHAT IS?"
 
+### 🔄 Perfect Drop-In Replacement for Sequential Thinking
+
+This tool can be used alongside or instead of sequential thinking:
+- **Before implementation:** Use Wittgenstein to understand "What IS the problem?"
+- **When stuck:** Switch from "How do I...?" to "What IS...?" 
+- **For architecture:** Understand requirements before designing solutions
+
+See [USAGE-AS-SEQUENTIAL-REPLACEMENT.md](./USAGE-AS-SEQUENTIAL-REPLACEMENT.md) for complete workflow integration guide.
+
 ## 🔧 Local Testing Methods
 
 ### Method 1: Run the Test Suite (Recommended)

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "analyze": {
+      "command": "node",
+      "args": ["/absolute/path/to/wittgenstein-thinking/dist/index.js"],
+      "env": {
+        "NODE_ENV": "production"
+      }
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/mcp-server-sequential-thinking"],
+      "env": {}
+    }
+  }
+}

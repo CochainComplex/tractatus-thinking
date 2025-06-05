@@ -87,6 +87,14 @@
       "dependencies": ["10-final-testing"],
       "status": "completed",
       "validation": "test -f README.md && grep -q 'tractatus_think' README.md"
+    },
+    {
+      "id": "12-sequential-replacement",
+      "file": "usage/12-sequential-replacement.md",
+      "name": "Sequential Thinking Drop-In Replacement",
+      "dependencies": ["11-documentation"],
+      "status": "completed",
+      "validation": "test -f claude-config-simple.json && test -f USAGE-AS-SEQUENTIAL-REPLACEMENT.md && grep -q 'Golden Rule' USAGE-AS-SEQUENTIAL-REPLACEMENT.md"
     }
   ]
 }

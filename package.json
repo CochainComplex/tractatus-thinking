@@ -8,6 +8,10 @@
     "wittgenstein-thinking": "dist/index.js"
   },
   "scripts": {
+    "start": "bash project-tasks/_check-status.sh",
+    "onboard": "cat project-tasks/CLAUDE_ONBOARDING.md",
+    "status": "bash project-tasks/_check-status.sh",
+    "tasks": "cat project-tasks/_manager.md",
     "dev": "tsx watch src/index.ts",
     "build": "tsup src/index.ts --format esm --dts --clean --shims",
     "test": "vitest",

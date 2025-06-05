@@ -1,0 +1,92 @@
+{
+  "tasks": [
+    {
+      "id": "01-types",
+      "file": "foundation/01-types.md",
+      "name": "Complete Type Definitions",
+      "dependencies": [],
+      "status": "completed",
+      "validation": "tsc --noEmit && test -f src/types/index.ts"
+    },
+    {
+      "id": "02-interfaces",
+      "file": "foundation/02-interfaces.md",
+      "name": "Extend Core Interfaces",
+      "dependencies": ["01-types"],
+      "status": "pending",
+      "validation": "tsc --noEmit"
+    },
+    {
+      "id": "03-convert-tests",
+      "file": "testing/03-convert-tests.md",
+      "name": "Convert .todo() Tests to Real Tests",
+      "dependencies": ["01-types", "02-interfaces"],
+      "status": "pending",
+      "validation": "npm test 2>&1 | grep -E '(failing|fail)'"
+    },
+    {
+      "id": "04-test-philosophy",
+      "file": "testing/04-test-philosophy.md",
+      "name": "Add Philosophy-Specific Tests",
+      "dependencies": ["03-convert-tests"],
+      "status": "pending",
+      "validation": "npm run test:philosophy"
+    },
+    {
+      "id": "05-core-engine",
+      "file": "implementation/05-core-engine.md",
+      "name": "Implement TractusEngine Core",
+      "dependencies": ["03-convert-tests"],
+      "status": "pending",
+      "validation": "test -f src/tractatus/engine.ts && npm test -- tractatus-engine"
+    },
+    {
+      "id": "06-utilities",
+      "file": "implementation/06-utilities.md",
+      "name": "Build Utility Modules",
+      "dependencies": ["05-core-engine"],
+      "status": "pending",
+      "validation": "test -f src/utils/silence-detector.ts && test -f src/utils/numbering-system.ts"
+    },
+    {
+      "id": "07-handlers",
+      "file": "implementation/07-handlers.md",
+      "name": "Create MCP Tool Handlers",
+      "dependencies": ["05-core-engine", "06-utilities"],
+      "status": "pending",
+      "validation": "test -f src/handlers/tractatus_think.ts && test -f src/handlers/navigate.ts && test -f src/handlers/export.ts"
+    },
+    {
+      "id": "08-mcp-server",
+      "file": "integration/08-mcp-server.md",
+      "name": "Configure MCP Server Integration",
+      "dependencies": ["07-handlers"],
+      "status": "pending",
+      "validation": "npm run build && node dist/index.js --help"
+    },
+    {
+      "id": "09-validation",
+      "file": "integration/09-validation.md",
+      "name": "Test MCP Integration",
+      "dependencies": ["08-mcp-server"],
+      "status": "pending",
+      "validation": "claude mcp add . --scope local && claude mcp list | grep wittgenstein"
+    },
+    {
+      "id": "10-final-testing",
+      "file": "completion/10-final-testing.md",
+      "name": "Comprehensive Testing",
+      "dependencies": ["09-validation"],
+      "status": "pending",
+      "validation": "npm test && npm run test:coverage | grep -E '(80|9[0-9])%'"
+    },
+    {
+      "id": "11-documentation",
+      "file": "completion/11-documentation.md",
+      "name": "Final Documentation",
+      "dependencies": ["10-final-testing"],
+      "status": "pending",
+      "validation": "test -f README.md && grep -q 'tractatus_think' README.md"
+    }
+  ]
+}

@@ -61,7 +61,7 @@
       "file": "integration/08-mcp-server.md",
       "name": "Configure MCP Server Integration",
       "dependencies": ["07-handlers"],
-      "status": "pending",
+      "status": "completed",
       "validation": "npm run build && node dist/index.js --help"
     },
     {

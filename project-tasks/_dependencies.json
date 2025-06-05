@@ -13,7 +13,7 @@
       "file": "foundation/02-interfaces.md",
       "name": "Extend Core Interfaces",
       "dependencies": ["01-types"],
-      "status": "pending",
+      "status": "completed",
       "validation": "tsc --noEmit"
     },
     {
@@ -36,7 +36,7 @@
       "id": "05-core-engine",
       "file": "implementation/05-core-engine.md",
       "name": "Implement TractusEngine Core",
-      "dependencies": ["03-convert-tests"],
+      "dependencies": ["06-utilities"],
       "status": "pending",
       "validation": "test -f src/tractatus/engine.ts && npm test -- tractatus-engine"
     },
@@ -44,7 +44,7 @@
       "id": "06-utilities",
       "file": "implementation/06-utilities.md",
       "name": "Build Utility Modules",
-      "dependencies": ["05-core-engine"],
+      "dependencies": ["01-types", "02-interfaces"],
       "status": "completed",
       "validation": "test -f src/utils/silence-detector.ts && test -f src/utils/numbering-system.ts"
     },

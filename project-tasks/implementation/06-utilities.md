@@ -1,7 +1,7 @@
 # Task 06: Build Utility Modules ✅
 
 **Status:** Complete  
-**Dependencies:** `05-core-engine.md` completed  
+**Dependencies:** `01-types.md` and `02-interfaces.md` completed  
 **Estimated Time:** 35 minutes  
 **Priority:** Critical
 

@@ -37,7 +37,7 @@
       "file": "implementation/05-core-engine.md",
       "name": "Implement TractusEngine Core",
       "dependencies": ["06-utilities"],
-      "status": "pending",
+      "status": "completed",
       "validation": "test -f src/tractatus/engine.ts && npm test -- tractatus-engine"
     },
     {

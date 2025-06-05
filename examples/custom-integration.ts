@@ -9,7 +9,7 @@
  * 5. Research data processing pipeline
  */
 
-import { WittgensteinClient } from './basic-usage.js';
+import { WittgensteinClient, isTextContent } from './basic-usage.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
@@ -72,11 +72,15 @@ class PhilosophicalKnowledgeBase {
       });
 
       if (thinkResult.isError) {
-        console.log(`❌ Failed to analyze ${concept}: ${thinkResult.content[0].text}`);
+        const errorContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+          thinkResult.content[0].text : 'Unknown error';
+        console.log(`❌ Failed to analyze ${concept}: ${errorContent}`);
         return;
       }
 
-      const sessionId = this.extractSessionId(thinkResult.content[0].text);
+      const responseContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+        thinkResult.content[0].text : '';
+      const sessionId = this.extractSessionId(responseContent);
       if (!sessionId) {
         console.log(`❌ Could not extract session ID for ${concept}`);
         return;
@@ -95,14 +99,16 @@ class PhilosophicalKnowledgeBase {
       }
 
       // Parse the analysis
-      const jsonMatch = exportResult.content[0].text.match(/```json\n([\s\S]*?)\n```/);
+      const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
+        exportResult.content[0].text : '';
+      const jsonMatch = exportContent.match(/```json\n([\s\S]*?)\n```/);
       if (!jsonMatch) {
         console.log(`❌ Could not parse JSON for ${concept}`);
         return;
       }
 
       const analysisData = JSON.parse(jsonMatch[1]);
-      const silenceBoundary = thinkResult.content[0].text.includes('SILENCE BOUNDARY');
+      const silenceBoundary = responseContent.includes('SILENCE BOUNDARY');
 
       // Create knowledge node
       const node: KnowledgeNode = {
@@ -152,8 +158,8 @@ class PhilosophicalKnowledgeBase {
     const words1 = new Set(node1.definition.toLowerCase().match(/\b\w+\b/g) || []);
     const words2 = new Set(node2.definition.toLowerCase().match(/\b\w+\b/g) || []);
     
-    const intersection = new Set([...words1].filter(x => words2.has(x)));
-    const union = new Set([...words1, ...words2]);
+    const intersection = new Set(Array.from(words1).filter(x => words2.has(x)));
+    const union = new Set([...Array.from(words1), ...Array.from(words2)]);
     
     const similarity = intersection.size / union.size;
 
@@ -200,9 +206,13 @@ class PhilosophicalKnowledgeBase {
     console.log(`💾 Knowledge base exported to ${filename}`);
   }
 
+  getConcept(concept: string): KnowledgeNode | undefined {
+    return this.nodes.get(concept);
+  }
+
   private extractSessionId(text: string): string | null {
     const match = text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
-    return match ? match[1] : null;
+    return match?.[1] ?? null;
   }
 }
 
@@ -259,7 +269,7 @@ class PhilosophicalChatbot {
     const concept = this.extractConcept(question);
     
     // Check if we already have this concept in our knowledge base
-    const existingNode = this.knowledgeBase.nodes.get(concept);
+    const existingNode = this.knowledgeBase.getConcept(concept);
     if (existingNode) {
       const related = this.knowledgeBase.findRelatedConcepts(concept, 3);
       return this.formatConceptualResponse(existingNode, related);
@@ -273,11 +283,15 @@ class PhilosophicalChatbot {
     });
 
     if (thinkResult.isError) {
-      return `I encountered difficulties analyzing this concept: ${thinkResult.content[0].text}`;
+      const errorContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+        thinkResult.content[0].text : 'Unknown error';
+      return `I encountered difficulties analyzing this concept: ${errorContent}`;
     }
 
     // Format the response
-    return this.formatAnalysisResponse(thinkResult.content[0].text, question);
+    const responseContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+      thinkResult.content[0].text : '';
+    return this.formatAnalysisResponse(responseContent, question);
   }
 
   private async handleGeneralQuestion(question: string): Promise<string> {
@@ -401,10 +415,14 @@ class EducationalContentGenerator {
     });
 
     if (thinkResult.isError) {
-      return { error: thinkResult.content[0].text };
+      const errorContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+        thinkResult.content[0].text : 'Unknown error';
+      return { error: errorContent };
     }
 
-    const sessionId = this.extractSessionId(thinkResult.content[0].text);
+    const responseContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+      thinkResult.content[0].text : '';
+    const sessionId = this.extractSessionId(responseContent);
     if (!sessionId) {
       return { error: "Could not extract session ID" };
     }
@@ -420,10 +438,13 @@ class EducationalContentGenerator {
       return { error: "Export failed" };
     }
 
+    const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
+      exportResult.content[0].text : '';
+    
     return {
       level,
       concept,
-      content: exportResult.content[0].text,
+      content: exportContent,
       sessionId,
       interactive: level === 'advanced' // Advanced level gets interactive navigation
     };
@@ -432,7 +453,7 @@ class EducationalContentGenerator {
   async exportLearningPath(learningPath: Map<string, any>, outputDir: string): Promise<void> {
     await fs.mkdir(outputDir, { recursive: true });
 
-    for (const [level, content] of learningPath) {
+    for (const [level, content] of Array.from(learningPath)) {
       if (!content.error) {
         const filename = path.join(outputDir, `${content.concept}-${level}.md`);
         await fs.writeFile(filename, content.content);
@@ -443,7 +464,7 @@ class EducationalContentGenerator {
 
   private extractSessionId(text: string): string | null {
     const match = text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
-    return match ? match[1] : null;
+    return match?.[1] ?? null;
   }
 }
 

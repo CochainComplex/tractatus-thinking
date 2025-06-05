@@ -9,7 +9,7 @@
  * 5. Data processing and comparison
  */
 
-import { WittgensteinClient } from './basic-usage.js';
+import { WittgensteinClient, isTextContent } from './basic-usage.js';
 
 interface AnalysisResult {
   sessionId: string;
@@ -55,12 +55,16 @@ class AdvancedWittgensteinAnalyzer {
         });
 
         if (thinkResult.isError) {
-          console.log(`❌ ${style} analysis failed: ${thinkResult.content[0].text}`);
+          const errorContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+            thinkResult.content[0].text : 'Unknown error';
+          console.log(`❌ ${style} analysis failed: ${errorContent}`);
           continue;
         }
 
         // Extract session ID
-        const sessionId = this.extractSessionId(thinkResult.content[0].text);
+        const responseContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+          thinkResult.content[0].text : '';
+        const sessionId = this.extractSessionId(responseContent);
         if (!sessionId) {
           console.log(`❌ Could not extract session ID for ${style} analysis`);
           continue;
@@ -79,14 +83,16 @@ class AdvancedWittgensteinAnalyzer {
         }
 
         // Parse JSON export
-        const jsonMatch = exportResult.content[0].text.match(/```json\n([\s\S]*?)\n```/);
+        const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
+          exportResult.content[0].text : '';
+        const jsonMatch = exportContent.match(/```json\n([\s\S]*?)\n```/);
         if (!jsonMatch) {
           console.log(`❌ Could not parse JSON for ${style} analysis`);
           continue;
         }
 
         const analysisData = JSON.parse(jsonMatch[1]);
-        const silenceBoundaries = thinkResult.content[0].text.includes('SILENCE BOUNDARY');
+        const silenceBoundaries = responseContent.includes('SILENCE BOUNDARY');
 
         results.push({
           sessionId,
@@ -122,11 +128,15 @@ class AdvancedWittgensteinAnalyzer {
       });
 
       if (rootResult.isError) {
-        throw new Error(`Failed to navigate to root: ${rootResult.content[0].text}`);
+        const errorContent = Array.isArray(rootResult.content) && isTextContent(rootResult.content[0]) ? 
+          rootResult.content[0].text : 'Unknown error';
+        throw new Error(`Failed to navigate to root: ${errorContent}`);
       }
 
       // Extract current proposition info
-      const rootInfo = this.parseNavigationResult(rootResult.content[0].text);
+      const rootContent = Array.isArray(rootResult.content) && isTextContent(rootResult.content[0]) ? 
+        rootResult.content[0].text : '';
+      const rootInfo = this.parseNavigationResult(rootContent);
       exploredPropositions.set("1", rootInfo);
 
       // Systematically explore all propositions
@@ -146,7 +156,9 @@ class AdvancedWittgensteinAnalyzer {
         });
 
         if (!navResult.isError) {
-          const propInfo = this.parseNavigationResult(navResult.content[0].text);
+          const navContent = Array.isArray(navResult.content) && isTextContent(navResult.content[0]) ? 
+            navResult.content[0].text : '';
+          const propInfo = this.parseNavigationResult(navContent);
           exploredPropositions.set(current, propInfo);
           visited.add(current);
 
@@ -188,11 +200,15 @@ class AdvancedWittgensteinAnalyzer {
         });
 
         if (thinkResult.isError) {
-          console.log(`❌ Failed to analyze "${concept}": ${thinkResult.content[0].text}`);
+          const errorContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+            thinkResult.content[0].text : 'Unknown error';
+          console.log(`❌ Failed to analyze "${concept}": ${errorContent}`);
           continue;
         }
 
-        const sessionId = this.extractSessionId(thinkResult.content[0].text);
+        const responseContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
+          thinkResult.content[0].text : '';
+        const sessionId = this.extractSessionId(responseContent);
         if (!sessionId) {
           console.log(`❌ Could not extract session ID for "${concept}"`);
           continue;
@@ -206,10 +222,12 @@ class AdvancedWittgensteinAnalyzer {
         });
 
         if (!exportResult.isError) {
-          const jsonMatch = exportResult.content[0].text.match(/```json\n([\s\S]*?)\n```/);
+          const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
+            exportResult.content[0].text : '';
+          const jsonMatch = exportContent.match(/```json\n([\s\S]*?)\n```/);
           if (jsonMatch) {
             const analysisData = JSON.parse(jsonMatch[1]);
-            const silenceBoundaries = thinkResult.content[0].text.includes('SILENCE BOUNDARY');
+            const silenceBoundaries = responseContent.includes('SILENCE BOUNDARY');
 
             conceptMap.set(concept, {
               sessionId,
@@ -257,7 +275,7 @@ class AdvancedWittgensteinAnalyzer {
   // Helper methods
   private extractSessionId(text: string): string | null {
     const match = text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
-    return match ? match[1] : null;
+    return match?.[1] ?? null;
   }
 
   private parseNavigationResult(text: string): any {
@@ -266,14 +284,14 @@ class AdvancedWittgensteinAnalyzer {
     
     // Extract current position
     const positionMatch = text.match(/Current Position: (.+)/);
-    if (positionMatch) {
+    if (positionMatch?.[1]) {
       info.position = positionMatch[1];
     }
 
     // Extract children if mentioned
     const childrenMatch = text.match(/Down to children:\*\*\s*(.*)/);
-    if (childrenMatch) {
-      info.children = childrenMatch[1].split(',').map(s => s.trim());
+    if (childrenMatch?.[1]) {
+      info.children = childrenMatch[1].split(',').map((s: string) => s.trim());
     } else {
       info.children = [];
     }
@@ -331,7 +349,7 @@ async function advancedAnalysisExample() {
       console.log(`   - Analyses completed: ${comparativeResults.length}/3`);
       
       // Find common themes
-      const themes = analyzer.findCommonThemes(comparativeResults);
+      analyzer.findCommonThemes(comparativeResults);
       
       // Deep exploration of the most comprehensive analysis
       const mostComprehensive = comparativeResults.reduce((prev, current) => 
@@ -353,7 +371,7 @@ async function advancedAnalysisExample() {
     // 3. Cross-concept analysis
     if (conceptMap.size > 1) {
       const conceptResults = Array.from(conceptMap.values());
-      const crossThemes = analyzer.findCommonThemes(conceptResults);
+      analyzer.findCommonThemes(conceptResults);
       console.log(`   - Cross-concept themes identified`);
     }
 

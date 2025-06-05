@@ -96,11 +96,15 @@ describe('Full Philosophical Analysis Workflow', () => {
       expect(jsonContent).toHaveProperty('id');
       expect(jsonContent).toHaveProperty('topic');
       expect(jsonContent).toHaveProperty('propositions');
-      expect(jsonContent.propositions['1']).toBeDefined();
+      // Find root proposition in array format
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      const rootProp = jsonContent.propositions.find((p: { number: string }) => p.number === '1');
+      expect(rootProp).toBeDefined();
+      if (!rootProp) return; // Type guard
 
       // Verify complete workflow data integrity
       expect(jsonContent.topic).toBe('What is truth?');
-      expect(Object.keys(jsonContent.propositions).length).toBeGreaterThan(0);
+      expect(jsonContent.propositions.length).toBeGreaterThan(0);
     });
 
     it('should handle complex multi-step philosophical exploration', async () => {

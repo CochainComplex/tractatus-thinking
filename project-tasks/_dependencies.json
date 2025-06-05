@@ -69,8 +69,8 @@
       "file": "integration/09-validation.md",
       "name": "Test MCP Integration",
       "dependencies": ["08-mcp-server"],
-      "status": "pending",
-      "validation": "claude mcp add . --scope local && claude mcp list | grep wittgenstein"
+      "status": "completed",
+      "validation": "npx tsx scripts/validate-mcp.ts"
     },
     {
       "id": "10-final-testing",

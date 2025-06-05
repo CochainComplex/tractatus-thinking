@@ -92,7 +92,22 @@ export class SilenceDetector {
   }
 
   private checkPhilosophicalBoundaries(lowerContent: string): SilenceDetectionResult {
-    // Check for ethical boundaries
+    const ethicalResult = this.checkEthicalBoundary(lowerContent);
+    if (ethicalResult.triggered) return ethicalResult;
+
+    const metaphysicalResult = this.checkMetaphysicalBoundary(lowerContent);
+    if (metaphysicalResult.triggered) return metaphysicalResult;
+
+    const aestheticResult = this.checkAestheticBoundary(lowerContent);
+    if (aestheticResult.triggered) return aestheticResult;
+
+    const mysticalResult = this.checkMysticalBoundary(lowerContent);
+    if (mysticalResult.triggered) return mysticalResult;
+
+    return { triggered: false, reason: '' };
+  }
+
+  private checkEthicalBoundary(lowerContent: string): SilenceDetectionResult {
     if (this.containsTerms(lowerContent, this.ethicalTerms)) {
       return this.createBoundaryResult(
         'ethical',
@@ -100,8 +115,10 @@ export class SilenceDetector {
         'Ethics are transcendental. (Tractatus 6.421)'
       );
     }
+    return { triggered: false, reason: '' };
+  }
 
-    // Check for metaphysical boundaries
+  private checkMetaphysicalBoundary(lowerContent: string): SilenceDetectionResult {
     if (this.containsTerms(lowerContent, this.metaphysicalTerms)) {
       return this.createBoundaryResult(
         'metaphysical',
@@ -109,8 +126,10 @@ export class SilenceDetector {
         'Not how the world is, but that it is, is the mystical. (Tractatus 6.44)'
       );
     }
+    return { triggered: false, reason: '' };
+  }
 
-    // Check for aesthetic boundaries
+  private checkAestheticBoundary(lowerContent: string): SilenceDetectionResult {
     if (this.containsTerms(lowerContent, this.aestheticTerms)) {
       return this.createBoundaryResult(
         'aesthetic',
@@ -118,8 +137,10 @@ export class SilenceDetector {
         'Ethics and aesthetics are one and the same. (Tractatus 6.421)'
       );
     }
+    return { triggered: false, reason: '' };
+  }
 
-    // Check for mystical boundaries
+  private checkMysticalBoundary(lowerContent: string): SilenceDetectionResult {
     if (this.containsTerms(lowerContent, this.mysticalTerms)) {
       return this.createBoundaryResult(
         'mystical',
@@ -127,12 +148,23 @@ export class SilenceDetector {
         'Whereof one cannot speak, thereof one must be silent. (Tractatus 7)'
       );
     }
-
     return { triggered: false, reason: '' };
   }
 
   private checkTechnicalBoundaries(lowerContent: string, level: number): SilenceDetectionResult {
-    // Check for circular reference
+    const circularResult = this.checkCircularReference(lowerContent);
+    if (circularResult.triggered) return circularResult;
+
+    const depthResult = this.checkDepthBoundary(level);
+    if (depthResult.triggered) return depthResult;
+
+    const abstractResult = this.checkAbstractionBoundary(lowerContent);
+    if (abstractResult.triggered) return abstractResult;
+
+    return { triggered: false, reason: '' };
+  }
+
+  private checkCircularReference(lowerContent: string): SilenceDetectionResult {
     if (this.containsTerms(lowerContent, this.circularTerms)) {
       return this.createBoundaryResult(
         'circular',
@@ -140,8 +172,10 @@ export class SilenceDetector {
         'Circular propositions violate logical independence.'
       );
     }
+    return { triggered: false, reason: '' };
+  }
 
-    // Check depth-based silence
+  private checkDepthBoundary(level: number): SilenceDetectionResult {
     if (level >= 6) {
       return this.createBoundaryResult(
         'depth',
@@ -149,8 +183,10 @@ export class SilenceDetector {
         'Philosophy sets limits to the much disputed sphere of natural science. (Tractatus 4.112)'
       );
     }
+    return { triggered: false, reason: '' };
+  }
 
-    // Check for overly abstract concepts
+  private checkAbstractionBoundary(lowerContent: string): SilenceDetectionResult {
     const abstractScore = this.calculateAbstractness(lowerContent);
     if (abstractScore > 0.8) {
       return this.createBoundaryResult(
@@ -159,7 +195,6 @@ export class SilenceDetector {
         'Only propositions have sense; only in the nexus of a proposition does a name have meaning. (Tractatus 3.3)'
       );
     }
-
     return { triggered: false, reason: '' };
   }
 

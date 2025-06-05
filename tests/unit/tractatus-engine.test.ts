@@ -1,7 +1,5 @@
 import { describe, it, beforeEach, afterEach, vi, expect } from 'vitest';
 import {
-  Proposition,
-  TractusTree,
   DecompositionType,
   ErrorCode,
   WittgensteinError,

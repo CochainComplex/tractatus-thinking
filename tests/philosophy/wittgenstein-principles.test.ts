@@ -24,6 +24,8 @@ class PhilosophyTestEngine {
         silenceBoundariesHit: [],
         contradictionsFound: [],
         style: 'analytical',
+        created: new Date(),
+        lastModified: new Date(),
       },
     };
 
@@ -97,6 +99,7 @@ class PhilosophyTestEngine {
     return {
       number,
       content,
+      level: parent !== null ? parent.split('.').length + 1 : 1,
       parent,
       children: [],
       metadata: {

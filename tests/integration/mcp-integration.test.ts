@@ -162,6 +162,8 @@ class MockMCPServer {
         silenceBoundariesHit: [],
         contradictionsFound: [],
         style: 'analytical',
+        created: new Date(),
+        lastModified: new Date(),
       },
     };
 
@@ -169,6 +171,7 @@ class MockMCPServer {
     const rootProp: Proposition = {
       number: '1',
       content: `${concept} is the subject of logical analysis`,
+      level: 1,
       parent: null,
       children: [],
       metadata: {
@@ -190,6 +193,7 @@ class MockMCPServer {
       const child1: Proposition = {
         number: '1.1',
         content: `${concept} has definable properties`,
+        level: 2,
         parent: '1',
         children: [],
         metadata: {

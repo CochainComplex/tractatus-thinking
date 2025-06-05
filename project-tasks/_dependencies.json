@@ -45,7 +45,7 @@
       "file": "implementation/06-utilities.md",
       "name": "Build Utility Modules",
       "dependencies": ["05-core-engine"],
-      "status": "pending",
+      "status": "completed",
       "validation": "test -f src/utils/silence-detector.ts && test -f src/utils/numbering-system.ts"
     },
     {

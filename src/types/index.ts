@@ -1,31 +1,32 @@
 export interface Proposition {
   number: string;
   content: string;
-  
+  level: number;
+
   // Relationships
   parent: string | null;
   children: string[];
-  
+
   // Logical Properties
   metadata: {
     // Core properties
     isAtomic: boolean;
     confidence: number;
     decompositionType: DecompositionType;
-    
+
     // Wittgensteinian properties
     truthValue?: boolean;
     isContradiction: boolean;
     isTautology: boolean;
     approachesSilence: boolean;
-    
+
     // What is shown, not said
     showsNotSays?: {
       logicalForm?: string;
       structuralRelation?: string;
       limitOfLanguage?: boolean;
     };
-    
+
     // Metadata
     created: Date;
     modified: Date;
@@ -37,22 +38,22 @@ export enum DecompositionType {
   ANALYSIS = 'analysis',
   CASES = 'cases',
   IMPLICATION = 'implication',
-  NEGATION = 'negation'
+  NEGATION = 'negation',
 }
 
 export interface TractusTree {
   // Identity
   id: string;
   topic: string;
-  
+
   // Content
   propositions: Map<string, Proposition>;
   rootNumbers: string[];
-  
+
   // State
   currentPosition: string;
   navigationHistory: string[];
-  
+
   // Metadata
   metadata: {
     totalPropositions: number;
@@ -60,6 +61,8 @@ export interface TractusTree {
     silenceBoundariesHit: string[];
     contradictionsFound: Array<[string, string]>;
     style: 'analytical' | 'exhaustive' | 'creative';
+    created: Date;
+    lastModified: Date;
   };
 }
 
@@ -95,18 +98,18 @@ export class WittgensteinError extends Error {
 
 export enum ErrorCode {
   GENERATION_ERROR = 'GENERATION_ERROR',
-  SILENCE_BOUNDARY = 'SILENCE_BOUNDARY', 
+  SILENCE_BOUNDARY = 'SILENCE_BOUNDARY',
   CIRCULAR_REFERENCE = 'CIRCULAR_REFERENCE',
   LOGICAL_DEPENDENCE = 'LOGICAL_DEPENDENCE',
   INVALID_NUMBERING = 'INVALID_NUMBERING',
-  SIZE_LIMIT = 'SIZE_LIMIT'
+  SIZE_LIMIT = 'SIZE_LIMIT',
 }
 
 export class SilenceBoundaryError extends WittgensteinError {
   constructor(reason: string, tractatusRef?: string) {
     super(`Silence boundary reached: ${reason}`, ErrorCode.SILENCE_BOUNDARY, {
       reason,
-      tractatusReference: tractatusRef
+      tractatusReference: tractatusRef,
     });
   }
 }
@@ -198,6 +201,13 @@ export interface SilenceBoundary {
   markers: string[];
   confidence: number;
   tractatusReference?: string;
+}
+
+export interface SilenceDetectionResult {
+  triggered: boolean;
+  reason: string;
+  tractatusReference?: string;
+  suggestion?: string;
 }
 
 // Navigation and Tree Utilities

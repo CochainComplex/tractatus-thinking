@@ -24,6 +24,8 @@ class MockTractusEngine {
         silenceBoundariesHit: [],
         contradictionsFound: [],
         style: 'analytical',
+        created: new Date(),
+        lastModified: new Date(),
       },
     };
 
@@ -31,6 +33,7 @@ class MockTractusEngine {
     const rootProp: Proposition = {
       number: '1',
       content: `${concept} is the subject of analysis`,
+      level: 1,
       parent: null,
       children: [],
       metadata: {
@@ -52,6 +55,7 @@ class MockTractusEngine {
       const childProp: Proposition = {
         number: '1.1',
         content: `${concept} has properties that can be analyzed`,
+        level: 2,
         parent: '1',
         children: [],
         metadata: {

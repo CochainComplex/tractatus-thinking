@@ -10,15 +10,70 @@ import { SilenceDetector } from '../utils/silence-detector.js';
 import { NumberingSystem } from '../utils/numbering-system.js';
 import { v4 as uuidv4 } from 'uuid';
 
+/**
+ * The core philosophical reasoning engine that implements Wittgenstein's Tractatus method.
+ * 
+ * This engine generates hierarchical proposition structures following the authentic
+ * Tractatus Logico-Philosophicus numbering system and philosophical principles.
+ * 
+ * @example
+ * ```typescript
+ * const engine = new TractusEngine();
+ * const tree = engine.think("What is consciousness?", {
+ *   style: "analytical",
+ *   maxDepth: 5
+ * });
+ * console.log(tree.propositions.size); // Number of generated propositions
+ * ```
+ */
 export class TractusEngine {
   private silenceDetector: SilenceDetector;
   private numberingSystem: NumberingSystem;
   
+  /**
+   * Creates a new TractusEngine instance with default utilities.
+   * 
+   * Initializes the silence detector and numbering system required for
+   * philosophical analysis according to Wittgenstein's method.
+   */
   constructor() {
     this.silenceDetector = new SilenceDetector();
     this.numberingSystem = new NumberingSystem();
   }
 
+  /**
+   * Analyzes a philosophical concept using Wittgenstein's Tractatus method.
+   * 
+   * Generates a hierarchical tree of propositions numbered according to the
+   * authentic Tractatus system (1, 1.1, 1.11, etc.). The analysis respects
+   * silence boundaries and maintains logical independence between siblings.
+   * 
+   * @param concept - The philosophical concept or question to analyze
+   * @param options - Configuration options for the analysis
+   * @param options.style - Analysis style: "analytical" (focused), "exhaustive" (comprehensive), or "creative" (exploratory)
+   * @param options.maxDepth - Maximum depth of proposition nesting (default: 5, max: 10)
+   * @param options.confidenceThreshold - Minimum confidence level for propositions (default: 0.3)
+   * 
+   * @returns A TractusTree containing the complete hierarchical analysis
+   * 
+   * @throws {WittgensteinError} When concept cannot be analyzed or generation fails
+   * 
+   * @example
+   * ```typescript
+   * const tree = engine.think("What is knowledge?", {
+   *   style: "analytical",
+   *   maxDepth: 4
+   * });
+   * 
+   * // Access root proposition
+   * const root = tree.propositions.get("1");
+   * console.log(root?.content); // "Knowledge involves justified true belief"
+   * 
+   * // Navigate to child propositions
+   * const child = tree.propositions.get("1.1");
+   * console.log(child?.content); // "Knowledge requires justified belief"
+   * ```
+   */
   think(concept: string, options: ThinkOptions = {}): TractusTree {
     const tree: TractusTree = {
       id: uuidv4(),

@@ -1,196 +1,317 @@
 # Wittgenstein Thinking MCP Server
 
-## 🚨 NEW CLAUDE CODE INSTANCE? START HERE!
+[![Test Coverage](https://img.shields.io/badge/coverage-70%25-brightgreen)](./coverage)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](./tests)
+[![MCP Compatible](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 
-If you're a new Claude instance joining this project, **DO THIS FIRST**:
+A philosophical thinking tool that implements Ludwig Wittgenstein's Tractatus Logico-Philosophicus method for hierarchical logical analysis. This MCP (Model Context Protocol) server enables AI systems to analyze concepts using structured logical decomposition.
 
-```bash
-# Option 1: Use npm (fastest)
-npm start
+This MCP server enables AI systems to analyze concepts using Wittgenstein's Tractatus method, creating hierarchical logical decompositions that reveal the structure of ideas.
 
-# Option 2: Direct status check
-bash project-tasks/_check-status.sh
+### Example Analysis
+**Input:** "What is consciousness?"
 
-# Option 3: Full onboarding
-npm run onboard
-```
-
-**The status checker will tell you exactly what to work on next!**
-
----
-
-## 🚧 Project Status: IN DEVELOPMENT
-
-This project is **actively being built** using a structured task system. We're implementing Ludwig Wittgenstein's Tractatus Logico-Philosophicus method as an MCP server.
-
-### Current Progress: 1/11 Tasks Complete (9%)
-- ✅ **Task 01**: Type definitions complete
-- 🔄 **Task 02**: Interface extensions (NEXT TO DO)
-- ❌ **Tasks 03-11**: Pending
-
-## 🎯 What This Project Will Be
-
-An MCP server that implements Wittgenstein's Tractatus method for hierarchical logical analysis:
-
-### Example (When Complete):
-Input: "The nature of consciousness"
-
-Output:
+**Output:**
 ```
 1     Consciousness involves subjective experience
-1.1   Subjective experience has qualitative properties
+1.1   Subjective experience has qualitative properties  
 1.11  These properties are known as qualia
 1.12  Qualia cannot be fully described in physical terms
 1.2   Consciousness appears to emerge from brain activity
 1.21  Neural correlates exist for conscious states
-[Reaches metaphysical boundary - "whereof one cannot speak..."]
+1.22  Yet correlation does not prove identity
+[Reaches silence boundary: "Whereof one cannot speak, thereof one must be silent"]
 ```
 
-### Three MCP Tools (When Complete):
-1. `tractatus_think` - Analyze concepts hierarchically
-2. `navigate_proposition` - Move through proposition tree  
-3. `export_tractatus` - Export thinking sessions
+### Key Features
+- **Hierarchical Analysis**: Uses Tractatus numbering (1, 1.1, 1.11, not 1.1.1)
+- **Silence Boundaries**: Respects metaphysical limits of language
+- **Session Management**: Persistent thinking sessions with navigation
+- **Multiple Export Formats**: Markdown, JSON, with metadata
+- **Philosophical Accuracy**: Faithful to Wittgenstein's method
 
-## 🛠️ Development Task System
+## 🚀 Quick Start
 
-This project uses a **reproducible 11-task system** ensuring any Claude instance can continue development:
-
-### Quick Commands for Developers:
+### Installation
 ```bash
-npm start              # Check status & get next task
-npm run status         # Same as above
-npm run tasks          # See all tasks overview
-npm run onboard        # Read full onboarding guide
+# Clone the repository
+git clone https://github.com/your-org/wittgenstein-thinking.git
+cd wittgenstein-thinking
+
+# Install dependencies
+npm install
+
+# Build the project
+npm run build
 ```
 
-### Task Phases:
-1. **Foundation** (Tasks 01-02): Type system ✅🔄
-2. **Testing** (Tasks 03-04): Test preparation ❌❌
-3. **Implementation** (Tasks 05-07): Core features ❌❌❌
-4. **Integration** (Tasks 08-09): MCP setup ❌❌
-5. **Completion** (Tasks 10-11): Polish ❌❌
+### Basic Usage
+```bash
+# Start the MCP server
+npm run dev
 
-### For New Claude Instances:
-The task system is **self-documenting** and **self-validating**:
-- Run `npm start` to see what to do next
-- Each task has clear implementation steps
-- Tasks auto-validate completion
-- Never lose progress between Claude instances
+# Or use in production
+node dist/index.js
+```
+
+### MCP Tools
+This server provides three main tools:
+
+1. **`tractatus_think`** - Analyze concepts hierarchically
+2. **`navigate_proposition`** - Navigate through proposition trees
+3. **`export_tractatus`** - Export sessions in various formats
+
+## 📖 API Reference
+
+### `tractatus_think`
+Analyzes a concept using Wittgenstein's hierarchical method.
+
+```typescript
+// Parameters
+{
+  initial_proposition: string;  // The concept to analyze
+  style?: 'analytical' | 'exhaustive' | 'creative';  // Analysis style
+  depth_limit?: number;         // Maximum proposition depth
+}
+
+// Returns: Session ID and structured analysis
+```
+
+**Example:**
+```bash
+{
+  "initial_proposition": "What is artificial intelligence?",
+  "style": "analytical",
+  "depth_limit": 4
+}
+```
+
+### `navigate_proposition` 
+Navigate through the proposition tree structure.
+
+```typescript
+// Parameters
+{
+  session_id: string;           // Active session ID
+  target: string | 'root' | 'parent' | 'child' | 'sibling';
+  child_index?: number;         // For child navigation
+}
+
+// Returns: Current position and navigation options
+```
+
+**Example:**
+```bash
+{
+  "session_id": "550e8400-e29b-41d4-a716-446655440000",
+  "target": "child",
+  "child_index": 0
+}
+```
+
+### `export_tractatus`
+Export a thinking session in various formats.
+
+```typescript
+// Parameters
+{
+  session_id: string;           // Session to export
+  format?: 'markdown' | 'json'; // Export format
+  include_metadata?: boolean;   // Include session metadata
+}
+
+// Returns: Formatted export string
+```
+
+**Example:**
+```bash
+{
+  "session_id": "550e8400-e29b-41d4-a716-446655440000",
+  "format": "markdown",
+  "include_metadata": true
+}
+```
+
+## 🧠 Philosophical Foundation
+
+This implementation follows core Wittgensteinian principles:
+
+### 1. Tractatus Structure
+- Propositions numbered: 1, 1.1, 1.11, 1.12 (not 1.1.1)
+- Each level elaborates the previous
+- Siblings are logically independent
+
+### 2. Silence Boundaries  
+- Analysis stops at metaphysical/ethical limits
+- Implements "Whereof one cannot speak, thereof one must be silent"
+- Prevents infinite regress into the unsayable
+
+### 3. Show vs Say
+- The logical structure shows what cannot be said
+- Form reveals content beyond explicit propositions
+- Relationships emerge from the hierarchy itself
 
 ## 📁 Project Structure
 
 ```
 wittgenstein-thinking/
-├── START_HERE.md                    # Quick orientation
-├── CLAUDE.md                        # Claude-specific instructions
-├── project-tasks/                   # Task management system
-│   ├── CLAUDE_ONBOARDING.md        # New instance guide
-│   ├── _manager.md                  # Master task controller
-│   ├── _check-status.sh            # Status checker
-│   ├── foundation/                  # Tasks 01-02
-│   ├── testing/                     # Tasks 03-04
-│   ├── implementation/              # Tasks 05-07
-│   ├── integration/                 # Tasks 08-09
-│   └── completion/                  # Tasks 10-11
+├── README.md                        # This file
+├── CLAUDE.md                        # Claude-specific instructions  
 ├── src/                             # Source code
 │   ├── types/                       # ✅ TypeScript definitions
-│   ├── tractatus/                   # ❌ Core engine (empty)
-│   ├── handlers/                    # ❌ MCP handlers (empty)
-│   └── utils/                       # ❌ Utilities (empty)
-└── tests/                           # Test suite
-    ├── unit/                        # Unit tests (.todo())
-    ├── integration/                 # Integration tests
-    └── philosophy/                  # Philosophy tests (.todo())
+│   ├── tractatus/                   # ✅ Core thinking engine
+│   │   ├── engine.ts               # Main TractusEngine implementation
+│   │   └── index.ts                # Public exports
+│   ├── handlers/                    # ✅ MCP tool handlers
+│   │   ├── tractatus_think.ts      # Primary thinking handler
+│   │   ├── navigate.ts             # Navigation handler
+│   │   ├── export.ts               # Export handler
+│   │   ├── session-manager.ts      # Session management
+│   │   └── index.ts                # Handler exports
+│   ├── utils/                       # ✅ Utility functions
+│   │   ├── numbering-system.ts     # Tractatus numbering logic
+│   │   ├── silence-detector.ts     # Boundary detection
+│   │   ├── formatter.ts            # Export formatting
+│   │   └── index.ts                # Utility exports
+│   ├── schemas/                     # Zod validation schemas
+│   └── index.ts                     # MCP server entry point
+├── tests/                           # ✅ Comprehensive test suite (70% coverage)
+│   ├── unit/                        # Unit tests for all components
+│   ├── integration/                 # Full workflow integration tests
+│   ├── philosophy/                  # Wittgenstein principle tests
+│   └── fixtures/                    # Test data and utilities
+├── docs/                            # Documentation (see docs/README.md)
+├── examples/                        # Usage examples
+├── dist/                            # Built JavaScript output
+└── project-tasks/                   # Development task system
 ```
 
-## 🚀 Getting Started (for Claude Instances)
+## 🔧 Development
 
-### Step 1: Orientation (30 seconds)
+### Prerequisites
+- Node.js 18+ 
+- npm 9+
+- TypeScript 5+
+
+### Setup
 ```bash
-pwd  # Should be in wittgenstein-thinking/
-npm start  # Shows project status
+git clone <repository-url>
+cd wittgenstein-thinking
+npm install
+npm run build
 ```
 
-### Step 2: Understand Current State (30 seconds)
-The status checker output tells you:
-- What's implemented ✅
-- What's pending ❌  
-- Your exact next task to work on
-
-### Step 3: Execute Next Task (varies)
-Example output from status checker:
-```
-🎯 Next Action:
-Continue with Task 02: Interface Extensions
-Run: claude "Execute project-tasks/foundation/02-interfaces.md"
+### Available Scripts
+```bash
+npm run dev          # Start development server
+npm run build        # Build for production
+npm test             # Run test suite  
+npm run test:watch   # Run tests in watch mode
+npm run test:coverage # Generate coverage report
+npm run typecheck    # TypeScript type checking
+npm run lint         # ESLint code checking
 ```
 
-Simply follow the recommendation!
+### Running Tests
+```bash
+# All tests (130 tests, 70% coverage)
+npm test
 
-## 🔧 Technical Details
+# Specific test suites
+npm run test:unit         # Unit tests only
+npm run test:integration  # Integration tests only
+npm run test:philosophy   # Philosophy principle tests
 
-### Built With:
-- **TypeScript** (strict mode)
-- **Vitest** (testing)
+# With coverage
+npm run test:coverage
+```
+
+## ⚙️ Technical Architecture
+
+### Core Components
+
+- **TractusEngine**: The philosophical reasoning engine that generates hierarchical propositions
+- **SessionManager**: Manages persistent thinking sessions with TTL and cleanup
+- **MCP Handlers**: Three tools exposing engine functionality via Model Context Protocol
+- **Utilities**: Numbering system, silence detection, and formatting helpers
+- **Type System**: Comprehensive TypeScript definitions for philosophical concepts
+
+### Built With
+- **TypeScript 5.x** (strict mode) 
+- **Vitest** (testing framework)
 - **MCP SDK** (Model Context Protocol)
-- **TDD approach** (test-driven development)
+- **Zod** (schema validation)
+- **UUID** (session management)
 
-### Key Dependencies:
-- `@modelcontextprotocol/sdk` - MCP integration
-- `zod` - Schema validation
-- `uuid` - Session management
-
-### Development Commands:
-```bash
-npm run typecheck      # TypeScript validation
-npm test               # Run test suite
-npm run dev           # Development server (when ready)
-npm run build         # Production build (when ready)
+### Key Dependencies
+```json
+{
+  "@modelcontextprotocol/sdk": "^1.0.0",
+  "zod": "^3.22.0", 
+  "uuid": "^9.0.0"
+}
 ```
 
-## 📚 Philosophical Foundation
+## 📚 Documentation
 
-This project implements core Wittgensteinian concepts:
+- **[API Reference](./docs/API.md)** - Complete MCP tool documentation
+- **[Philosophy Guide](./docs/PHILOSOPHY.md)** - Wittgenstein's Tractatus principles  
+- **[Examples](./docs/EXAMPLES.md)** - Usage scenarios and patterns
+- **[Architecture](./docs/ARCHITECTURE.md)** - System design and components
+- **[Development Guide](./docs/DEVELOPMENT.md)** - Contributing guidelines
+- **[FAQ](./docs/FAQ.md)** - Common questions and troubleshooting
 
-1. **Tractatus Structure**: Propositions numbered 1, 1.1, 1.11 (NOT 1.1.1)
-2. **Silence Boundaries**: Stops at metaphysical/ethical limits
-3. **Show vs Say**: Structure reveals what words cannot express
-4. **Logical Independence**: Sibling propositions don't depend on each other
+## 🤝 Contributing
 
-## 🆘 Need Help?
+We welcome contributions! Please see our [Development Guide](./docs/DEVELOPMENT.md) for details.
 
-### For Claude Instances:
-1. **Confused?** → Run `npm start`
-2. **Lost?** → Read `npm run onboard`
-3. **Stuck?** → Check `npm run tasks`
+### Quick Contributing Steps
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Make your changes with tests
+4. Ensure tests pass: `npm test`
+5. Submit a pull request
 
-### Common Issues:
-- **"Permission denied"** → Run `chmod +x project-tasks/*.sh`
-- **"Command not found"** → Ensure you're in project root
-- **"Module not found"** → Run `npm install`
+### Development Philosophy
+- Philosophical accuracy over features
+- Test-driven development
+- Clear documentation
+- Respect for Wittgenstein's methods
 
-## 🎯 Next Steps
+## 🆘 Troubleshooting
 
-**For the next Claude instance:**
-1. Run `npm start` 
-2. Execute the recommended task
-3. Follow the task implementation steps
-4. Validate completion
-5. Move to next task
+### Common Issues
+- **TypeScript errors**: Run `npm run typecheck` to see all issues
+- **Tests failing**: Run `npm run test:coverage` for detailed output  
+- **MCP connection issues**: Check server is running with `npm run dev`
+- **Session not found**: Sessions expire after 24 hours by default
 
-The system is designed to be foolproof - trust the task checker!
+### Getting Help
+1. Check the [FAQ](./docs/FAQ.md)
+2. Review the [examples](./docs/EXAMPLES.md)
+3. Run the test suite: `npm test`
+4. Open an issue with reproduction steps
 
----
+## 📜 About Wittgenstein's Tractatus
 
-## 📜 About Wittgenstein's Tractus
+This project implements the logical structure from Ludwig Wittgenstein's "Tractatus Logico-Philosophicus" (1921), which presents philosophy through numbered propositions forming a hierarchical logical system.
 
-This project implements the logical structure from Ludwig Wittgenstein's "Tractatus Logico-Philosophicus" (1921), which presents philosophy through numbered propositions that form a hierarchical logical system.
-
-### Key Quote:
+### Key Quote
 > "Whereof one cannot speak, thereof one must be silent." (7)
 
 The MCP server respects this boundary, stopping analysis when reaching metaphysical or ethical limits.
 
+## 📄 License
+
+MIT License - see [LICENSE](./LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- Ludwig Wittgenstein for the Tractatus Logico-Philosophicus
+- The Model Context Protocol team
+- Contributors to this implementation
+
 ---
 
-**Remember**: This is a development project with a task system designed for seamless collaboration between Claude instances. The status checker is your guide!
+**A philosophical thinking tool for the age of AI reasoning.**

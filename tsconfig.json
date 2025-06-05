@@ -24,6 +24,6 @@
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true
   },
-  "include": ["src/**/*", "tests/**/*", "scripts/**/*", "vitest.config.ts"],
+  "include": ["src/**/*", "tests/**/*", "scripts/**/*", "examples/**/*", "vitest.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

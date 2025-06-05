@@ -1,6 +1,59 @@
 import { TractusTree, Proposition, ExportOptions, ExportResult } from '../types/index.js';
 
+/**
+ * Formats TractusTree structures for export in various formats.
+ * 
+ * Provides multiple output formats while preserving the hierarchical structure
+ * and philosophical principles of the Tractatus method.
+ * 
+ * @example
+ * ```typescript
+ * const formatter = new Formatter();
+ * const tree = engine.think("What is consciousness?");
+ * 
+ * // Format as markdown
+ * const markdown = formatter.format(tree, { format: 'markdown' });
+ * 
+ * // Format as JSON with metadata
+ * const json = formatter.format(tree, { 
+ *   format: 'json', 
+ *   includeMetadata: true 
+ * });
+ * ```
+ */
 export class Formatter {
+  /**
+   * Formats a TractusTree according to the specified options.
+   * 
+   * Supports multiple output formats while maintaining the logical structure
+   * and numbering system of the original Tractatus method.
+   * 
+   * @param tree - The TractusTree to format
+   * @param options - Formatting options specifying format and metadata inclusion
+   * @param options.format - Output format: 'markdown', 'json', 'latex', or 'graphviz'
+   * @param options.includeMetadata - Whether to include session metadata
+   * @param options.maxDepth - Maximum depth to include in output
+   * 
+   * @returns Formatted string representation of the tree
+   * 
+   * @example
+   * ```typescript
+   * // Basic markdown formatting
+   * const markdown = formatter.format(tree);
+   * 
+   * // JSON with metadata
+   * const json = formatter.format(tree, {
+   *   format: 'json',
+   *   includeMetadata: true
+   * });
+   * 
+   * // Markdown with depth limit
+   * const limited = formatter.format(tree, {
+   *   format: 'markdown',
+   *   maxDepth: 3
+   * });
+   * ```
+   */
   format(tree: TractusTree, options: ExportOptions = { format: 'markdown' }): string {
     switch (options.format) {
       case 'markdown':

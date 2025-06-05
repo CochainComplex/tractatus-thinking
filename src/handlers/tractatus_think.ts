@@ -9,17 +9,78 @@ import { TractusEngine } from '../tractatus/engine.js';
 import { Formatter } from '../utils/formatter.js';
 import { SessionManager } from './session-manager.js';
 
+/**
+ * MCP tool handler for the tractatus_think tool.
+ * 
+ * This handler implements the primary philosophical analysis functionality,
+ * creating new thinking sessions and generating hierarchical proposition structures
+ * using Wittgenstein's Tractatus method.
+ * 
+ * @example
+ * ```typescript
+ * const handler = new TractusThinkHandler();
+ * const response = await handler.handle({
+ *   initial_proposition: "What is consciousness?",
+ *   style: "analytical",
+ *   depth_limit: 5
+ * });
+ * console.log(response.content[0].text); // Formatted analysis
+ * ```
+ */
 export class TractusThinkHandler {
   private engine: TractusEngine;
   private formatter: Formatter;
   private sessionManager: SessionManager;
 
+  /**
+   * Creates a new TractusThinkHandler with initialized dependencies.
+   * 
+   * Sets up the TractusEngine for philosophical analysis, Formatter for output
+   * generation, and SessionManager for session lifecycle management.
+   */
   constructor() {
     this.engine = new TractusEngine();
     this.formatter = new Formatter();
     this.sessionManager = new SessionManager();
   }
 
+  /**
+   * Handles tractatus_think MCP tool requests.
+   * 
+   * Analyzes a philosophical concept and creates a persistent session for navigation
+   * and export. The analysis follows Wittgenstein's Tractatus method with authentic
+   * numbering (1, 1.1, 1.11) and respect for silence boundaries.
+   * 
+   * @param params - The MCP tool parameters
+   * @param params.initial_proposition - The concept or question to analyze (required)
+   * @param params.style - Analysis style: "analytical", "exhaustive", or "creative" (optional, default: "analytical")
+   * @param params.depth_limit - Maximum depth of analysis (optional, default: 5, max: 10)
+   * @param params.confidence_threshold - Minimum confidence for propositions (optional, default: 0.3)
+   * 
+   * @returns Promise resolving to MCP tool response with formatted analysis and session ID
+   * 
+   * @throws {WittgensteinError} When initial_proposition is empty or analysis fails
+   * 
+   * @example
+   * ```typescript
+   * // Basic analysis
+   * const response = await handler.handle({
+   *   initial_proposition: "What is knowledge?"
+   * });
+   * 
+   * // Advanced analysis with custom parameters
+   * const response = await handler.handle({
+   *   initial_proposition: "What is the nature of consciousness?",
+   *   style: "exhaustive",
+   *   depth_limit: 8,
+   *   confidence_threshold: 0.4
+   * });
+   * 
+   * // Extract session ID for further operations
+   * const sessionIdMatch = response.content[0].text.match(/Session ID:\*\* ([a-f0-9-]{36})/);
+   * const sessionId = sessionIdMatch?.[1];
+   * ```
+   */
   async handle(params: TractusThinkParams): Promise<MCPToolResponse> {
     try {
       // Validate parameters
@@ -113,6 +174,24 @@ export class TractusThinkHandler {
     return info;
   }
 
+  /**
+   * Returns the session manager instance for external access.
+   * 
+   * Used by other handlers (navigation, export) to access the same session
+   * storage and maintain consistency across tool operations.
+   * 
+   * @returns The SessionManager instance used by this handler
+   * 
+   * @example
+   * ```typescript
+   * const thinkHandler = new TractusThinkHandler();
+   * const sessionManager = thinkHandler.getSessionManager();
+   * 
+   * // Share with other handlers
+   * const navHandler = new NavigationHandler(sessionManager);
+   * const exportHandler = new ExportHandler(sessionManager);
+   * ```
+   */
   getSessionManager(): SessionManager {
     return this.sessionManager;
   }

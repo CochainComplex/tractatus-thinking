@@ -1,18 +1,18 @@
 import { describe, it, beforeEach, afterEach, vi, expect } from 'vitest';
-import { 
-  Proposition, 
-  TractusTree, 
+import {
+  Proposition,
+  TractusTree,
   DecompositionType,
   ErrorCode,
   WittgensteinError,
-  SilenceBoundaryError 
+  SilenceBoundaryError,
 } from '../../src/types/index.js';
 
 // Mock TractusEngine for testing
 class MockTractusEngine {
   think(concept: string): TractusTree {
     const tree: TractusTree = {
-      id: 'test-' + Math.random().toString(36).substr(2, 9),
+      id: 'test-' + Math.random().toString(36).substring(2, 9),
       topic: concept,
       propositions: new Map(),
       rootNumbers: ['1'],
@@ -23,10 +23,10 @@ class MockTractusEngine {
         maxDepth: 1,
         silenceBoundariesHit: [],
         contradictionsFound: [],
-        style: 'analytical'
-      }
+        style: 'analytical',
+      },
     };
-    
+
     // Create root proposition
     const rootProp: Proposition = {
       number: '1',
@@ -41,12 +41,12 @@ class MockTractusEngine {
         isTautology: false,
         approachesSilence: concept.toLowerCase().includes('meaning of life'),
         created: new Date(),
-        modified: new Date()
-      }
+        modified: new Date(),
+      },
     };
-    
+
     tree.propositions.set('1', rootProp);
-    
+
     // Add child propositions for non-silence cases
     if (!rootProp.metadata.approachesSilence) {
       const childProp: Proposition = {
@@ -62,30 +62,32 @@ class MockTractusEngine {
           isTautology: false,
           approachesSilence: false,
           created: new Date(),
-          modified: new Date()
-        }
+          modified: new Date(),
+        },
       };
-      
+
       tree.propositions.set('1.1', childProp);
       rootProp.children.push('1.1');
       tree.metadata.totalPropositions = 2;
       tree.metadata.maxDepth = 2;
     }
-    
+
     // Mark silence boundaries for metaphysical topics
-    if (concept.toLowerCase().includes('meaning of life') || 
-        concept.toLowerCase().includes('god') ||
-        concept.toLowerCase().includes('ethics')) {
+    if (
+      concept.toLowerCase().includes('meaning of life') ||
+      concept.toLowerCase().includes('god') ||
+      concept.toLowerCase().includes('ethics')
+    ) {
       tree.metadata.silenceBoundariesHit.push('metaphysical');
     }
-    
+
     return tree;
   }
 }
 
 describe('TractusEngine', () => {
   let engine: MockTractusEngine;
-  
+
   beforeEach(() => {
     vi.clearAllMocks();
     engine = new MockTractusEngine();
@@ -98,11 +100,11 @@ describe('TractusEngine', () => {
   describe('Proposition Generation', () => {
     it('should generate a root proposition with number "1"', () => {
       const result = engine.think('consciousness');
-      
+
       expect(result.propositions.size).toBeGreaterThan(0);
       expect(result.rootNumbers).toContain('1');
       expect(result.propositions.has('1')).toBe(true);
-      
+
       const rootProp = result.propositions.get('1');
       expect(rootProp?.number).toBe('1');
       expect(rootProp?.content).toContain('consciousness');
@@ -110,10 +112,10 @@ describe('TractusEngine', () => {
 
     it('should generate child propositions with correct numbering', () => {
       const result = engine.think('simple concept');
-      
+
       const numbers = Array.from(result.propositions.keys());
       expect(numbers).toContain('1');
-      
+
       // Check numbering format (no 1.1.1 allowed)
       numbers.forEach(num => {
         expect(num).toMatch(/^\d+(\.\d+)*$/);
@@ -123,10 +125,10 @@ describe('TractusEngine', () => {
 
     it('should decrease confidence with depth', () => {
       const result = engine.think('colors');
-      
+
       const rootProp = result.propositions.get('1');
       const childProp = result.propositions.get('1.1');
-      
+
       if (rootProp && childProp) {
         expect(childProp.metadata.confidence).toBeLessThan(rootProp.metadata.confidence);
       }
@@ -136,10 +138,10 @@ describe('TractusEngine', () => {
   describe('Silence Boundaries', () => {
     it('should detect metaphysical topics and stop', () => {
       const result = engine.think('meaning of life');
-      
+
       expect(result.metadata.silenceBoundariesHit.length).toBeGreaterThan(0);
       expect(result.metadata.silenceBoundariesHit[0]).toMatch(/metaphysical|ethical|mystical/);
-      
+
       const lastProp = Array.from(result.propositions.values()).pop();
       expect(lastProp?.metadata.approachesSilence).toBe(true);
     });
@@ -148,7 +150,7 @@ describe('TractusEngine', () => {
       expect(() => {
         throw new SilenceBoundaryError('Cannot speak of the ineffable', '7');
       }).toThrow(WittgensteinError);
-      
+
       expect(() => {
         throw new SilenceBoundaryError('Cannot speak of the ineffable', '7');
       }).toThrow('Silence boundary reached');
@@ -165,7 +167,7 @@ describe('TractusEngine', () => {
     it('should navigate to parent proposition', () => {
       const result = engine.think('knowledge');
       const childProp = result.propositions.get('1.1');
-      
+
       if (childProp) {
         expect(childProp.parent).toBe('1');
         const parentProp = result.propositions.get(childProp.parent!);
@@ -176,7 +178,7 @@ describe('TractusEngine', () => {
     it('should handle root navigation correctly', () => {
       const result = engine.think('concepts');
       const rootProp = result.propositions.get('1');
-      
+
       expect(rootProp?.parent).toBeNull();
       expect(result.rootNumbers).toContain('1');
     });
@@ -185,7 +187,7 @@ describe('TractusEngine', () => {
   describe('Logical Constraints', () => {
     it('should ensure proposition metadata validity', () => {
       const result = engine.think('colors');
-      
+
       result.propositions.forEach(prop => {
         expect(prop.metadata.isContradiction).toBe(false);
         expect(prop.metadata.confidence).toBeGreaterThanOrEqual(0);
@@ -200,7 +202,7 @@ describe('TractusEngine', () => {
         ErrorCode.CIRCULAR_REFERENCE,
         { propositions: ['1.1', '1.2'] }
       );
-      
+
       expect(error.code).toBe(ErrorCode.CIRCULAR_REFERENCE);
       expect(error.context?.['propositions']).toContain('1.1');
     });
@@ -209,7 +211,7 @@ describe('TractusEngine', () => {
   describe('Export Formats', () => {
     it('should validate tree structure for export', () => {
       const result = engine.think('knowledge');
-      
+
       expect(result.id).toBeDefined();
       expect(result.topic).toBe('knowledge');
       expect(result.propositions.size).toBeGreaterThan(0);
@@ -218,7 +220,7 @@ describe('TractusEngine', () => {
 
     it('should have proper metadata structure', () => {
       const result = engine.think('consciousness');
-      
+
       expect(result.metadata.maxDepth).toBeGreaterThan(0);
       expect(result.metadata.style).toMatch(/analytical|exhaustive|creative/);
       expect(Array.isArray(result.metadata.silenceBoundariesHit)).toBe(true);
@@ -228,12 +230,10 @@ describe('TractusEngine', () => {
 
   describe('Error Handling', () => {
     it('should handle WittgensteinError properly', () => {
-      const error = new WittgensteinError(
-        'Test error',
-        ErrorCode.GENERATION_ERROR,
-        { test: 'context' }
-      );
-      
+      const error = new WittgensteinError('Test error', ErrorCode.GENERATION_ERROR, {
+        test: 'context',
+      });
+
       expect(error.name).toBe('WittgensteinError');
       expect(error.code).toBe(ErrorCode.GENERATION_ERROR);
       expect(error.context?.['test']).toBe('context');
@@ -242,7 +242,7 @@ describe('TractusEngine', () => {
     it('should validate proposition structure', () => {
       const result = engine.think('test concept');
       const prop = result.propositions.get('1');
-      
+
       expect(prop?.number).toBeDefined();
       expect(prop?.content).toBeDefined();
       expect(prop?.metadata).toBeDefined();
@@ -254,7 +254,7 @@ describe('TractusEngine', () => {
   describe('Performance', () => {
     it('should create valid tree structures', () => {
       const result = engine.think('complex topic');
-      
+
       expect(result.propositions instanceof Map).toBe(true);
       expect(Array.isArray(result.rootNumbers)).toBe(true);
       expect(typeof result.currentPosition).toBe('string');
@@ -281,4 +281,3 @@ describe('TractusEngine', () => {
     });
   });
 });
-

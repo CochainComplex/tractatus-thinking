@@ -46,14 +46,27 @@ npm install
 npm run build
 ```
 
-### Basic Usage
-```bash
-# Start the MCP server
-npm run dev
+### MCP Configuration
 
-# Or use in production
-node dist/index.js
+**For Claude Desktop**, add to `claude_desktop_config.json`:
+```json
+{
+  "mcpServers": {
+    "wittgenstein-thinking": {
+      "command": "node",
+      "args": ["/absolute/path/to/wittgenstein-thinking/dist/index.js"],
+      "env": { "NODE_ENV": "production" }
+    }
+  }
+}
 ```
+
+**For Claude Code**:
+```bash
+claude mcp add . --scope local
+```
+
+See [QUICKSTART.md](./QUICKSTART.md) for detailed setup and testing instructions.
 
 ### MCP Tools
 This server provides three main tools:

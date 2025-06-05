@@ -19,6 +19,76 @@ npm install
 npm run build
 ```
 
+## 🔌 MCP Server Configuration
+
+### For Claude Desktop
+
+Add this to your `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
+
+```json
+{
+  "mcpServers": {
+    "wittgenstein-thinking": {
+      "command": "node",
+      "args": ["/absolute/path/to/wittgenstein-thinking/dist/index.js"],
+      "env": {
+        "NODE_ENV": "production"
+      }
+    }
+  }
+}
+```
+
+### For Claude Code
+
+Add this to your MCP settings or run:
+
+```bash
+# Install locally for Claude Code
+claude mcp add . --scope local
+
+# Or add manually to your MCP configuration
+```
+
+**MCP Configuration JSON:**
+```json
+{
+  "name": "wittgenstein-thinking",
+  "version": "1.0.0",
+  "description": "Philosophical concept analysis using Wittgenstein's Tractatus method",
+  "command": "node",
+  "args": ["dist/index.js"],
+  "capabilities": {
+    "tools": [
+      {
+        "name": "tractatus_think",
+        "description": "Analyze concepts hierarchically using Wittgenstein's method"
+      },
+      {
+        "name": "navigate_proposition", 
+        "description": "Navigate through the proposition tree structure"
+      },
+      {
+        "name": "export_tractatus",
+        "description": "Export analysis in markdown or JSON format"
+      }
+    ]
+  }
+}
+```
+
+### Usage in Claude
+
+Once configured, you can use these commands in Claude:
+
+```
+Analyze the concept of "machine learning" using tractatus_think with analytical style.
+
+Navigate to proposition 1.2 in the current session.
+
+Export the current analysis as markdown with metadata.
+```
+
 ## 🎯 What This Tool Does
 
 The Wittgenstein Thinking MCP Server analyzes concepts using Ludwig Wittgenstein's **Tractatus Logico-Philosophicus** method. Unlike sequential thinking (temporal steps), this creates **hierarchical logical decomposition** of ideas.

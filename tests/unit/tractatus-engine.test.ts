@@ -7,94 +7,14 @@ import {
   WittgensteinError,
   SilenceBoundaryError,
 } from '../../src/types/index.js';
-
-// Mock TractusEngine for testing
-class MockTractusEngine {
-  think(concept: string): TractusTree {
-    const tree: TractusTree = {
-      id: 'test-' + Math.random().toString(36).substring(2, 9),
-      topic: concept,
-      propositions: new Map(),
-      rootNumbers: ['1'],
-      currentPosition: '1',
-      navigationHistory: [],
-      metadata: {
-        totalPropositions: 1,
-        maxDepth: 1,
-        silenceBoundariesHit: [],
-        contradictionsFound: [],
-        style: 'analytical',
-        created: new Date(),
-        lastModified: new Date(),
-      },
-    };
-
-    // Create root proposition
-    const rootProp: Proposition = {
-      number: '1',
-      content: `${concept} is the subject of analysis`,
-      level: 1,
-      parent: null,
-      children: [],
-      metadata: {
-        isAtomic: false,
-        confidence: 1.0,
-        decompositionType: DecompositionType.ANALYSIS,
-        isContradiction: false,
-        isTautology: false,
-        approachesSilence: concept.toLowerCase().includes('meaning of life'),
-        created: new Date(),
-        modified: new Date(),
-      },
-    };
-
-    tree.propositions.set('1', rootProp);
-
-    // Add child propositions for non-silence cases
-    if (!rootProp.metadata.approachesSilence) {
-      const childProp: Proposition = {
-        number: '1.1',
-        content: `${concept} has properties that can be analyzed`,
-        level: 2,
-        parent: '1',
-        children: [],
-        metadata: {
-          isAtomic: false,
-          confidence: 0.9,
-          decompositionType: DecompositionType.CLARIFICATION,
-          isContradiction: false,
-          isTautology: false,
-          approachesSilence: false,
-          created: new Date(),
-          modified: new Date(),
-        },
-      };
-
-      tree.propositions.set('1.1', childProp);
-      rootProp.children.push('1.1');
-      tree.metadata.totalPropositions = 2;
-      tree.metadata.maxDepth = 2;
-    }
-
-    // Mark silence boundaries for metaphysical topics
-    if (
-      concept.toLowerCase().includes('meaning of life') ||
-      concept.toLowerCase().includes('god') ||
-      concept.toLowerCase().includes('ethics')
-    ) {
-      tree.metadata.silenceBoundariesHit.push('metaphysical');
-    }
-
-    return tree;
-  }
-}
+import { TractusEngine } from '../../src/tractatus/engine.js';
 
 describe('TractusEngine', () => {
-  let engine: MockTractusEngine;
+  let engine: TractusEngine;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    engine = new MockTractusEngine();
+    engine = new TractusEngine();
   });
 
   afterEach(() => {

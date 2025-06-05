@@ -21,7 +21,7 @@
       "file": "testing/03-convert-tests.md",
       "name": "Convert .todo() Tests to Real Tests",
       "dependencies": ["01-types", "02-interfaces"],
-      "status": "pending",
+      "status": "completed",
       "validation": "npm test 2>&1 | grep -E '(failing|fail)'"
     },
     {

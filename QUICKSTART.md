@@ -1,0 +1,248 @@
+# 🚀 Quick Start Guide
+
+Get up and running with the Wittgenstein Thinking MCP Server in 5 minutes.
+
+## 📋 Prerequisites
+
+- **Node.js 18+** and **npm 9+**
+- Basic understanding of philosophical concepts (helpful but not required)
+
+## ⚡ Installation
+
+```bash
+# Clone and install
+git clone https://github.com/your-org/wittgenstein-thinking.git
+cd wittgenstein-thinking
+npm install
+
+# Build the project
+npm run build
+```
+
+## 🎯 What This Tool Does
+
+The Wittgenstein Thinking MCP Server analyzes concepts using Ludwig Wittgenstein's **Tractatus Logico-Philosophicus** method. Unlike sequential thinking (temporal steps), this creates **hierarchical logical decomposition** of ideas.
+
+**Think of it as:** Sequential thinking answers "HOW?", Wittgenstein thinking answers "WHAT IS?"
+
+## 🔧 Local Testing Methods
+
+### Method 1: Run the Test Suite (Recommended)
+```bash
+# Run all 130 tests to verify everything works
+npm test
+
+# Run with coverage report
+npm run test:coverage
+
+# Test specific components
+npm run test:unit         # Core engine tests
+npm run test:integration  # Full workflow tests
+npm run test:philosophy   # Wittgenstein principle tests
+```
+
+### Method 2: Interactive MCP Testing
+```bash
+# Start the MCP server
+npm run dev
+
+# In another terminal, test with our validation script
+npm run validate:mcp
+```
+
+### Method 3: Direct Tool Testing
+```bash
+# Test the core engine directly
+node -e "
+const { TractusEngine } = require('./dist/tractatus/engine.js');
+const engine = new TractusEngine();
+const result = engine.think('What is consciousness?');
+console.log('Generated propositions:', result.propositions.size);
+"
+```
+
+### Method 4: Example Scripts
+```bash
+# Run the provided examples
+node examples/basic-usage.js        # Basic MCP operations
+node examples/advanced-analysis.js  # Comparative analysis
+node examples/custom-integration.js # Knowledge base building
+```
+
+## 🧠 Basic Usage
+
+### 1. Start a Philosophical Analysis
+
+**Input:** A concept or question you want to analyze
+```typescript
+// Using the MCP client
+const result = await client.callTool({
+  name: "tractatus_think",
+  arguments: {
+    initial_proposition: "What is artificial intelligence?",
+    style: "analytical",        // analytical, exhaustive, or creative
+    depth_limit: 5             // How deep to analyze (1-10)
+  }
+});
+```
+
+**Output:** Hierarchical proposition structure
+```
+1    Artificial intelligence involves computational simulation of cognition
+1.1    Computational processes can model cognitive functions
+1.11     Algorithms can represent decision-making processes
+1.12     Data structures can represent knowledge states
+1.2    Intelligence exhibits goal-directed behavior
+1.21     Intelligent systems pursue objectives
+1.22     Goal pursuit requires adaptive strategies
+```
+
+### 2. Navigate the Analysis
+
+```typescript
+// Navigate to specific propositions
+const navResult = await client.callTool({
+  name: "navigate_proposition",
+  arguments: {
+    session_id: "your-session-id",
+    target: "1.1"              // Go to proposition 1.1
+  }
+});
+```
+
+### 3. Export Your Analysis
+
+```typescript
+// Export as markdown or JSON
+const exportResult = await client.callTool({
+  name: "export_tractatus",
+  arguments: {
+    session_id: "your-session-id",
+    format: "markdown",        // or "json"
+    include_metadata: true
+  }
+});
+```
+
+## 📊 Understanding the Output
+
+### Proposition Numbering (Authentic Wittgenstein)
+- **Main propositions:** 1, 2, 3...
+- **Comments on 1:** 1.1, 1.2, 1.3...  
+- **Comments on 1.1:** 1.11, 1.12, 1.13... (**NOT** 1.1.1!)
+
+### Key Concepts
+- **Silence Boundaries:** Analysis stops at metaphysical/ethical limits
+- **Logical Independence:** Sibling propositions (1.1, 1.2) don't reference each other
+- **Show vs Say:** The structure itself reveals what cannot be expressed in words
+
+## 🔍 Quick Test Examples
+
+### Test 1: Basic Concept Analysis
+```bash
+# Should generate 5-15 propositions about knowledge
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "tractatus_think",
+    "arguments": {
+      "initial_proposition": "What is knowledge?",
+      "style": "analytical"
+    }
+  }'
+```
+
+### Test 2: Silence Boundary Detection
+```bash
+# Should hit silence boundary quickly
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "tractatus_think", 
+    "arguments": {
+      "initial_proposition": "What is the meaning of life?",
+      "depth_limit": 3
+    }
+  }'
+```
+
+### Test 3: Complex Analysis
+```bash
+# Should generate comprehensive analysis
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "tractatus_think",
+    "arguments": {
+      "initial_proposition": "What is a distributed system?",
+      "style": "exhaustive",
+      "depth_limit": 6
+    }
+  }'
+```
+
+## ✅ Verification Checklist
+
+Run these to confirm everything works:
+
+```bash
+# 1. Core functionality
+npm test                    # Should show 130/130 tests passing
+
+# 2. Build system  
+npm run build              # Should complete without errors
+
+# 3. Type checking
+npm run typecheck          # Core files should compile cleanly
+
+# 4. MCP integration
+npm run validate:mcp       # Should test all 3 tools successfully
+
+# 5. Example execution
+node examples/basic-usage.js  # Should run without errors
+```
+
+## 🚨 Troubleshooting
+
+### Common Issues
+
+**"Session not found"**
+- Sessions expire after 24 hours
+- Use the session ID returned by `tractatus_think`
+
+**"Silence boundary reached"**  
+- Expected behavior for metaphysical topics
+- Try rephrasing as a more concrete question
+
+**"TypeScript errors in examples"**
+- Examples work functionally despite some strict mode violations
+- Core functionality (src/) is fully type-safe
+
+**"Port already in use"**
+- Change port in package.json or kill existing process
+- `pkill -f "node.*dist/index.js"`
+
+### Performance Expectations
+
+- **Typical analysis:** 1-3 seconds
+- **Complex analysis:** 5-10 seconds  
+- **Memory usage:** ~50MB per session
+- **Session capacity:** 100 concurrent sessions
+
+## 🎯 Next Steps
+
+1. **Try the examples:** Run `node examples/basic-usage.js`
+2. **Read the philosophy:** Check `.claude/wittgenstein-philosophy.md`
+3. **Explore the API:** See `docs/API.md` for complete reference
+4. **Build something:** Use `examples/custom-integration.js` as template
+
+## 🆘 Getting Help
+
+1. **Check the FAQ:** `docs/FAQ.md`
+2. **Run the tests:** `npm test` (if they pass, server is working)
+3. **Review examples:** `docs/EXAMPLES.md` has usage patterns
+4. **Open an issue:** Include test output and error messages
+
+---
+
+**Ready to think philosophically? Start with:** `npm test && node examples/basic-usage.js` 🧠✨

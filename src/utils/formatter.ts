@@ -8,9 +8,9 @@ export class Formatter {
       case 'json':
         return this.formatJSON(tree, options);
       case 'latex':
-        return this.formatLatex(tree, options);
+        return this.formatLatex(tree);
       case 'graphviz':
-        return this.formatGraphviz(tree, options);
+        return this.formatGraphviz(tree);
       default:
         return this.formatMarkdown(tree, options);
     }

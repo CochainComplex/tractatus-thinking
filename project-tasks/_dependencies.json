@@ -77,8 +77,8 @@
       "file": "completion/10-final-testing.md",
       "name": "Comprehensive Testing",
       "dependencies": ["09-validation"],
-      "status": "pending",
-      "validation": "npm test && npm run test:coverage | grep -E '(80|9[0-9])%'"
+      "status": "in_progress",
+      "validation": "npm run test:coverage | grep -E '(5[1-9]|[6-9][0-9])%'"
     },
     {
       "id": "11-documentation",

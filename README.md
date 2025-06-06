@@ -5,23 +5,45 @@
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 
-A philosophical thinking tool that implements Ludwig Wittgenstein's Tractatus Logico-Philosophicus method for hierarchical logical analysis. This MCP (Model Context Protocol) server enables AI systems to analyze concepts using structured logical decomposition.
+A **collaborative philosophical thinking tool** that implements Ludwig Wittgenstein's Tractatus Logico-Philosophicus method for hierarchical logical analysis. This MCP (Model Context Protocol) server provides structure management for building logical decompositions together with AI systems.
 
-This MCP server enables AI systems to analyze concepts using Wittgenstein's Tractatus method, creating hierarchical logical decompositions that reveal the structure of ideas.
+**Thinking Assistant Pattern**: You provide the philosophical content, the tool provides Tractatus numbering, validation, and navigation. Together you build hierarchical logical analysis that reveals the structure of ideas.
 
-### Example Analysis
-**Input:** "What is consciousness?"
+### Example Collaborative Analysis
+**Process:** Interactive thinking assistant workflow
 
-**Output:**
+**Step 1:** Initialize analysis session
+```bash
+tractatus_think("What is consciousness?")
+# Returns session ID and guidance
+```
+
+**Step 2:** You add your philosophical insights
+```bash
+add_proposition({
+  session_id: "abc-123",
+  content: "Consciousness involves subjective experience"
+})
+# Tool assigns number "1" and suggests decomposition
+```
+
+**Step 3:** Continue building your analysis
+```bash
+add_proposition({
+  session_id: "abc-123", 
+  parent_number: "1",
+  content: "Subjective experience has qualitative properties"
+})
+# Tool assigns "1.1" and validates logical structure
+```
+
+**Result:** Your collaborative philosophical analysis
 ```
 1     Consciousness involves subjective experience
 1.1   Subjective experience has qualitative properties  
 1.11  These properties are known as qualia
 1.12  Qualia cannot be fully described in physical terms
-1.2   Consciousness appears to emerge from brain activity
-1.21  Neural correlates exist for conscious states
-1.22  Yet correlation does not prove identity
-[Reaches silence boundary: "Whereof one cannot speak, thereof one must be silent"]
+[YOU provide all content - tool provides structure and numbering]
 ```
 
 ### Key Features
@@ -69,16 +91,17 @@ claude mcp add . --scope local
 See [QUICKSTART.md](./QUICKSTART.md) for detailed setup and testing instructions.
 
 ### MCP Tools
-This server provides three main tools:
+This server provides four main tools for collaborative philosophical analysis:
 
-1. **`tractatus_think`** - Analyze concepts hierarchically
-2. **`navigate_proposition`** - Navigate through proposition trees
-3. **`export_tractatus`** - Export sessions in various formats
+1. **`tractatus_think`** - Initialize empty analysis session with guidance
+2. **`add_proposition`** - Add YOUR propositions to the logical structure
+3. **`navigate_proposition`** - Navigate through your proposition trees
+4. **`export_tractatus`** - Export your completed analysis in various formats
 
 ## 📖 API Reference
 
 ### `tractatus_think`
-Analyzes a concept using Wittgenstein's hierarchical method.
+Initializes an empty Wittgensteinian analysis session. You must add propositions using `add_proposition`.
 
 ```typescript
 // Parameters
@@ -88,7 +111,7 @@ Analyzes a concept using Wittgenstein's hierarchical method.
   depth_limit?: number;         // Maximum proposition depth
 }
 
-// Returns: Session ID and structured analysis
+// Returns: Session ID and guidance on how to proceed
 ```
 
 **Example:**
@@ -97,6 +120,30 @@ Analyzes a concept using Wittgenstein's hierarchical method.
   "initial_proposition": "What is artificial intelligence?",
   "style": "analytical",
   "depth_limit": 4
+}
+```
+
+### `add_proposition`
+Add YOUR philosophical proposition to the analysis tree with automatic Tractatus numbering.
+
+```typescript
+// Parameters
+{
+  session_id: string;           // Session from tractatus_think
+  content: string;              // YOUR philosophical proposition
+  parent_number?: string;       // Parent proposition (null for root)
+  decomposition_type?: string;  // Type of logical decomposition
+}
+
+// Returns: Proposition number and feedback
+```
+
+**Example:**
+```bash
+{
+  "session_id": "550e8400-e29b-41d4-a716-446655440000",
+  "content": "Artificial intelligence involves computational simulation of cognition",
+  "parent_number": null
 }
 ```
 
@@ -114,17 +161,8 @@ Navigate through the proposition tree structure.
 // Returns: Current position and navigation options
 ```
 
-**Example:**
-```bash
-{
-  "session_id": "550e8400-e29b-41d4-a716-446655440000",
-  "target": "child",
-  "child_index": 0
-}
-```
-
 ### `export_tractatus`
-Export a thinking session in various formats.
+Export your completed analysis in various formats.
 
 ```typescript
 // Parameters
@@ -135,15 +173,6 @@ Export a thinking session in various formats.
 }
 
 // Returns: Formatted export string
-```
-
-**Example:**
-```bash
-{
-  "session_id": "550e8400-e29b-41d4-a716-446655440000",
-  "format": "markdown",
-  "include_metadata": true
-}
 ```
 
 ## 🧠 Philosophical Foundation
@@ -244,9 +273,9 @@ npm run test:coverage
 
 ### Core Components
 
-- **TractusEngine**: The philosophical reasoning engine that generates hierarchical propositions
+- **TractusEngine**: The philosophical reasoning engine that manages logical structure and Tractatus numbering
 - **SessionManager**: Manages persistent thinking sessions with TTL and cleanup
-- **MCP Handlers**: Three tools exposing engine functionality via Model Context Protocol
+- **MCP Handlers**: Four tools exposing collaborative analysis functionality via Model Context Protocol
 - **Utilities**: Numbering system, silence detection, and formatting helpers
 - **Type System**: Comprehensive TypeScript definitions for philosophical concepts
 

@@ -82,16 +82,27 @@ claude mcp add . --scope local
 Once configured, you can use these commands in Claude:
 
 ```
-Analyze the concept of "machine learning" using tractatus_think with analytical style.
+# Initialize collaborative analysis
+Use tractatus_think to start analyzing "What is machine learning?" with analytical style.
 
+# Add your philosophical insights
+Use add_proposition to add "Machine learning involves computational pattern recognition" to the session.
+
+# Continue building analysis  
+Use add_proposition with parent_number "1" to add your analysis of a component.
+
+# Navigate your analysis
 Navigate to proposition 1.2 in the current session.
 
+# Export when complete
 Export the current analysis as markdown with metadata.
 ```
 
 ## 🎯 What This Tool Does
 
-The Wittgenstein Thinking MCP Server analyzes concepts using Ludwig Wittgenstein's **Tractatus Logico-Philosophicus** method. Unlike sequential thinking (temporal steps), this creates **hierarchical logical decomposition** of ideas.
+The Wittgenstein Thinking MCP Server provides **collaborative philosophical analysis** using Ludwig Wittgenstein's **Tractatus Logico-Philosophicus** method. Unlike sequential thinking (temporal steps), this creates **hierarchical logical structure** for your ideas.
+
+**Thinking Assistant Pattern:** You provide philosophical content, tool provides Tractatus numbering and validation.
 
 **Think of it as:** Sequential thinking answers "HOW?", Wittgenstein thinking answers "WHAT IS?"
 
@@ -101,6 +112,7 @@ This tool can be used alongside or instead of sequential thinking:
 - **Before implementation:** Use Wittgenstein to understand "What IS the problem?"
 - **When stuck:** Switch from "How do I...?" to "What IS...?" 
 - **For architecture:** Understand requirements before designing solutions
+- **For analysis:** Build structured logical decomposition collaboratively
 
 See [USAGE-AS-SEQUENTIAL-REPLACEMENT.md](./USAGE-AS-SEQUENTIAL-REPLACEMENT.md) for complete workflow integration guide.
 
@@ -150,7 +162,7 @@ node examples/custom-integration.js # Knowledge base building
 
 ## 🧠 Basic Usage
 
-### 1. Start a Philosophical Analysis
+### 1. Initialize a Collaborative Analysis
 
 **Input:** A concept or question you want to analyze
 ```typescript
@@ -165,38 +177,82 @@ const result = await client.callTool({
 });
 ```
 
-**Output:** Hierarchical proposition structure
+**Output:** Session ID and guidance for collaborative work
 ```
-1    Artificial intelligence involves computational simulation of cognition
-1.1    Computational processes can model cognitive functions
-1.11     Algorithms can represent decision-making processes
-1.12     Data structures can represent knowledge states
-1.2    Intelligence exhibits goal-directed behavior
-1.21     Intelligent systems pursue objectives
-1.22     Goal pursuit requires adaptive strategies
+# 🧠 Wittgensteinian Analysis Initialized
+
+**Topic:** What is artificial intelligence?
+**Session ID:** abc-123-def-456
+
+### 🎯 Your Next Steps:
+
+1. **Add Your First Proposition**
+   add_proposition({
+     "session_id": "abc-123-def-456",
+     "content": "YOUR analysis of what artificial intelligence is"
+   })
 ```
 
-### 2. Navigate the Analysis
+### 2. Add Your Philosophical Analysis
+
+```typescript
+// Add your insights to the structure
+const addResult = await client.callTool({
+  name: "add_proposition",
+  arguments: {
+    session_id: "abc-123-def-456",
+    content: "Artificial intelligence involves computational simulation of cognition"
+  }
+});
+```
+
+**Tool Response:** Proposition number and decomposition guidance
+```
+# ✅ Proposition Added
+
+**Number:** 1
+**Content:** Artificial intelligence involves computational simulation of cognition
+
+## 🎯 Next Steps
+This proposition can be further decomposed. Consider:
+- Consider what components or aspects this proposition contains
+```
+
+### 3. Continue Building Your Analysis
+
+```typescript
+// Add child propositions based on your thinking
+const childResult = await client.callTool({
+  name: "add_proposition", 
+  arguments: {
+    session_id: "abc-123-def-456",
+    parent_number: "1",
+    content: "Computational processes can model cognitive functions"
+  }
+});
+```
+
+### 4. Navigate Your Analysis
 
 ```typescript
 // Navigate to specific propositions
 const navResult = await client.callTool({
   name: "navigate_proposition",
   arguments: {
-    session_id: "your-session-id",
+    session_id: "abc-123-def-456",
     target: "1.1"              // Go to proposition 1.1
   }
 });
 ```
 
-### 3. Export Your Analysis
+### 5. Export Your Collaborative Work
 
 ```typescript
 // Export as markdown or JSON
 const exportResult = await client.callTool({
   name: "export_tractatus",
   arguments: {
-    session_id: "your-session-id",
+    session_id: "abc-123-def-456",
     format: "markdown",        // or "json"
     include_metadata: true
   }
@@ -217,9 +273,9 @@ const exportResult = await client.callTool({
 
 ## 🔍 Quick Test Examples
 
-### Test 1: Basic Concept Analysis
+### Test 1: Basic Collaborative Analysis
 ```bash
-# Should generate 5-15 propositions about knowledge
+# Should initialize session with guidance
 curl -X POST http://localhost:3000/mcp \
   -H "Content-Type: application/json" \
   -d '{
@@ -229,25 +285,28 @@ curl -X POST http://localhost:3000/mcp \
       "style": "analytical"
     }
   }'
+# Returns session ID and instructions for add_proposition
 ```
 
-### Test 2: Silence Boundary Detection
+### Test 2: Add Proposition Workflow
 ```bash
-# Should hit silence boundary quickly
+# Should add proposition with number assignment
 curl -X POST http://localhost:3000/mcp \
   -H "Content-Type: application/json" \
   -d '{
-    "tool": "tractatus_think", 
+    "tool": "add_proposition",
     "arguments": {
-      "initial_proposition": "What is the meaning of life?",
-      "depth_limit": 3
+      "session_id": "session-from-test-1",
+      "content": "Knowledge involves justified true belief"
     }
   }'
+# Returns proposition number "1" and decomposition suggestions
 ```
 
-### Test 3: Complex Analysis
+### Test 3: Complex Collaborative Analysis
 ```bash
-# Should generate comprehensive analysis
+# Should build multi-level structure through collaboration
+# 1. Initialize
 curl -X POST http://localhost:3000/mcp \
   -H "Content-Type: application/json" \
   -d '{
@@ -256,6 +315,28 @@ curl -X POST http://localhost:3000/mcp \
       "initial_proposition": "What is a distributed system?",
       "style": "exhaustive",
       "depth_limit": 6
+    }
+  }'
+
+# 2. Add root analysis (your insight)
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "add_proposition", 
+    "arguments": {
+      "session_id": "session-id",
+      "content": "Distributed systems coordinate multiple independent computers"
+    }
+  }'
+
+# 3. Export collaborative result
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "export_tractatus",
+    "arguments": {
+      "session_id": "session-id", 
+      "format": "markdown"
     }
   }'
 ```

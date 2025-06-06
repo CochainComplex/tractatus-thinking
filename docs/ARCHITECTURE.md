@@ -63,40 +63,48 @@ The Wittgenstein Thinking MCP Server implements a philosophical reasoning system
 
 ### 1. TractusEngine (`src/tractatus/engine.ts`)
 
-The philosophical reasoning engine that implements Wittgenstein's method.
+The philosophical reasoning engine that implements Wittgenstein's **thinking assistant pattern**.
 
 **Responsibilities:**
-- Generate hierarchical proposition structures
-- Apply philosophical constraints (silence boundaries, logical independence)
-- Manage proposition numbering according to Tractatus system
-- Detect and handle silence boundaries
+- Initialize empty analysis sessions for collaborative work
+- Manage Tractatus proposition numbering system
+- Validate logical structure and independence
+- Detect and warn about silence boundaries
+- Provide guidance for further analysis
 
 **Key Methods:**
 ```typescript
 class TractusEngine {
-  async analyzeProposition(
-    concept: string, 
-    style: ThinkingStyle, 
-    depthLimit: number
-  ): Promise<TractusTree>
+  initializeSession(
+    topic: string, 
+    options: ThinkOptions
+  ): TractusTree
   
-  private generateChildPropositions(
-    parent: Proposition, 
-    remainingDepth: number
-  ): Promise<Proposition[]>
+  addProposition(
+    tree: TractusTree,
+    content: string,
+    parentNumber: string | null,
+    options: PropositionOptions
+  ): { number: string; warnings?: string[] }
   
-  private detectSilenceBoundary(
-    proposition: string, 
-    context: AnalysisContext
-  ): boolean
+  validateProposition(
+    tree: TractusTree,
+    content: string,
+    parentNumber: string | null
+  ): { isValid: boolean; warnings: string[] }
+  
+  suggestNextSteps(
+    tree: TractusTree,
+    currentNumber: string
+  ): NextStepSuggestions
 }
 ```
 
 **Design Principles:**
-- **Immutable propositions**: Once created, propositions don't change
-- **Lazy evaluation**: Children generated only when accessed
-- **Boundary respect**: Stops at metaphysical/ethical limits
-- **Style adaptation**: Behavior varies by analysis style
+- **Structure management only**: LLM provides all philosophical content
+- **Collaborative thinking**: Tool assists with logical organization
+- **Boundary detection**: Warns about metaphysical/ethical limits
+- **Validation focused**: Ensures logical independence and consistency
 
 ### 2. Session Manager (`src/handlers/session-manager.ts`)
 
@@ -126,13 +134,19 @@ class SessionManager {
 
 ### 3. MCP Handlers (`src/handlers/`)
 
-Three specialized handlers expose engine functionality via MCP tools.
+Four specialized handlers expose collaborative analysis functionality via MCP tools.
 
 #### TractusThinkHandler
-- **Purpose**: Initiates philosophical analysis
+- **Purpose**: Initializes empty analysis sessions
 - **Input**: Concept, style, depth limit
-- **Output**: Session ID and structured analysis
-- **Validation**: Zod schema validation for parameters
+- **Output**: Session ID and guidance for collaborative analysis
+- **Pattern**: Thinking assistant initialization
+
+#### AddPropositionHandler  
+- **Purpose**: Adds LLM propositions to the analysis tree
+- **Input**: Session ID, proposition content, parent number
+- **Output**: Assigned proposition number and feedback
+- **Validation**: Logical independence and silence boundary checking
 
 #### NavigationHandler  
 - **Purpose**: Navigate through proposition trees
@@ -141,9 +155,9 @@ Three specialized handlers expose engine functionality via MCP tools.
 - **State Management**: Tracks current position in tree
 
 #### ExportHandler
-- **Purpose**: Export sessions in various formats
+- **Purpose**: Export completed analyses in various formats
 - **Input**: Session ID, format preference
-- **Output**: Formatted analysis (Markdown/JSON)
+- **Output**: Formatted collaborative analysis (Markdown/JSON)
 - **Formatting**: Uses specialized formatter utilities
 
 ### 4. Utility Modules (`src/utils/`)
@@ -204,19 +218,35 @@ interface Formatter {
    ↓
 2. TractusThinkHandler validates parameters
    ↓  
-3. TractusEngine.analyzeProposition() called
+3. TractusEngine.initializeSession() called
    ↓
-4. Engine generates root proposition
+4. Empty TractusTree created with metadata
    ↓
-5. Recursive child generation (depth-first)
+5. SessionManager.createSession() stores empty tree
    ↓
-6. Silence boundary detection at each level
+6. Guidance response with session ID returned
    ↓
-7. TractusTree constructed with Map<string, Proposition>
+7. Client uses add_proposition to build analysis collaboratively
+```
+
+### Add Proposition Flow
+
+```
+1. MCP Client sends add_proposition request
    ↓
-8. SessionManager.createSession() stores tree
+2. AddPropositionHandler validates parameters
    ↓
-9. Response formatted and returned to client
+3. SessionManager.getSession() retrieves tree
+   ↓
+4. TractusEngine.validateProposition() checks logical structure
+   ↓
+5. TractusEngine.addProposition() assigns number and adds to tree
+   ↓
+6. Silence boundary and independence validation
+   ↓
+7. SessionManager.updateSession() stores updated tree
+   ↓
+8. Feedback with proposition number and suggestions returned
 ```
 
 ### Navigation Request Flow
@@ -319,15 +349,20 @@ interface MCPToolResponse {
 
 ### Tool Registration
 
-The server registers three tools with the MCP framework:
+The server registers four tools with the MCP framework:
 
 ```typescript
 // Tool definitions
 const tools = [
   {
     name: "tractatus_think",
-    description: "Analyze concepts using Wittgenstein's hierarchical method",
+    description: "Initialize empty Wittgensteinian analysis session",
     inputSchema: TractusThinkParamsSchema
+  },
+  {
+    name: "add_proposition",
+    description: "Add your philosophical proposition to the analysis tree",
+    inputSchema: AddPropositionParamsSchema
   },
   {
     name: "navigate_proposition", 
@@ -336,7 +371,7 @@ const tools = [
   },
   {
     name: "export_tractatus",
-    description: "Export thinking sessions in various formats", 
+    description: "Export completed analysis in various formats", 
     inputSchema: ExportParamsSchema
   }
 ];
@@ -352,6 +387,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     switch (name) {
       case "tractatus_think":
         return await thinkHandler.handle(args);
+      case "add_proposition":
+        return await addPropositionHandler.handle(args);
       case "navigate_proposition":
         return await navigationHandler.handle(args);
       case "export_tractatus":
@@ -429,13 +466,18 @@ For production scale:
 ```typescript
 // Optimizations in TractusEngine
 class TractusEngine {
-  // Lazy child generation - only when accessed
-  private async generateChildPropositions(
-    parent: Proposition, 
-    remainingDepth: number
-  ): Promise<Proposition[]> {
-    if (remainingDepth <= 0) return [];
-    // Generation logic here
+  // Fast proposition validation
+  validateProposition(
+    tree: TractusTree,
+    content: string,
+    parentNumber: string | null
+  ): ValidationResult {
+    // Quick logical independence check
+    if (this.hasQuickLogicalViolation(content, tree, parentNumber)) {
+      return { isValid: false, warnings: ["Quick validation failed"] };
+    }
+    // More expensive deep validation only if needed
+    return this.deepValidation(content, tree, parentNumber);
   }
 
   // Early termination at silence boundaries

@@ -4,17 +4,28 @@ This document provides complete documentation for the Wittgenstein Thinking MCP 
 
 ## Overview
 
-The Wittgenstein Thinking MCP Server provides three main tools for philosophical analysis using the Tractatus Logico-Philosophicus method:
+The Wittgenstein Thinking MCP Server provides tools for **collaborative philosophical analysis** using the Tractatus Logico-Philosophicus method. Unlike content generation tools, this follows a **thinking assistant pattern** where:
 
-1. **`tractatus_think`** - Analyze concepts hierarchically  
-2. **`navigate_proposition`** - Navigate through proposition trees
-3. **`export_tractatus`** - Export thinking sessions
+- **You provide all philosophical content** 
+- **The tool provides structure management** (Tractatus numbering, validation, navigation)
+- **Together you build hierarchical logical analysis**
+
+### Core Tools
+
+1. **`tractatus_think`** - Initialize empty analysis session  
+2. **`add_proposition`** - Add YOUR propositions to the structure
+3. **`navigate_proposition`** - Navigate through your analysis tree
+4. **`export_tractatus`** - Export your completed analysis
+
+---
 
 ## Tools Reference
 
 ### `tractatus_think`
 
-Analyzes a concept using Wittgenstein's hierarchical method, creating a structured tree of logical propositions.
+Initializes a new Wittgensteinian logical analysis session. This tool creates an **empty structure** that you must fill with propositions using `add_proposition`.
+
+**🎯 Thinking Assistant Pattern**: This tool doesn't generate content for you - it prepares the logical framework for YOUR philosophical analysis.
 
 #### Parameters
 
@@ -22,12 +33,13 @@ Analyzes a concept using Wittgenstein's hierarchical method, creating a structur
 |-----------|------|----------|-------------|
 | `initial_proposition` | `string` | ✅ | The concept or question to analyze |
 | `style` | `string` | ❌ | Analysis style: `"analytical"`, `"exhaustive"`, or `"creative"` |
-| `depth_limit` | `number` | ❌ | Maximum depth of proposition nesting (default: 6) |
+| `depth_limit` | `number` | ❌ | Maximum depth of analysis (default: 5, max: 10) |
+| `confidence_threshold` | `number` | ❌ | Minimum confidence threshold (default: 0.3) |
 
 #### Analysis Styles
 
-- **`analytical`** (default): Focused, logical decomposition
-- **`exhaustive`**: Complete exploration of all aspects  
+- **`analytical`** (default): Focused, systematic decomposition
+- **`exhaustive`**: Comprehensive exploration of all aspects  
 - **`creative`**: Exploratory approach with novel connections
 
 #### Returns
@@ -37,20 +49,20 @@ Analyzes a concept using Wittgenstein's hierarchical method, creating a structur
   isError: false,
   content: [{
     type: "text", 
-    text: string  // Formatted analysis with session ID
+    text: string  // Guidance on how to proceed + session ID
   }]
 }
 ```
 
 The response includes:
-- Session ID for future operations
-- Hierarchical proposition structure
-- Navigation options
-- Metadata (creation time, style, depth)
+- **Session ID** for all subsequent operations
+- **Instructions** on how to use `add_proposition`
+- **Logical structure guidelines** (Tractatus numbering)
+- **Suggestions** for starting your analysis
 
-#### Examples
+#### Example
 
-**Basic Analysis:**
+**Request:**
 ```json
 {
   "initial_proposition": "What is consciousness?",
@@ -58,42 +70,127 @@ The response includes:
 }
 ```
 
-**Deep Exploration:**
-```json
-{
-  "initial_proposition": "What is the nature of truth?", 
-  "style": "exhaustive",
-  "depth_limit": 8
-}
+**Response:**
 ```
+# 🧠 Wittgensteinian Analysis Initialized
 
-**Creative Investigation:**
-```json
-{
-  "initial_proposition": "What is artificial intelligence?",
-  "style": "creative",
-  "depth_limit": 4
-}
+**Topic:** What is consciousness?
+**Session ID:** 550e8400-e29b-41d4-a716-446655440000
+**Style:** analytical
+
+## 📋 How This Works
+
+Unlike tools that generate content for you, this is a **thinking assistant** that helps YOU structure logical analysis using Wittgenstein's Tractatus method.
+
+### 🎯 Your Next Steps:
+
+1. **Add Your First Proposition**
+   add_proposition({
+     "session_id": "550e8400-e29b-41d4-a716-446655440000",
+     "content": "YOUR analysis of what consciousness is"
+   })
+...
 ```
-
-#### Error Conditions
-
-- **Invalid proposition**: Empty or malformed input
-- **Silence boundary**: Topic ventures into metaphysical/ethical limits
-- **Depth exceeded**: Analysis hits maximum depth limit
-- **Resource limits**: Server capacity constraints
 
 ---
 
-### `navigate_proposition`
+### `add_proposition`
 
-Navigate through the hierarchical proposition tree structure of an existing thinking session.
+Adds YOUR philosophical proposition to the analysis tree. The tool manages Tractatus numbering, validates logical structure, and provides feedback.
+
+**🎯 Core Tool**: This is where you contribute your philosophical insights. The tool provides structure, you provide content.
 
 #### Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `session_id` | `string` | ✅ | Active session identifier (UUID format) |
+| `session_id` | `string` | ✅ | Session ID from `tractatus_think` |
+| `content` | `string` | ✅ | YOUR philosophical proposition content |
+| `parent_number` | `string` | ❌ | Parent proposition number (null for root) |
+| `decomposition_type` | `string` | ❌ | Type of logical decomposition |
+| `is_atomic` | `boolean` | ❌ | Whether proposition is atomic |
+| `confidence` | `number` | ❌ | Confidence level (0.0-1.0) |
+
+#### Decomposition Types
+
+- **`analysis`**: Breaking down components
+- **`clarification`**: Defining or explaining terms
+- **`cases`**: Exploring different possibilities  
+- **`implication`**: Logical consequences
+- **`negation`**: What something is not
+
+#### Returns
+
+```typescript
+{
+  isError: false,
+  content: [{
+    type: "text",
+    text: string  // Feedback, warnings, and next step suggestions
+  }]
+}
+```
+
+The response includes:
+- **Proposition number** assigned by Tractatus system
+- **Validation warnings** (logical independence, silence boundaries)
+- **Next step suggestions** for further decomposition
+- **Analysis guidance** for continuing your work
+
+#### Examples
+
+**Add Root Proposition:**
+```json
+{
+  "session_id": "550e8400-e29b-41d4-a716-446655440000",
+  "content": "Consciousness involves subjective experience"
+}
+```
+
+**Add Child Proposition:**
+```json
+{
+  "session_id": "550e8400-e29b-41d4-a716-446655440000",
+  "parent_number": "1",
+  "content": "Subjective experience has qualitative properties"
+}
+```
+
+**Response Example:**
+```
+# ✅ Proposition Added
+
+**Number:** 1.1
+**Content:** Subjective experience has qualitative properties
+**Tree Size:** 2 propositions
+
+## 🎯 Next Steps
+
+This proposition can be further decomposed. Consider:
+
+- Consider what components or aspects this proposition contains
+- Think about different cases or possibilities within this proposition
+- Explore what this proposition logically implies
+
+**To add a child proposition:**
+add_proposition({
+  "session_id": "550e8400-e29b-41d4-a716-446655440000",
+  "parent_number": "1.1",
+  "content": "YOUR analysis of a component/aspect"
+})
+```
+
+---
+
+### `navigate_proposition`
+
+Navigate through the hierarchical proposition tree structure of your analysis session.
+
+#### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `session_id` | `string` | ✅ | Active session identifier |
 | `target` | `string` | ✅ | Navigation target (see options below) |
 | `child_index` | `number` | ❌ | Child index for `"child"` navigation (0-based) |
 
@@ -119,12 +216,6 @@ Navigate through the hierarchical proposition tree structure of an existing thin
 }
 ```
 
-The response includes:
-- Current proposition content  
-- Available navigation directions
-- Proposition metadata (level, parent, children)
-- Navigation command suggestions
-
 #### Examples
 
 **Navigate to Root:**
@@ -144,26 +235,11 @@ The response includes:
 }
 ```
 
-**Direct Proposition Access:**
-```json
-{
-  "session_id": "550e8400-e29b-41d4-a716-446655440000",
-  "target": "1.12"
-}
-```
-
-#### Error Conditions
-
-- **Session not found**: Invalid or expired session ID
-- **Invalid target**: Malformed proposition number
-- **Navigation impossible**: No parent/child at current position
-- **Child index out of bounds**: Invalid child_index value
-
 ---
 
 ### `export_tractatus`
 
-Export a thinking session in various formats for analysis, sharing, or archival.
+Export your completed analysis in various formats for sharing, archival, or further study.
 
 #### Parameters
 
@@ -178,8 +254,8 @@ Export a thinking session in various formats for analysis, sharing, or archival.
 **Markdown Format:**
 - Human-readable hierarchical text
 - Tractatus-style numbering
-- Navigation breadcrumbs
-- Metadata section (if included)
+- Analysis metadata
+- Ready for documentation
 
 **JSON Format:**
 - Structured data for programmatic use
@@ -187,40 +263,9 @@ Export a thinking session in various formats for analysis, sharing, or archival.
 - Relationship mappings
 - Full metadata
 
-#### Returns
-
-```typescript
-{
-  isError: false,
-  content: [{
-    type: "text",
-    text: string  // Formatted export content
-  }]
-}
-```
-
-#### Examples
+#### Example Exports
 
 **Markdown Export:**
-```json
-{
-  "session_id": "550e8400-e29b-41d4-a716-446655440000",
-  "format": "markdown",
-  "include_metadata": true
-}
-```
-
-**JSON Export:**
-```json
-{
-  "session_id": "550e8400-e29b-41d4-a716-446655440000",
-  "format": "json", 
-  "include_metadata": false
-}
-```
-
-#### Sample Markdown Output
-
 ```markdown
 # What is consciousness?
 
@@ -231,7 +276,7 @@ Export a thinking session in various formats for analysis, sharing, or archival.
 1.2  Consciousness appears to emerge from brain activity
 1.21 Neural correlates exist for conscious states
 
-**Export Information:**
+**Analysis Information:**
 - Session ID: 550e8400-e29b-41d4-a716-446655440000
 - Created: 1/5/2025, 2:30:45 PM
 - Style: analytical
@@ -239,60 +284,54 @@ Export a thinking session in various formats for analysis, sharing, or archival.
 - Max Depth: 2
 ```
 
-#### Sample JSON Output
+---
 
-```json
-{
-  "id": "550e8400-e29b-41d4-a716-446655440000",
-  "topic": "What is consciousness?",
-  "propositions": [
-    {
-      "number": "1",
-      "content": "Consciousness involves subjective experience",
-      "level": 0,
-      "parent": null,
-      "children": ["1.1", "1.2"],
-      "metadata": {
-        "created": "2025-01-05T14:30:45.123Z",
-        "silenceBoundary": false
-      }
-    }
-  ],
-  "metadata": {
-    "totalPropositions": 6,
-    "maxDepth": 2,
-    "style": "analytical",
-    "created": "2025-01-05T14:30:45.123Z"
-  }
-}
+## Workflow Examples
+
+### Basic Analysis Workflow
+
+```bash
+# 1. Initialize analysis
+tractatus_think({
+  "initial_proposition": "What is artificial intelligence?"
+})
+# Returns session ID: abc-123-def
+
+# 2. Add your root analysis
+add_proposition({
+  "session_id": "abc-123-def",
+  "content": "Artificial intelligence involves computational simulation of cognition"
+})
+# Returns proposition number: 1
+
+# 3. Decompose further
+add_proposition({
+  "session_id": "abc-123-def", 
+  "parent_number": "1",
+  "content": "Computational processes can model cognitive functions"
+})
+# Returns proposition number: 1.1
+
+# 4. Continue building analysis...
+
+# 5. Export when complete
+export_tractatus({
+  "session_id": "abc-123-def",
+  "format": "markdown"
+})
 ```
 
-#### Error Conditions
+### Collaborative Analysis Pattern
 
-- **Session not found**: Invalid or expired session ID
-- **Export failed**: Internal formatting errors
-- **Invalid format**: Unsupported export format
+1. **YOU think about the concept**
+2. **Tool initializes empty structure**
+3. **YOU add your philosophical insights**
+4. **Tool provides Tractatus numbering and validation**
+5. **YOU continue decomposing based on tool suggestions**
+6. **Tool maintains logical structure and boundaries**
+7. **YOU export the completed collaborative analysis**
 
-## Session Management
-
-### Session Lifecycle
-
-1. **Creation**: Generated automatically by `tractatus_think`
-2. **Active Use**: 24-hour time-to-live (TTL)
-3. **Cleanup**: Automatic expiration and garbage collection
-
-### Session IDs
-
-- Format: UUID v4 (e.g., `550e8400-e29b-41d4-a716-446655440000`)
-- Generated server-side
-- Returned in `tractatus_think` response
-- Required for `navigate_proposition` and `export_tractatus`
-
-### Session Limits
-
-- Maximum 100 concurrent sessions per server instance
-- 24-hour TTL (configurable)
-- Automatic cleanup of expired sessions
+---
 
 ## Data Structures
 
@@ -300,31 +339,63 @@ Export a thinking session in various formats for analysis, sharing, or archival.
 
 ```typescript
 interface Proposition {
-  number: string;        // "1", "1.1", "1.11", etc.
-  content: string;       // The actual proposition text
-  level: number;         // Depth in tree (0-based)
-  parent: string | null; // Parent proposition number
-  children: string[];    // Array of child proposition numbers
+  number: string;                // "1", "1.1", "1.11", etc.
+  content: string;               // Your philosophical content
+  level: number;                 // Depth in tree (0-based)
+  parent: string | null;         // Parent proposition number
+  children: string[];            // Child proposition numbers
   metadata: {
+    isAtomic: boolean;           // Cannot be decomposed further
+    confidence: number;          // Confidence level (0.0-1.0)
+    decompositionType: string;   // Type of logical decomposition
+    isContradiction: boolean;    // Logical contradiction detected
+    isTautology: boolean;        // Logical tautology detected
+    approachesSilence: boolean;  // Near silence boundary
     created: Date;
-    silenceBoundary: boolean;
-    certainty?: number;
+    modified: Date;
   };
 }
 ```
 
-### Session Metadata
+### TractusTree Structure
 
 ```typescript
-interface SessionMetadata {
-  totalPropositions: number;
-  maxDepth: number;
-  style: 'analytical' | 'exhaustive' | 'creative';
-  created: Date;
-  lastModified: Date;
-  silenceBoundariesHit: number;
+interface TractusTree {
+  id: string;                           // Session identifier
+  topic: string;                        // Original concept
+  propositions: Map<string, Proposition>; // All propositions
+  rootNumbers: string[];                // Root proposition numbers
+  currentPosition: string;              // Navigation state
+  navigationHistory: string[];          // Navigation history
+  metadata: {
+    totalPropositions: number;
+    maxDepth: number;
+    silenceBoundariesHit: string[];
+    contradictionsFound: Array<[string, string]>;
+    style: 'analytical' | 'exhaustive' | 'creative';
+    created: Date;
+    lastModified: Date;
+  };
 }
 ```
+
+---
+
+## Session Management
+
+### Session Lifecycle
+
+1. **Creation**: Generated by `tractatus_think`
+2. **Active Use**: 24-hour time-to-live (TTL)
+3. **Cleanup**: Automatic expiration and garbage collection
+
+### Session Limits
+
+- Maximum 100 concurrent sessions per server instance
+- 24-hour TTL (configurable)
+- Automatic cleanup of expired sessions
+
+---
 
 ## Error Handling
 
@@ -342,37 +413,56 @@ All tools return errors in a consistent format:
 
 ### Common Error Types
 
-- **ValidationError**: Invalid parameters
+- **ValidationError**: Invalid parameters or proposition content
 - **SessionNotFoundError**: Missing or expired session
-- **SilenceBoundaryError**: Topic exceeds analytical limits  
+- **SilenceBoundaryError**: Analysis approaches metaphysical limits  
+- **LogicalIndependenceError**: Sibling propositions reference each other
 - **ResourceLimitError**: Server capacity constraints
-- **FormatError**: Export formatting failures
 
-## Rate Limiting
+---
 
-- **Analysis requests**: 10 per minute per client
-- **Navigation requests**: 60 per minute per client  
-- **Export requests**: 20 per minute per client
+## Wittgensteinian Principles
+
+### Tractatus Numbering
+
+- **Root propositions:** 1, 2, 3...
+- **Comments on 1:** 1.1, 1.2, 1.3...  
+- **Comments on 1.1:** 1.11, 1.12, 1.13... (**NOT** 1.1.1!)
+
+### Logical Independence
+
+Sibling propositions (1.1, 1.2) must be logically independent - they cannot reference each other directly.
+
+### Silence Boundaries
+
+Analysis stops when reaching metaphysical, ethical, or depth limits:
+- "Whereof one cannot speak, thereof one must be silent"
+- Tool will warn when approaching these boundaries
+
+### Show vs Say
+
+The hierarchical structure itself shows logical relationships that cannot be explicitly stated in the propositions.
+
+---
 
 ## Best Practices
 
-### For Analysis
-- Use clear, specific propositions
-- Start with `analytical` style for focused exploration
-- Increase `depth_limit` gradually for complex topics
-- Respect silence boundaries when encountered
+### For Effective Analysis
 
-### For Navigation
-- Check available options before navigating
-- Use direct proposition access for known structures
-- Handle navigation errors gracefully
+- **Start concrete, become abstract**: Begin with specific aspects before general principles
+- **Maintain logical independence**: Ensure sibling propositions explore different aspects
+- **Respect silence boundaries**: Don't force analysis beyond natural limits
+- **Use decomposition types**: Specify how each proposition relates to its parent
 
-### For Export
-- Include metadata for analytical purposes
-- Use JSON format for programmatic processing
-- Use Markdown format for human consumption
-- Cache exports to reduce server load
+### For Collaborative Thinking
+
+- **You provide insights**: Tool provides structure - contribute your philosophical thinking
+- **Build systematically**: Use tool suggestions to guide further decomposition
+- **Navigate to understand**: Use navigation to see relationships in your analysis
+- **Export to share**: Use exports to document and share your collaborative thinking
+
+---
 
 ## Integration Examples
 
-See [Examples Documentation](./EXAMPLES.md) for complete integration patterns and use cases.
+See [Examples Documentation](./EXAMPLES.md) for complete integration patterns and collaborative analysis workflows.

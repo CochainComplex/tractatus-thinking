@@ -1,10 +1,26 @@
 # 🧠 Using Wittgenstein Thinking as Sequential Thinking Replacement
 
+## 🚀 **NEW: Thinking Assistant Pattern (v2.0)**
+
+**Wittgenstein Thinking now works just like Sequential Thinking** - it's a collaborative thinking partner, not a content generator!
+
+### Key Changes:
+- ✅ **YOU provide the philosophical insights**
+- ✅ **Tool provides logical structure and Tractatus numbering**
+- ✅ **Collaborative analysis building** (like sequential-thinking)
+- ✅ **No more hardcoded patterns** - genuine thinking partnership
+
+### How It Works:
+1. **`tractatus_think`** - Initialize empty analysis structure
+2. **`add_proposition`** - Add YOUR philosophical insights with tool-managed numbering  
+3. **`navigate_proposition`** - Explore your collaborative analysis
+4. **`export_tractatus`** - Export your thinking work
+
 ## 🎯 The Golden Rule
 
-**Instead of asking "How do I...?" ask "What is...?"**
+**Instead of asking "How do I...?" ask "What is...?" AND provide your own insights!**
 
-This simple shift unlocks powerful conceptual understanding that makes implementation much clearer.
+This creates powerful conceptual understanding through genuine collaboration.
 
 ## 🔄 Drop-in Replacement Patterns
 
@@ -83,16 +99,27 @@ claude mcp add . --scope local --name analyze
 
 ## 💬 Usage Commands in Claude
 
-### Basic Analysis Commands
+### Basic Analysis Commands (NEW: Thinking Assistant Pattern)
 
+**Start with conceptual analysis:**
 ```
-Analyze the concept of "REST API design" for our e-commerce platform.
+Use the tractatus_think tool to initialize analysis of "REST API design" for our e-commerce platform.
 
-Understand what "microservices" means in our specific context.
+Initialize analysis: What IS "microservices" in our specific context?
 
-Break down the nature of "user experience" for our mobile app.
+Begin analyzing: What IS the nature of "user experience" for our mobile app?
 
-Examine what "database optimization" means for our workload.
+Start thinking session about: What IS "database optimization" for our workload?
+```
+
+**Then build your analysis collaboratively:**
+```
+# After tractatus_think creates the session:
+Add your insight: "REST API design involves resource modeling and interaction patterns"
+
+Build on that: "Resource modeling requires understanding our data relationships"
+
+Decompose further: "Interaction patterns depend on client application needs"
 ```
 
 ### Project-Specific Commands

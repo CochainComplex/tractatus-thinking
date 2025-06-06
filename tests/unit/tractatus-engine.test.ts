@@ -19,53 +19,97 @@ describe('TractusEngine', () => {
     // Cleanup
   });
 
-  describe('Proposition Generation', () => {
-    it('should generate a root proposition with number "1"', () => {
+  describe('Session Initialization', () => {
+    it('should initialize empty session structure', () => {
       const result = engine.think('consciousness');
 
-      expect(result.propositions.size).toBeGreaterThan(0);
-      expect(result.rootNumbers).toContain('1');
-      expect(result.propositions.has('1')).toBe(true);
-
-      const rootProp = result.propositions.get('1');
-      expect(rootProp?.number).toBe('1');
-      expect(rootProp?.content).toContain('consciousness');
+      // NEW: Thinking assistant starts with empty structure
+      expect(result.propositions.size).toBe(0);
+      expect(result.rootNumbers).toEqual([]);
+      expect(result.topic).toBe('consciousness');
+      expect(result.id).toBeDefined();
+      expect(result.metadata.style).toBe('analytical');
     });
 
-    it('should generate child propositions with correct numbering', () => {
-      const result = engine.think('simple concept');
+    it('should handle session options correctly', () => {
+      const result = engine.think('simple concept', { 
+        style: 'exhaustive',
+        maxDepth: 3,
+        confidenceThreshold: 0.8
+      });
 
-      const numbers = Array.from(result.propositions.keys());
-      expect(numbers).toContain('1');
+      // NEW: Test that options are preserved in empty structure
+      expect(result.propositions.size).toBe(0);
+      expect(result.topic).toBe('simple concept');
+      expect(result.metadata.style).toBe('exhaustive');
+    });
 
-      // Check numbering format (no 1.1.1 allowed)
+  });
+
+  describe('Thinking Assistant - Add Propositions', () => {
+    it('should add root proposition from user content', () => {
+      const tree = engine.think('consciousness');
+      const result = engine.addProposition(tree, 'Consciousness involves subjective experience');
+
+      expect(result.number).toBe('1');
+      expect(tree.propositions.size).toBe(1);
+      expect(tree.rootNumbers).toContain('1');
+      
+      const proposition = tree.propositions.get('1');
+      expect(proposition?.content).toBe('Consciousness involves subjective experience');
+      expect(proposition?.number).toBe('1');
+      expect(proposition?.parent).toBeNull();
+    });
+
+    it('should add child propositions with correct Tractatus numbering', () => {
+      const tree = engine.think('knowledge');
+      
+      // Add root proposition
+      engine.addProposition(tree, 'Knowledge is justified true belief');
+      
+      // Add child propositions
+      const result1 = engine.addProposition(tree, 'Justification requires evidence', '1');
+      const result2 = engine.addProposition(tree, 'Truth corresponds to reality', '1');
+
+      expect(result1.number).toBe('1.1');
+      expect(result2.number).toBe('1.2');
+      expect(tree.propositions.size).toBe(3);
+      
+      // Check numbering format (no 1.1.1 allowed - only Tractatus style)
+      const numbers = Array.from(tree.propositions.keys());
       numbers.forEach(num => {
         expect(num).toMatch(/^\d+(\.\d+)*$/);
         expect(num).not.toMatch(/\.\d+\.\d+\.\d+/); // No triple nesting
       });
     });
 
-    it('should decrease confidence with depth', () => {
-      const result = engine.think('colors');
+    it('should maintain confidence with user-provided content', () => {
+      const tree = engine.think('colors');
+      
+      // Add with custom confidence
+      engine.addProposition(tree, 'Color is a perceptual property', null, { confidence: 0.9 });
+      engine.addProposition(tree, 'Red is a specific color experience', '1', { confidence: 0.8 });
 
-      const rootProp = result.propositions.get('1');
-      const childProp = result.propositions.get('1.1');
+      const rootProp = tree.propositions.get('1');
+      const childProp = tree.propositions.get('1.1');
 
-      if (rootProp && childProp) {
-        expect(childProp.metadata.confidence).toBeLessThan(rootProp.metadata.confidence);
-      }
+      expect(rootProp?.metadata.confidence).toBe(0.9);
+      expect(childProp?.metadata.confidence).toBe(0.8);
     });
   });
 
   describe('Silence Boundaries', () => {
-    it('should detect metaphysical topics and stop', () => {
-      const result = engine.think('meaning of life');
+    it('should detect metaphysical content when user adds it', () => {
+      const tree = engine.think('meaning of life');
+      
+      // NEW: User adds content that approaches silence boundaries
+      engine.addProposition(tree, 'The meaning of life transcends empirical analysis');
+      
+      expect(tree.metadata.silenceBoundariesHit.length).toBeGreaterThan(0);
+      expect(tree.metadata.silenceBoundariesHit[0]).toMatch(/metaphysical|ethical|mystical/);
 
-      expect(result.metadata.silenceBoundariesHit.length).toBeGreaterThan(0);
-      expect(result.metadata.silenceBoundariesHit[0]).toMatch(/metaphysical|ethical|mystical/);
-
-      const lastProp = Array.from(result.propositions.values()).pop();
-      expect(lastProp?.metadata.approachesSilence).toBe(true);
+      const proposition = tree.propositions.get('1');
+      expect(proposition?.metadata.approachesSilence).toBe(true);
     });
 
     it('should respect SilenceBoundaryError', () => {
@@ -87,30 +131,40 @@ describe('TractusEngine', () => {
 
   describe('Tree Navigation', () => {
     it('should navigate to parent proposition', () => {
-      const result = engine.think('knowledge');
-      const childProp = result.propositions.get('1.1');
-
-      if (childProp) {
-        expect(childProp.parent).toBe('1');
-        const parentProp = result.propositions.get(childProp.parent!);
-        expect(parentProp?.number).toBe('1');
-      }
+      const tree = engine.think('knowledge');
+      
+      // NEW: First add propositions to have something to navigate
+      engine.addProposition(tree, 'Knowledge requires evidence');
+      engine.addProposition(tree, 'Evidence must be verifiable', '1');
+      
+      const childProp = tree.propositions.get('1.1');
+      expect(childProp?.parent).toBe('1');
+      
+      const parentProp = tree.propositions.get(childProp!.parent!);
+      expect(parentProp?.number).toBe('1');
     });
 
     it('should handle root navigation correctly', () => {
-      const result = engine.think('concepts');
-      const rootProp = result.propositions.get('1');
-
+      const tree = engine.think('concepts');
+      
+      // NEW: Add root proposition first
+      engine.addProposition(tree, 'Concepts are mental representations');
+      
+      const rootProp = tree.propositions.get('1');
       expect(rootProp?.parent).toBeNull();
-      expect(result.rootNumbers).toContain('1');
+      expect(tree.rootNumbers).toContain('1');
     });
   });
 
   describe('Logical Constraints', () => {
-    it('should ensure proposition metadata validity', () => {
-      const result = engine.think('colors');
+    it('should ensure proposition metadata validity when user adds content', () => {
+      const tree = engine.think('colors');
+      
+      // NEW: Add propositions first, then test metadata
+      engine.addProposition(tree, 'Colors are visual perceptions');
+      engine.addProposition(tree, 'Red is a warm color', '1');
 
-      result.propositions.forEach(prop => {
+      tree.propositions.forEach(prop => {
         expect(prop.metadata.isContradiction).toBe(false);
         expect(prop.metadata.confidence).toBeGreaterThanOrEqual(0);
         expect(prop.metadata.confidence).toBeLessThanOrEqual(1);
@@ -132,21 +186,28 @@ describe('TractusEngine', () => {
 
   describe('Export Formats', () => {
     it('should validate tree structure for export', () => {
-      const result = engine.think('knowledge');
+      const tree = engine.think('knowledge');
+      
+      // NEW: Add content first, then test export structure
+      engine.addProposition(tree, 'Knowledge involves justified belief');
 
-      expect(result.id).toBeDefined();
-      expect(result.topic).toBe('knowledge');
-      expect(result.propositions.size).toBeGreaterThan(0);
-      expect(result.metadata.totalPropositions).toBeGreaterThan(0);
+      expect(tree.id).toBeDefined();
+      expect(tree.topic).toBe('knowledge');
+      expect(tree.propositions.size).toBeGreaterThan(0);
+      expect(tree.metadata.totalPropositions).toBeGreaterThan(0);
     });
 
     it('should have proper metadata structure', () => {
-      const result = engine.think('consciousness');
+      const tree = engine.think('consciousness');
+      
+      // NEW: Add content to test metadata calculation
+      engine.addProposition(tree, 'Consciousness is subjective experience');
+      engine.addProposition(tree, 'Experience has qualitative aspects', '1');
 
-      expect(result.metadata.maxDepth).toBeGreaterThan(0);
-      expect(result.metadata.style).toMatch(/analytical|exhaustive|creative/);
-      expect(Array.isArray(result.metadata.silenceBoundariesHit)).toBe(true);
-      expect(Array.isArray(result.metadata.contradictionsFound)).toBe(true);
+      expect(tree.metadata.maxDepth).toBeGreaterThan(0);
+      expect(tree.metadata.style).toMatch(/analytical|exhaustive|creative/);
+      expect(Array.isArray(tree.metadata.silenceBoundariesHit)).toBe(true);
+      expect(Array.isArray(tree.metadata.contradictionsFound)).toBe(true);
     });
   });
 
@@ -162,8 +223,11 @@ describe('TractusEngine', () => {
     });
 
     it('should validate proposition structure', () => {
-      const result = engine.think('test concept');
-      const prop = result.propositions.get('1');
+      const tree = engine.think('test concept');
+      
+      // NEW: Add proposition first, then validate structure
+      engine.addProposition(tree, 'Test concepts require clear definitions');
+      const prop = tree.propositions.get('1');
 
       expect(prop?.number).toBeDefined();
       expect(prop?.content).toBeDefined();
@@ -175,12 +239,17 @@ describe('TractusEngine', () => {
 
   describe('Performance', () => {
     it('should create valid tree structures', () => {
-      const result = engine.think('complex topic');
+      const tree = engine.think('complex topic');
 
-      expect(result.propositions instanceof Map).toBe(true);
-      expect(Array.isArray(result.rootNumbers)).toBe(true);
-      expect(typeof result.currentPosition).toBe('string');
-      expect(Array.isArray(result.navigationHistory)).toBe(true);
+      // NEW: Empty tree should still have valid structure
+      expect(tree.propositions instanceof Map).toBe(true);
+      expect(Array.isArray(tree.rootNumbers)).toBe(true);
+      expect(typeof tree.currentPosition).toBe('string');
+      expect(Array.isArray(tree.navigationHistory)).toBe(true);
+      
+      // And should work correctly when content is added
+      engine.addProposition(tree, 'Complex topics require systematic analysis');
+      expect(tree.propositions.size).toBe(1);
     });
   });
 

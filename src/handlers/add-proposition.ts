@@ -1,7 +1,6 @@
 import { 
   MCPToolResponse, 
   AddPropositionParams,
-  DecompositionType,
   WittgensteinError,
   ErrorCode 
 } from '../types/index.js';

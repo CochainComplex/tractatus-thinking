@@ -21,8 +21,12 @@ describe('TractusThinkHandler', () => {
       expect(result.isError).toBe(false);
       expect(result.content).toHaveLength(1);
       expect(result.content[0].type).toBe('text');
-      expect(result.content[0].text).toContain('Tractatus Analysis: What is truth?');
+      // NEW: Expect thinking assistant guidance instead of content generation
+      expect(result.content[0].text).toContain('🧠 Wittgensteinian Analysis Initialized');
+      expect(result.content[0].text).toContain('**Topic:** What is truth?');
       expect(result.content[0].text).toContain('**Session ID:**');
+      expect(result.content[0].text).toContain('thinking assistant');
+      expect(result.content[0].text).toContain('add_proposition');
     });
 
     it('should extract session ID from response', async () => {
@@ -46,9 +50,12 @@ describe('TractusThinkHandler', () => {
       const result = await handler.handle(params);
       const responseText = result.content[0].text;
 
-      expect(responseText).toContain('## Navigation');
+      // NEW: Expect thinking assistant tool guidance
+      expect(responseText).toContain('🛠️ Available Tools');
+      expect(responseText).toContain('add_proposition');
       expect(responseText).toContain('navigate_proposition');
       expect(responseText).toContain('export_tractatus');
+      expect(responseText).toContain('check_structure');
     });
   });
 
@@ -62,7 +69,9 @@ describe('TractusThinkHandler', () => {
       const result = await handler.handle(params);
 
       expect(result.isError).toBe(false);
-      expect(result.content[0].text).toContain('Tractatus Analysis');
+      // NEW: Thinking assistant provides guidance regardless of parameters
+      expect(result.content[0].text).toContain('🧠 Wittgensteinian Analysis Initialized');
+      expect(result.content[0].text).toContain('**Topic:** What is reality?');
     });
 
     it('should handle confidence_threshold parameter', async () => {
@@ -74,7 +83,9 @@ describe('TractusThinkHandler', () => {
       const result = await handler.handle(params);
 
       expect(result.isError).toBe(false);
-      expect(result.content[0].text).toContain('Tractatus Analysis');
+      // NEW: Thinking assistant provides guidance regardless of parameters
+      expect(result.content[0].text).toContain('🧠 Wittgensteinian Analysis Initialized');
+      expect(result.content[0].text).toContain('**Topic:** What is knowledge?');
     });
 
     it('should handle style parameter', async () => {
@@ -86,7 +97,9 @@ describe('TractusThinkHandler', () => {
       const result = await handler.handle(params);
 
       expect(result.isError).toBe(false);
-      expect(result.content[0].text).toContain('Tractatus Analysis');
+      // NEW: Thinking assistant shows style in the guidance
+      expect(result.content[0].text).toContain('🧠 Wittgensteinian Analysis Initialized');
+      expect(result.content[0].text).toContain('**Style:** exhaustive');
     });
 
     it('should use default values for optional parameters', async () => {
@@ -97,7 +110,9 @@ describe('TractusThinkHandler', () => {
       const result = await handler.handle(params);
 
       expect(result.isError).toBe(false);
-      // Should use defaults: maxDepth: 5, confidenceThreshold: 0.3, style: 'analytical'
+      // NEW: Should use defaults: maxDepth: 5, confidenceThreshold: 0.3, style: 'analytical'
+      expect(result.content[0].text).toContain('🧠 Wittgensteinian Analysis Initialized');
+      expect(result.content[0].text).toContain('**Style:** analytical');
     });
   });
 
@@ -180,8 +195,8 @@ describe('TractusThinkHandler', () => {
     });
   });
 
-  describe('Tree Structure Information', () => {
-    it('should provide tree metadata in navigation instructions', async () => {
+  describe('Thinking Assistant Guidance', () => {
+    it('should provide tool usage instructions', async () => {
       const params: TractusThinkParams = {
         initial_proposition: 'What is mathematics?',
         style: 'exhaustive',
@@ -191,15 +206,14 @@ describe('TractusThinkHandler', () => {
       const result = await handler.handle(params);
       const responseText = result.content[0].text;
 
-      expect(responseText).toContain('## Navigation');
-      // Should contain tree structure info if tree has multiple propositions
-      if (responseText.includes('Tree Structure:')) {
-        expect(responseText).toContain('propositions');
-        expect(responseText).toContain('max depth');
-      }
+      // NEW: Thinking assistant provides tool guidance instead of tree structure
+      expect(responseText).toContain('🛠️ Available Tools');
+      expect(responseText).toContain('add_proposition');
+      expect(responseText).toContain('🏗️ Logical Structure');
+      expect(responseText).toContain('Your Next Steps');
     });
 
-    it('should show quick navigation targets', async () => {
+    it('should provide analysis suggestions', async () => {
       const params: TractusThinkParams = {
         initial_proposition: 'What is science?',
         style: 'exhaustive',
@@ -208,10 +222,9 @@ describe('TractusThinkHandler', () => {
       const result = await handler.handle(params);
       const responseText = result.content[0].text;
 
-      if (responseText.includes('Quick Navigate to:')) {
-        // Should show some proposition numbers
-        expect(responseText).toMatch(/Quick Navigate to:.*1\.\d/);
-      }
+      // NEW: Should provide analysis suggestions for the topic
+      expect(responseText).toContain('Analysis Suggestions');
+      expect(responseText).toContain('Consider starting with');
     });
   });
 });

@@ -237,7 +237,7 @@ async function handleToolCall(
     case 'export_tractatus':
       return await exportHandler.handle(args as unknown as import('./types/index.js').ExportParams);
 
-    case 'check_structure':
+    case 'check_structure': {
       // Simple inline handler for structure checking
       const tree = tractusThinkHandler.getSessionManager().getSession(
         (args as { session_id: string }).session_id
@@ -253,6 +253,7 @@ async function handleToolCall(
         }],
         isError: false
       };
+    }
 
     default:
       throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);

@@ -618,7 +618,7 @@ export class TractusEngine {
    */
   initializeSession(topic: string, options: ThinkOptions = {}): TractusTree {
     return {
-      id: require('uuid').v4(),
+      id: uuidv4(),
       topic,
       propositions: new Map(),
       rootNumbers: [],

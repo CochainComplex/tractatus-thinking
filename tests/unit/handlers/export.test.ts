@@ -2,31 +2,34 @@
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { ExportHandler } from '../../../src/handlers/export.js';
 import { TractusThinkHandler } from '../../../src/handlers/tractatus_think.js';
-import { ExportParams, TractusThinkParams } from '../../../src/types/index.js';
+import { AddPropositionHandler } from '../../../src/handlers/add-proposition.js';
+import { ExportParams, TractusThinkParams, AddPropositionParams } from '../../../src/types/index.js';
 
 describe('ExportHandler', () => {
   let exportHandler: ExportHandler;
   let thinkHandler: TractusThinkHandler;
+  let addHandler: AddPropositionHandler;
   let sessionId: string;
 
   beforeEach(async () => {
     vi.clearAllMocks();
     thinkHandler = new TractusThinkHandler();
-    exportHandler = new ExportHandler(thinkHandler.getSessionManager());
+    const sessionManager = thinkHandler.getSessionManager();
+    addHandler = new AddPropositionHandler(sessionManager);
+    exportHandler = new ExportHandler(sessionManager);
 
-    // Create a rich session for testing
-    const thinkResult = await thinkHandler.handle({
-      initial_proposition: 'What is artificial intelligence?',
-      style: 'exhaustive',
-      depth_limit: 3,
-    });
+    // SIMPLER: Create session directly using the engine and session manager
+    const engine = new (await import('../../../src/tractatus/engine.js')).TractusEngine();
+    const tree = engine.initializeSession('What is artificial intelligence?', { style: 'exhaustive' });
+    sessionId = sessionManager.createSession('What is artificial intelligence?', tree);
 
-    const responseText = thinkResult.content[0].text;
-    const sessionIdMatch = responseText.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
-    if (!sessionIdMatch) {
-      throw new Error('Failed to create test session');
-    }
-    sessionId = sessionIdMatch[1];
+    // Add propositions using addProposition directly on the engine
+    engine.addProposition(tree, 'Artificial intelligence is computational simulation of human cognitive processes');
+    engine.addProposition(tree, 'Computational simulation requires algorithmic processing', '1');
+    engine.addProposition(tree, 'Human cognitive processes include reasoning and learning', '1');
+    
+    // Update the session with the populated tree
+    sessionManager.updateSession(sessionId, tree);
   });
 
   describe('Markdown Export', () => {

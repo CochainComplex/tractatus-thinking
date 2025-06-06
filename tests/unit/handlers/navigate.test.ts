@@ -3,6 +3,7 @@ import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { NavigationHandler } from '../../../src/handlers/navigate.js';
 import { TractusThinkHandler } from '../../../src/handlers/tractatus_think.js';
 import { NavigateParams, TractusThinkParams } from '../../../src/types/index.js';
+import { TractusEngine } from '../../../src/tractatus/engine.js';
 
 describe('NavigationHandler', () => {
   let navHandler: NavigationHandler;
@@ -12,21 +13,22 @@ describe('NavigationHandler', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     thinkHandler = new TractusThinkHandler();
-    navHandler = new NavigationHandler(thinkHandler.getSessionManager());
+    const sessionManager = thinkHandler.getSessionManager();
+    navHandler = new NavigationHandler(sessionManager);
 
-    // Create a session for testing
-    const thinkResult = await thinkHandler.handle({
-      initial_proposition: 'What is computational thinking?',
-      style: 'exhaustive',
-      depth_limit: 4,
-    });
+    // NEW: Create session directly with actual propositions
+    const engine = new TractusEngine();
+    const tree = engine.initializeSession('What is computational thinking?', { style: 'exhaustive' });
+    sessionId = sessionManager.createSession('What is computational thinking?', tree);
 
-    const responseText = thinkResult.content[0].text;
-    const sessionIdMatch = responseText.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
-    if (!sessionIdMatch) {
-      throw new Error('Failed to create test session');
-    }
-    sessionId = sessionIdMatch[1];
+    // Add propositions for navigation testing
+    engine.addProposition(tree, 'Computational thinking is problem-solving using computer science principles');
+    engine.addProposition(tree, 'Problem-solving involves breaking down complex problems', '1');
+    engine.addProposition(tree, 'Computer science principles include abstraction and algorithms', '1');
+    engine.addProposition(tree, 'Abstraction hides unnecessary details', '1.2');
+    
+    // Update the session with the populated tree
+    sessionManager.updateSession(sessionId, tree);
   });
 
   describe('Basic Navigation', () => {
@@ -82,9 +84,9 @@ describe('NavigationHandler', () => {
 
       const result = await navHandler.handle(params);
 
-      // Since there are no children in this test tree, this should fail
-      expect(result.isError).toBe(true);
-      expect(result.content[0].text).toContain('Error:');
+      // NEW: Should navigate to first child (1.1) successfully 
+      expect(result.isError).toBe(false);
+      expect(result.content[0].text).toContain('Current Position: 1.1');
     });
   });
 

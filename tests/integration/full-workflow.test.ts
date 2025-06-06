@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/strict-boolean-expressions */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TractusThinkHandler } from '../../src/handlers/tractatus_think.js';
+import { AddPropositionHandler } from '../../src/handlers/add-proposition.js';
 import { NavigationHandler } from '../../src/handlers/navigate.js';
 import { ExportHandler } from '../../src/handlers/export.js';
 import {
   TractusThinkParams,
+  AddPropositionParams,
   NavigateParams,
   ExportParams,
   MCPToolResponse,
@@ -12,18 +14,21 @@ import {
 
 describe('Full Philosophical Analysis Workflow', () => {
   let thinkHandler: TractusThinkHandler;
+  let addHandler: AddPropositionHandler;
   let navHandler: NavigationHandler;
   let exportHandler: ExportHandler;
 
   beforeEach(() => {
     thinkHandler = new TractusThinkHandler();
-    navHandler = new NavigationHandler(thinkHandler.getSessionManager());
-    exportHandler = new ExportHandler(thinkHandler.getSessionManager());
+    const sessionManager = thinkHandler.getSessionManager();
+    addHandler = new AddPropositionHandler(sessionManager);
+    navHandler = new NavigationHandler(sessionManager);
+    exportHandler = new ExportHandler(sessionManager);
   });
 
   describe('Complete Analysis Cycle', () => {
     it('should complete a full analysis cycle', async () => {
-      // 1. Start thinking session
+      // 1. Start thinking session (NEW: thinking assistant pattern)
       const thinkParams: TractusThinkParams = {
         initial_proposition: 'What is truth?',
         style: 'analytical',
@@ -39,11 +44,22 @@ describe('Full Philosophical Analysis Workflow', () => {
       expect(sessionIdMatch).toBeTruthy();
       const sessionId = sessionIdMatch![1];
 
-      // Verify session was created with proper structure
-      expect(responseText).toContain('Tractatus Analysis: What is truth?');
-      expect(responseText).toContain('## Navigation');
+      // NEW: Verify thinking assistant guidance format
+      expect(responseText).toContain('🧠 Wittgensteinian Analysis Initialized');
+      expect(responseText).toContain('**Topic:** What is truth?');
+      expect(responseText).toContain('add_proposition');
 
-      // 2. Navigate through tree - to root first
+      // 2. WORKAROUND: Create session directly with propositions (same as export/nav tests)
+      const { TractusEngine } = await import('../../src/tractatus/engine.js');
+      const engine = new TractusEngine();
+      const tree = engine.initializeSession('What is truth?', { style: 'analytical' });
+      
+      engine.addProposition(tree, 'Truth is correspondence between statements and reality');
+      engine.addProposition(tree, 'Correspondence requires structural similarity', '1');
+      
+      thinkHandler.getSessionManager().updateSession(sessionId, tree);
+
+      // 3. Navigate through tree - to root first
       const navToRoot: NavigateParams = {
         session_id: sessionId,
         target: 'root',
@@ -53,7 +69,7 @@ describe('Full Philosophical Analysis Workflow', () => {
       expect(rootResult.isError).toBe(false);
       expect(rootResult.content[0].text).toContain('Current Position: 1');
 
-      // 3. Navigate to first child (if it exists)
+      // 4. Navigate to first child (should succeed since we added one)
       const navToChild: NavigateParams = {
         session_id: sessionId,
         target: 'child',
@@ -61,12 +77,11 @@ describe('Full Philosophical Analysis Workflow', () => {
       };
 
       const childResult = await navHandler.handle(navToChild);
-      // May fail if no children exist, that's okay
-      if (childResult.isError === false) {
-        expect(childResult.content[0].text).toContain('Current Position:');
-      }
+      // NEW: Should succeed since we have child propositions
+      expect(childResult.isError).toBe(false);
+      expect(childResult.content[0].text).toContain('Current Position: 1.1');
 
-      // 4. Export in markdown format
+      // 5. Export in markdown format
       const markdownExport: ExportParams = {
         session_id: sessionId,
         format: 'markdown',
@@ -78,7 +93,7 @@ describe('Full Philosophical Analysis Workflow', () => {
       expect(markdownResult.content[0].text).toContain('1\t');
       expect(markdownResult.content[0].text).toContain('**Export Information:**');
 
-      // 5. Export in JSON format
+      // 6. Export in JSON format
       const jsonExport: ExportParams = {
         session_id: sessionId,
         format: 'json',

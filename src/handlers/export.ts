@@ -1,10 +1,11 @@
-import { 
-  MCPToolResponse, 
+import {
+  MCPToolResponse,
   ExportParams,
   ExportResult,
   ExportOptions,
+  TractusTree,
   WittgensteinError,
-  ErrorCode 
+  ErrorCode,
 } from '../types/index.js';
 import { SessionManager } from './session-manager.js';
 import { Formatter } from '../utils/formatter.js';
@@ -33,15 +34,15 @@ export class ExportHandler {
       const exportOptions: ExportOptions = {
         format: params.format || 'markdown',
         includeMetadata: params.include_metadata !== false, // Default to true
-        onlyComplete: false
+        onlyComplete: false,
       };
 
       // Generate export using the formatter's export method
       const exportResult: ExportResult = this.formatter.export(tree, exportOptions);
-      
+
       // Format response based on export format
       let responseText: string;
-      
+
       switch (exportOptions.format) {
         case 'json':
           responseText = `# Export: ${tree.topic} (JSON)\n\n\`\`\`json\n${exportResult.content}\n\`\`\``;
@@ -62,68 +63,78 @@ export class ExportHandler {
       responseText += `- **Topic:** ${tree.topic}`;
 
       return {
-        content: [{
-          type: 'text',
-          text: responseText
-        }],
-        isError: false
+        content: [
+          {
+            type: 'text',
+            text: responseText,
+          },
+        ],
+        isError: false,
       };
-
     } catch (error) {
-      const errorMessage = error instanceof WittgensteinError 
-        ? `${error.message} (Code: ${error.code})` 
-        : `Export error: ${error instanceof Error ? error.message : String(error)}`;
+      const errorMessage =
+        error instanceof WittgensteinError
+          ? `${error.message} (Code: ${error.code})`
+          : `Export error: ${error instanceof Error ? error.message : String(error)}`;
 
       return {
-        content: [{
-          type: 'text',
-          text: `Error: ${errorMessage}`
-        }],
-        isError: true
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${errorMessage}`,
+          },
+        ],
+        isError: true,
       };
     }
   }
 
-  async handleBulkExport(sessionIds: string[], format: string = 'markdown'): Promise<MCPToolResponse> {
+  async handleBulkExport(
+    sessionIds: string[],
+    format: string = 'markdown'
+  ): Promise<MCPToolResponse> {
     try {
       const exports: string[] = [];
-      
+
       for (const sessionId of sessionIds) {
         const result = await this.handle({
           session_id: sessionId,
           format: format as any,
-          include_metadata: true
+          include_metadata: true,
         });
-        
+
         if (!result.isError && result.content[0]) {
           exports.push(result.content[0].text);
         }
       }
 
       const combinedExport = exports.join('\n\n---\n\n');
-      
-      return {
-        content: [{
-          type: 'text',
-          text: `# Bulk Export (${sessionIds.length} sessions)\n\n${combinedExport}`
-        }],
-        isError: false
-      };
 
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `# Bulk Export (${sessionIds.length} sessions)\n\n${combinedExport}`,
+          },
+        ],
+        isError: false,
+      };
     } catch (error) {
       return {
-        content: [{
-          type: 'text',
-          text: `Bulk export error: ${error instanceof Error ? error.message : String(error)}`
-        }],
-        isError: true
+        content: [
+          {
+            type: 'text',
+            text: `Bulk export error: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
+        isError: true,
       };
     }
   }
 
   // Advanced export method for specific use cases
   async handleAdvancedExport(
-    sessionId: string, 
+    sessionId: string,
     options: {
       format: 'latex' | 'graphviz';
       includePhilosophyNotes?: boolean;
@@ -140,7 +151,7 @@ export class ExportHandler {
       }
 
       let content: string;
-      
+
       if (options.format === 'latex') {
         content = this.generateLatexExport(tree, options);
       } else if (options.format === 'graphviz') {
@@ -155,29 +166,36 @@ export class ExportHandler {
       const responseText = `# Export: ${tree.topic} (${options.format.toUpperCase()})\n\n\`\`\`${options.format}\n${content}\n\`\`\``;
 
       return {
-        content: [{
-          type: 'text',
-          text: responseText
-        }],
-        isError: false
+        content: [
+          {
+            type: 'text',
+            text: responseText,
+          },
+        ],
+        isError: false,
       };
-
     } catch (error) {
-      const errorMessage = error instanceof WittgensteinError 
-        ? `${error.message} (Code: ${error.code})` 
-        : `Advanced export error: ${error instanceof Error ? error.message : String(error)}`;
+      const errorMessage =
+        error instanceof WittgensteinError
+          ? `${error.message} (Code: ${error.code})`
+          : `Advanced export error: ${error instanceof Error ? error.message : String(error)}`;
 
       return {
-        content: [{
-          type: 'text',
-          text: `Error: ${errorMessage}`
-        }],
-        isError: true
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${errorMessage}`,
+          },
+        ],
+        isError: true,
       };
     }
   }
 
-  private generateLatexExport(tree: any, options: { includePhilosophyNotes?: boolean; includeTractatusRefs?: boolean }): string {
+  private generateLatexExport(
+    tree: TractusTree,
+    options: { includePhilosophyNotes?: boolean; includeTractatusRefs?: boolean }
+  ): string {
     let latex = `\\documentclass{article}\n`;
     latex += `\\usepackage[utf8]{inputenc}\n`;
     latex += `\\usepackage{amsmath}\n`;
@@ -189,23 +207,24 @@ export class ExportHandler {
     latex += `\\maketitle\n\n`;
 
     // Sort propositions by number for proper LaTeX ordering
-    const sortedProps = Array.from(tree.propositions.values())
-      .sort((a: any, b: any) => this.comparePropositionNumbers(a.number, b.number));
+    const sortedProps = Array.from(tree.propositions.values()).sort((a, b) =>
+      this.comparePropositionNumbers(a.number, b.number)
+    );
 
     latex += `\\begin{enumerate}\n`;
-    
+
     for (const prop of sortedProps) {
       const typedProp = prop as any;
       const depth = typedProp.number.split('.').length - 1;
       const indent = '  '.repeat(depth);
-      
+
       latex += `${indent}\\item[${typedProp.number}] ${this.escapeLatex(typedProp.content)}\n`;
-      
+
       if (options.includePhilosophyNotes && typedProp.metadata.showsNotSays) {
         latex += `${indent}\\footnote{Shows: ${this.escapeLatex(typedProp.metadata.showsNotSays.logicalForm || '')}}\n`;
       }
     }
-    
+
     latex += `\\end{enumerate}\n\n`;
 
     if (tree.metadata.silenceBoundariesHit.length > 0) {
@@ -216,11 +235,14 @@ export class ExportHandler {
     }
 
     latex += `\\end{document}`;
-    
+
     return latex;
   }
 
-  private generateGraphvizExport(tree: any, options: { includeTractatusRefs?: boolean }): string {
+  private generateGraphvizExport(
+    tree: TractusTree,
+    options: { includeTractatusRefs?: boolean }
+  ): string {
     let dot = `digraph tractatus {\n`;
     dot += `  rankdir=TB;\n`;
     dot += `  node [shape=box, style=rounded];\n\n`;
@@ -230,7 +252,7 @@ export class ExportHandler {
       const label = `${number}\\n${this.truncateForGraphviz(prop.content)}`;
       const style = prop.metadata.isAtomic ? 'filled,rounded' : 'rounded';
       const color = prop.metadata.approachesSilence ? 'lightgray' : 'white';
-      
+
       dot += `  "${number}" [label="${label}", style="${style}", fillcolor="${color}"];\n`;
     }
 
@@ -253,7 +275,7 @@ export class ExportHandler {
     }
 
     dot += `}\n`;
-    
+
     return dot;
   }
 
@@ -279,16 +301,16 @@ export class ExportHandler {
   private comparePropositionNumbers(a: string, b: string): number {
     const aParts = a.split('.').map(Number);
     const bParts = b.split('.').map(Number);
-    
+
     for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
       const aVal = aParts[i] || 0;
       const bVal = bParts[i] || 0;
-      
+
       if (aVal !== bVal) {
         return aVal - bVal;
       }
     }
-    
+
     return 0;
   }
 }

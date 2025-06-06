@@ -1,9 +1,11 @@
-import { 
-  MCPToolResponse, 
+import {
+  MCPToolResponse,
   NavigateParams,
   NavigationResult,
+  TractusTree,
+  Proposition,
   WittgensteinError,
-  ErrorCode 
+  ErrorCode,
 } from '../types/index.js';
 import { SessionManager } from './session-manager.js';
 import { NumberingSystem } from '../utils/numbering-system.js';
@@ -30,7 +32,7 @@ export class NavigationHandler {
 
       // Determine target proposition
       let targetNumber: string;
-      
+
       switch (params.target) {
         case 'parent':
           targetNumber = this.navigateToParent(tree.currentPosition);
@@ -67,29 +69,33 @@ export class NavigationHandler {
 
       // Prepare navigation result
       const navigationResult = this.buildNavigationResult(targetProposition, tree);
-      
+
       // Format response
       const responseText = this.formatNavigationResponse(navigationResult, tree);
 
       return {
-        content: [{
-          type: 'text',
-          text: responseText
-        }],
-        isError: false
+        content: [
+          {
+            type: 'text',
+            text: responseText,
+          },
+        ],
+        isError: false,
       };
-
     } catch (error) {
-      const errorMessage = error instanceof WittgensteinError 
-        ? `${error.message} (Code: ${error.code})` 
-        : `Navigation error: ${error instanceof Error ? error.message : String(error)}`;
+      const errorMessage =
+        error instanceof WittgensteinError
+          ? `${error.message} (Code: ${error.code})`
+          : `Navigation error: ${error instanceof Error ? error.message : String(error)}`;
 
       return {
-        content: [{
-          type: 'text',
-          text: `Error: ${errorMessage}`
-        }],
-        isError: true
+        content: [
+          {
+            type: 'text',
+            text: `Error: ${errorMessage}`,
+          },
+        ],
+        isError: true,
       };
     }
   }
@@ -105,7 +111,7 @@ export class NavigationHandler {
     return parentNumber;
   }
 
-  private navigateToChild(currentPosition: string, tree: any, childIndex?: number): string {
+  private navigateToChild(currentPosition: string, tree: TractusTree, childIndex?: number): string {
     const currentProp = tree.propositions.get(currentPosition);
     if (!currentProp || currentProp.children.length === 0) {
       throw new WittgensteinError(
@@ -125,10 +131,10 @@ export class NavigationHandler {
     return currentProp.children[index];
   }
 
-  private navigateToSibling(currentPosition: string, tree: any): string {
+  private navigateToSibling(currentPosition: string, tree: TractusTree): string {
     const allNumbers = Array.from(tree.propositions.keys()) as string[];
     const siblings = this.numberingSystem.getSiblings(currentPosition, allNumbers);
-    
+
     if (siblings.length === 0) {
       throw new WittgensteinError(
         `No sibling propositions for ${currentPosition}`,
@@ -147,24 +153,25 @@ export class NavigationHandler {
     return nextSibling;
   }
 
-  private buildNavigationResult(proposition: any, tree: any): NavigationResult {
+  private buildNavigationResult(proposition: Proposition, tree: TractusTree): NavigationResult {
     const allNumbers = Array.from(tree.propositions.keys()) as string[];
-    const siblings = this.numberingSystem.getSiblings(proposition.number, allNumbers)
+    const siblings = this.numberingSystem
+      .getSiblings(proposition.number, allNumbers)
       .map(num => tree.propositions.get(num))
       .filter(Boolean);
 
     return {
       proposition,
       path: tree.navigationHistory,
-      siblings
+      siblings,
     };
   }
 
-  private formatNavigationResponse(result: NavigationResult, tree: any): string {
+  private formatNavigationResponse(result: NavigationResult, tree: TractusTree): string {
     let response = `# Current Position: ${result.proposition.number}\n\n`;
-    
+
     response += `**Proposition:** ${result.proposition.content}\n\n`;
-    
+
     // Show confidence and warning indicators
     if (result.proposition.metadata.confidence < 0.5) {
       response += `⚠️ *Low confidence (${result.proposition.metadata.confidence.toFixed(2)})*\n\n`;
@@ -193,33 +200,35 @@ export class NavigationHandler {
 
     // Show navigation options
     response += `## Navigation Options\n\n`;
-    
+
     const canNavigateUp = this.numberingSystem.getParentNumber(result.proposition.number) !== null;
     const canNavigateDown = result.proposition.children.length > 0;
-    
+
     if (canNavigateUp) {
       const parentNum = this.numberingSystem.getParentNumber(result.proposition.number);
       response += `- **Up to parent:** ${parentNum}\n`;
     }
-    
+
     if (canNavigateDown) {
       response += `- **Down to children:**\n`;
       result.proposition.children.forEach((childNum: string, index: number) => {
         const childProp = tree.propositions.get(childNum);
-        const shortContent = childProp.content.length > 60 
-          ? childProp.content.substring(0, 60) + '...' 
-          : childProp.content;
+        const shortContent =
+          childProp.content.length > 60
+            ? childProp.content.substring(0, 60) + '...'
+            : childProp.content;
         response += `  - [${index}] ${childNum}: ${shortContent}\n`;
       });
     }
-    
+
     if (result.siblings.length > 1) {
       response += `- **Siblings:**\n`;
       result.siblings.forEach(sibling => {
         if (sibling.number !== result.proposition.number) {
-          const shortContent = sibling.content.length > 60 
-            ? sibling.content.substring(0, 60) + '...' 
-            : sibling.content;
+          const shortContent =
+            sibling.content.length > 60
+              ? sibling.content.substring(0, 60) + '...'
+              : sibling.content;
           response += `  - ${sibling.number}: ${shortContent}\n`;
         }
       });

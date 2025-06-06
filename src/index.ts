@@ -10,7 +10,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 // Import handlers
-import { TractusThinkHandler, AddPropositionHandler } from './handlers/index.js';
+import { ClearThinkingHandler, AddInsightHandler } from './handlers/index.js';
 import { NavigationHandler } from './handlers/navigate.js';
 import { ExportHandler } from './handlers/export.js';
 import { SessionManager } from './handlers/session-manager.js';
@@ -20,16 +20,17 @@ import { WittgensteinError } from './types/index.js';
 const sessionManager = new SessionManager();
 
 // Initialize handlers with shared session manager
-const tractusThinkHandler = new TractusThinkHandler();
-const addPropositionHandler = new AddPropositionHandler(tractusThinkHandler.getSessionManager());
-const navigationHandler = new NavigationHandler(tractusThinkHandler.getSessionManager());
-const exportHandler = new ExportHandler(tractusThinkHandler.getSessionManager());
+const clearThinkingHandler = new ClearThinkingHandler();
+const addInsightHandler = new AddInsightHandler(clearThinkingHandler.getSessionManager());
+const navigationHandler = new NavigationHandler(clearThinkingHandler.getSessionManager());
+const exportHandler = new ExportHandler(clearThinkingHandler.getSessionManager());
 
 const server = new Server(
   {
     name: 'wittgenstein-thinking',
-    version: '2.0.0',  // Major version bump for thinking assistant transformation
-    description: "Wittgensteinian thinking assistant - helps structure logical analysis (YOU provide content)",
+    version: '2.0.0', // Major version bump for thinking assistant transformation
+    description:
+      'Clear thinking assistant - helps organize and understand concepts (YOU provide insights)',
   },
   {
     capabilities: {
@@ -39,17 +40,21 @@ const server = new Server(
 );
 
 // Configure MCP tools
-function createTractusThinkTool(): unknown {
+function createClearThinkingTool(): unknown {
   return {
-    name: 'tractatus_think',
+    name: 'clear_thinking',
     description:
-      "Initialize Wittgensteinian logical analysis - creates structure for YOU to fill with propositions using add_proposition",
+      "Clear thinking: collaborative mode (empty structure) or quick mode (instant analysis with 'thoughts' parameter)",
     inputSchema: {
       type: 'object',
       properties: {
-        initial_proposition: {
+        topic: {
           type: 'string',
-          description: 'The concept or statement to analyze (e.g., "What is consciousness?")',
+          description: 'The concept or question to understand (e.g., "What is consciousness?")',
+        },
+        thoughts: {
+          type: 'string',
+          description: 'Optional: Your raw thoughts for instant analysis (quick mode)',
         },
         depth_limit: {
           type: 'number',
@@ -72,26 +77,26 @@ function createTractusThinkTool(): unknown {
           default: 0.3,
         },
       },
-      required: ['initial_proposition'],
+      required: ['topic'],
     },
   };
 }
 
 function createNavigateTool(): unknown {
   return {
-    name: 'navigate_proposition',
-    description: 'Navigate through the hierarchical proposition tree of a thinking session',
+    name: 'navigate_ideas',
+    description: 'Navigate through your organized ideas in a thinking session',
     inputSchema: {
       type: 'object',
       properties: {
         session_id: {
           type: 'string',
-          description: 'The session ID from tractatus_think',
+          description: 'The session ID from clear_thinking',
         },
         target: {
           type: 'string',
           description:
-            'Navigation target: proposition number (e.g., "1.2"), "parent", "child", "sibling", or "root"',
+            'Navigation target: idea number (e.g., "1.2"), "parent", "child", "sibling", or "root"',
         },
         child_index: {
           type: 'number',
@@ -106,14 +111,14 @@ function createNavigateTool(): unknown {
 
 function createExportTool(): unknown {
   return {
-    name: 'export_tractatus',
-    description: 'Export a thinking session in various formats (markdown, JSON, LaTeX, Graphviz)',
+    name: 'export_thinking',
+    description: 'Export your organized thinking session in various formats',
     inputSchema: {
       type: 'object',
       properties: {
         session_id: {
           type: 'string',
-          description: 'The session ID from tractatus_think',
+          description: 'The session ID from clear_thinking',
         },
         format: {
           type: 'string',
@@ -137,41 +142,41 @@ function createExportTool(): unknown {
   };
 }
 
-// NEW TOOL: add_proposition - LLM provides propositions
-function createAddPropositionTool(): unknown {
+// NEW TOOL: add_insight - LLM provides insights
+function createAddInsightTool(): unknown {
   return {
-    name: 'add_proposition',
+    name: 'add_insight',
     description:
-      "Add YOUR philosophical proposition to the analysis tree. Tool manages Tractatus numbering and validates structure.",
+      'Add YOUR insight to the thinking structure. Tool manages smart numbering and validates organization.',
     inputSchema: {
       type: 'object',
       properties: {
         session_id: {
           type: 'string',
-          description: 'The session ID from tractus_think',
+          description: 'The session ID from clear_thinking',
         },
         content: {
           type: 'string',
-          description: 'YOUR philosophical proposition content (the tool does not generate content)',
+          description: 'YOUR insight or thought (the tool does not generate content)',
         },
         parent_number: {
           type: 'string',
-          description: 'Parent proposition number (e.g., "1.2") or null for root',
+          description: 'Parent idea number (e.g., "1.2") or null for root',
         },
         decomposition_type: {
           type: 'string',
-          description: 'Type of logical decomposition',
+          description: 'Type of breakdown',
           enum: ['analysis', 'clarification', 'implication', 'negation', 'cases'],
           default: 'analysis',
         },
         is_atomic: {
           type: 'boolean',
-          description: 'Whether this proposition cannot be further decomposed',
+          description: 'Whether this idea cannot be broken down further',
           default: false,
         },
         confidence: {
           type: 'number',
-          description: 'Your confidence in this proposition (0-1)',
+          description: 'Your confidence in this insight (0-1)',
           minimum: 0,
           maximum: 1,
         },
@@ -202,11 +207,11 @@ function createCheckStructureTool(): unknown {
 function createToolsResponse(): { tools: Array<unknown> } {
   return {
     tools: [
-      createTractusThinkTool(),
-      createAddPropositionTool(),      // NEW: LLM adds propositions
+      createClearThinkingTool(),
+      createAddInsightTool(), // NEW: LLM adds insights
       createNavigateTool(),
       createExportTool(),
-      createCheckStructureTool(),      // NEW: Structure analysis
+      createCheckStructureTool(), // NEW: Structure analysis
     ],
   };
 }
@@ -219,39 +224,43 @@ async function handleToolCall(
   const { name, arguments: args } = request.params;
 
   switch (name) {
-    case 'tractatus_think':
-      return await tractusThinkHandler.handle(
+    case 'clear_thinking':
+      return await clearThinkingHandler.handle(
         args as unknown as import('./types/index.js').TractusThinkParams
       );
 
-    case 'add_proposition':
-      return await addPropositionHandler.handle(
+    case 'add_insight':
+      return await addInsightHandler.handle(
         args as unknown as import('./types/index.js').AddPropositionParams
       );
 
-    case 'navigate_proposition':
+    case 'navigate_ideas':
       return await navigationHandler.handle(
         args as unknown as import('./types/index.js').NavigateParams
       );
 
-    case 'export_tractatus':
+    case 'export_thinking':
       return await exportHandler.handle(args as unknown as import('./types/index.js').ExportParams);
 
     case 'check_structure': {
       // Simple inline handler for structure checking
-      const tree = tractusThinkHandler.getSessionManager().getSession(
-        (args as { session_id: string }).session_id
-      );
+      const tree = clearThinkingHandler
+        .getSessionManager()
+        .getSession((args as { session_id: string }).session_id);
       if (!tree) {
         throw new McpError(ErrorCode.InvalidRequest, 'Session not found');
       }
-      const analysis = new (await import('./tractatus/engine.js')).TractusEngine().analyzeStructure(tree);
+      const analysis = new (await import('./tractatus/engine.js')).TractusEngine().analyzeStructure(
+        tree
+      );
       return {
-        content: [{
-          type: 'text',
-          text: `# 🔍 Structure Analysis\n\n${JSON.stringify(analysis, null, 2)}`
-        }],
-        isError: false
+        content: [
+          {
+            type: 'text',
+            text: `# 🔍 Structure Analysis\n\n${JSON.stringify(analysis, null, 2)}`,
+          },
+        ],
+        isError: false,
       };
     }
 
@@ -299,7 +308,7 @@ async function main(): Promise<void> {
   // Logging for debug mode
   if (process.env['DEBUG'] !== undefined && process.env['DEBUG'] !== '') {
     console.error('🧠 Wittgenstein MCP Server started');
-    console.error('📚 Tools: tractatus_think, navigate_proposition, export_tractatus');
+    console.error('📚 Tools: clear_thinking, add_insight, navigate_ideas, export_thinking');
     console.error('🔄 Session cleanup interval: 5 minutes');
   }
 }

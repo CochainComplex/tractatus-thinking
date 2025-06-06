@@ -155,11 +155,16 @@ export class AddPropositionHandler {
     },
     totalPropositions: number
   ): string {
-    let response = `# ✅ Proposition Added
+    // Generate numbering guidance based on current position
+    const numberingGuide = this.generateNumberingGuidance(number);
 
-**Number:** ${number}
+    let response = `# ✅ Proposition Added as ${number}
+
 **Content:** ${content}
+**Structure Position:** ${numberingGuide.position}
 **Tree Size:** ${totalPropositions} propositions
+
+${numberingGuide.nextOptions}
 
 `;
 
@@ -204,5 +209,49 @@ export class AddPropositionHandler {
     response += `- **check_structure**: Analyze logical completeness\n`;
 
     return response;
+  }
+
+  /**
+   * Generates clear numbering guidance based on current proposition position.
+   * Helps LLMs understand the Tractatus numbering system without philosophical complexity.
+   */
+  private generateNumberingGuidance(number: string): { position: string; nextOptions: string } {
+    const level = number.split('.').length;
+    let position = '';
+    let nextOptions = '';
+
+    if (number === '1') {
+      position = 'Root proposition (main idea)';
+      nextOptions = `🔢 **Next Numbering Options:**
+• Add components: **1.1**, **1.2**, **1.3**... (break down this idea)
+• Add new main idea: **2** (different topic/angle)`;
+    } else if (level === 2) {
+      // e.g., "1.1", "1.2"
+      const parent = number.split('.')[0];
+      const index = number.split('.')[1];
+      position = `Component of ${parent} (${parent}.${index})`;
+      nextOptions = `🔢 **Next Numbering Options:**
+• Add sub-components: **${number}1**, **${number}2**, **${number}3**... (break down "${number}")
+• Add sibling components: **${parent}.${parseInt(index) + 1}**, **${parent}.${parseInt(index) + 2}**... (other aspects of ${parent})
+• Add new main idea: **${parseInt(parent) + 1}** (different topic)`;
+    } else if (level === 3) {
+      // e.g., "1.11", "1.12"
+      const grandparent = number.split('.')[0];
+      const parent = number.split('.')[0] + '.' + number.split('.')[1];
+      position = `Sub-component of ${parent}`;
+      nextOptions = `🔢 **Next Numbering Options:**
+• Add details: **${number}1**, **${number}2**... (further breakdown)
+• Add siblings: **${parent}${parseInt(number.charAt(number.length - 1)) + 1}**... (other details of ${parent})
+• Move to different component: **${grandparent}.${parseInt(number.split('.')[1]) + 1}** (sibling of ${parent})`;
+    } else {
+      // Deeper levels
+      position = `Deep sub-component (level ${level})`;
+      nextOptions = `🔢 **Numbering continues the pattern:**
+• Add deeper details: **${number}1**, **${number}2**...
+• Consider if this level of detail is needed
+• You might want to move to a different branch`;
+    }
+
+    return { position, nextOptions };
   }
 }

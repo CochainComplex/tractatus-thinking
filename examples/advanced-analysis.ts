@@ -1,25 +1,31 @@
 /**
- * Advanced Analysis Example
+ * Advanced Analysis Example - Collaborative Thinking Assistant Pattern
  * 
- * This example demonstrates sophisticated philosophical analysis patterns:
- * 1. Comparative analysis across multiple styles
- * 2. Deep navigation and exploration
- * 3. Building on previous analyses
- * 4. Handling silence boundaries
- * 5. Data processing and comparison
+ * This example demonstrates sophisticated collaborative philosophical analysis:
+ * 1. Comparative analysis across multiple styles (built collaboratively)
+ * 2. Deep exploration and iterative proposition building
+ * 3. Systematic multi-concept analysis workflows
+ * 4. Advanced navigation patterns
+ * 5. Handling silence boundaries and logical constraints
+ * 
+ * IMPORTANT: This demonstrates the thinking assistant pattern where you and the
+ * system work together - you provide philosophical insights, the system provides
+ * structure, validation, and Tractatus numbering.
  */
 
 import { WittgensteinClient, isTextContent } from './basic-usage.js';
 
-interface AnalysisResult {
+interface CollaborativeAnalysis {
   sessionId: string;
+  topic: string;
   style: string;
-  propositions: any[];
-  metadata: any;
-  silenceBoundaries: boolean;
+  propositionCount: number;
+  maxDepth: number;
+  silenceBoundaries: string[];
+  buildingSteps: string[];
 }
 
-class AdvancedWittgensteinAnalyzer {
+class AdvancedCollaborativeAnalyzer {
   private client: WittgensteinClient;
 
   constructor() {
@@ -35,77 +41,87 @@ class AdvancedWittgensteinAnalyzer {
   }
 
   /**
-   * Performs comparative analysis using different styles
+   * Builds multiple collaborative analyses with different philosophical approaches
    */
-  async comparativeAnalysis(concept: string): Promise<AnalysisResult[]> {
-    const styles: Array<'analytical' | 'exhaustive' | 'creative'> = ['analytical', 'exhaustive', 'creative'];
-    const results: AnalysisResult[] = [];
+  async comparativeCollaborativeAnalysis(concept: string): Promise<CollaborativeAnalysis[]> {
+    const approaches = [
+      { 
+        style: 'analytical' as const, 
+        propositions: [
+          `${concept} has essential definitional components`,
+          `${concept} can be distinguished from related concepts`,
+          `${concept} exists within logical relationships`
+        ]
+      },
+      { 
+        style: 'exhaustive' as const, 
+        propositions: [
+          `${concept} manifests in multiple contexts`,
+          `${concept} has historical development`,
+          `${concept} relates to empirical phenomena`,
+          `${concept} has practical implications`,
+          `${concept} raises metaphysical questions`
+        ]
+      },
+      { 
+        style: 'creative' as const, 
+        propositions: [
+          `${concept} reveals unexpected connections`,
+          `${concept} challenges conventional understanding`
+        ]
+      }
+    ];
 
-    console.log(`\n🔍 Starting comparative analysis of: "${concept}"`);
+    const results: CollaborativeAnalysis[] = [];
 
-    for (const style of styles) {
-      console.log(`\n📊 Analyzing with ${style} style...`);
+    console.log(`\n🔍 Starting comparative collaborative analysis of: "${concept}"`);
+
+    for (const approach of approaches) {
+      console.log(`\n📊 Building ${approach.style} analysis collaboratively...`);
       
       try {
-        // Start analysis
+        // Initialize session
         const thinkResult = await this.client.think({
-          initial_proposition: concept,
-          style: style,
+          initial_proposition: `What is ${concept}?`,
+          style: approach.style,
           depth_limit: 6
         });
 
         if (thinkResult.isError) {
-          const errorContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
-            thinkResult.content[0].text : 'Unknown error';
-          console.log(`❌ ${style} analysis failed: ${errorContent}`);
+          console.log(`❌ Failed to initialize ${approach.style} session`);
           continue;
         }
 
-        // Extract session ID
-        const responseContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
-          thinkResult.content[0].text : '';
-        const sessionId = this.extractSessionId(responseContent);
+        const sessionId = this.extractSessionId(thinkResult);
         if (!sessionId) {
-          console.log(`❌ Could not extract session ID for ${style} analysis`);
+          console.log(`❌ Could not extract session ID for ${approach.style}`);
           continue;
         }
 
-        // Export as JSON for processing
-        const exportResult = await this.client.export({
-          session_id: sessionId,
-          format: "json",
-          include_metadata: true
-        });
+        // Build analysis collaboratively
+        const buildingSteps: string[] = [];
+        const analysis = await this.buildCollaborativeAnalysis(
+          sessionId, 
+          approach.propositions, 
+          buildingSteps
+        );
 
-        if (exportResult.isError) {
-          console.log(`❌ Export failed for ${style} analysis`);
-          continue;
+        if (analysis) {
+          results.push({
+            sessionId,
+            topic: concept,
+            style: approach.style,
+            propositionCount: analysis.propositionCount,
+            maxDepth: analysis.maxDepth,
+            silenceBoundaries: analysis.silenceBoundaries,
+            buildingSteps
+          });
+
+          console.log(`✅ ${approach.style} analysis complete: ${analysis.propositionCount} propositions, depth ${analysis.maxDepth}`);
         }
-
-        // Parse JSON export
-        const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
-          exportResult.content[0].text : '';
-        const jsonMatch = exportContent.match(/```json\n([\s\S]*?)\n```/);
-        if (!jsonMatch) {
-          console.log(`❌ Could not parse JSON for ${style} analysis`);
-          continue;
-        }
-
-        const analysisData = JSON.parse(jsonMatch[1]);
-        const silenceBoundaries = responseContent.includes('SILENCE BOUNDARY');
-
-        results.push({
-          sessionId,
-          style,
-          propositions: analysisData.propositions,
-          metadata: analysisData.metadata,
-          silenceBoundaries
-        });
-
-        console.log(`✅ ${style} analysis complete: ${analysisData.propositions.length} propositions`);
 
       } catch (error) {
-        console.log(`❌ Error in ${style} analysis:`, error);
+        console.log(`❌ Error in ${approach.style} analysis:`, error);
       }
     }
 
@@ -113,185 +129,318 @@ class AdvancedWittgensteinAnalyzer {
   }
 
   /**
-   * Performs deep exploration of a specific proposition tree
+   * Collaboratively builds a philosophical analysis step by step
    */
-  async deepExploration(sessionId: string): Promise<Map<string, any>> {
-    const exploredPropositions = new Map<string, any>();
-    
-    console.log(`\n🗺️ Starting deep exploration of session ${sessionId}`);
+  private async buildCollaborativeAnalysis(
+    sessionId: string, 
+    propositions: string[], 
+    buildingSteps: string[]
+  ): Promise<{ propositionCount: number; maxDepth: number; silenceBoundaries: string[] } | null> {
+    const silenceBoundaries: string[] = [];
+    let propositionCount = 0;
 
     try {
-      // Start at root
+      // Add root proposition
+      console.log("   ➕ Adding root proposition...");
+      const rootResult = await this.client.addProposition({
+        session_id: sessionId,
+        content: propositions[0]
+      });
+
+      if (rootResult.isError) {
+        console.log("   ❌ Failed to add root proposition");
+        return null;
+      }
+
+      propositionCount++;
+      buildingSteps.push(`Root: ${propositions[0]}`);
+      
+      // Check for silence boundary warnings
+      const rootContent = Array.isArray(rootResult.content) && isTextContent(rootResult.content[0]) ? 
+        rootResult.content[0].text : '';
+      if (rootContent.includes('silence boundary')) {
+        const boundaryMatch = rootContent.match(/silence boundary: (.+)/);
+        if (boundaryMatch) {
+          silenceBoundaries.push(boundaryMatch[1]);
+        }
+      }
+
+      // Add child propositions
+      for (let i = 1; i < propositions.length; i++) {
+        console.log(`   ➕ Adding child proposition 1.${i}...`);
+        const childResult = await this.client.addProposition({
+          session_id: sessionId,
+          content: propositions[i],
+          parent_number: "1"
+        });
+
+        if (!childResult.isError) {
+          propositionCount++;
+          buildingSteps.push(`1.${i}: ${propositions[i]}`);
+          
+          // Check for silence boundaries
+          const childContent = Array.isArray(childResult.content) && isTextContent(childResult.content[0]) ? 
+            childResult.content[0].text : '';
+          if (childContent.includes('silence boundary')) {
+            const boundaryMatch = childContent.match(/silence boundary: (.+)/);
+            if (boundaryMatch) {
+              silenceBoundaries.push(boundaryMatch[1]);
+            }
+          }
+        }
+      }
+
+      // Add some deeper propositions for first few children
+      const maxDeeper = Math.min(2, propositions.length - 1);
+      for (let i = 1; i <= maxDeeper; i++) {
+        console.log(`   ➕ Adding deeper proposition 1.${i}.1...`);
+        const deeperContent = this.generateDeeperProposition(propositions[i]);
+        
+        const deeperResult = await this.client.addProposition({
+          session_id: sessionId,
+          content: deeperContent,
+          parent_number: `1.${i}`
+        });
+
+        if (!deeperResult.isError) {
+          propositionCount++;
+          buildingSteps.push(`1.${i}.1: ${deeperContent}`);
+        }
+      }
+
+      // Export to get final depth
+      const exportResult = await this.client.export({
+        session_id: sessionId,
+        format: "json"
+      });
+
+      let maxDepth = 1;
+      if (!exportResult.isError) {
+        const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
+          exportResult.content[0].text : '';
+        const jsonMatch = exportContent.match(/```json\n([\s\S]*?)\n```/);
+        if (jsonMatch) {
+          const analysisData = JSON.parse(jsonMatch[1]);
+          maxDepth = analysisData.metadata?.maxDepth || 1;
+        }
+      }
+
+      return { propositionCount, maxDepth, silenceBoundaries };
+
+    } catch (error) {
+      console.log("   ❌ Error during collaborative building:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Performs systematic exploration of a collaborative analysis
+   */
+  async systematicExploration(sessionId: string): Promise<Map<string, any>> {
+    const explorationMap = new Map<string, any>();
+    
+    console.log(`\n🗺️ Systematic exploration of collaborative analysis`);
+
+    try {
+      // Start at root and systematically explore
       const rootResult = await this.client.navigate({
         session_id: sessionId,
         target: "root"
       });
 
       if (rootResult.isError) {
-        const errorContent = Array.isArray(rootResult.content) && isTextContent(rootResult.content[0]) ? 
-          rootResult.content[0].text : 'Unknown error';
-        throw new Error(`Failed to navigate to root: ${errorContent}`);
+        throw new Error("Failed to navigate to root");
       }
 
-      // Extract current proposition info
+      // Parse root information
       const rootContent = Array.isArray(rootResult.content) && isTextContent(rootResult.content[0]) ? 
         rootResult.content[0].text : '';
-      const rootInfo = this.parseNavigationResult(rootContent);
-      exploredPropositions.set("1", rootInfo);
+      const rootInfo = this.parseNavigationInfo(rootContent);
+      explorationMap.set("1", rootInfo);
 
-      // Systematically explore all propositions
-      const toExplore = ["1"];
-      const visited = new Set<string>();
+      console.log(`   📍 Root (1): ${rootInfo.content?.substring(0, 50)}...`);
 
-      while (toExplore.length > 0) {
-        const current = toExplore.shift()!;
-        if (visited.has(current)) continue;
+      // Explore children systematically
+      if (rootInfo.children && rootInfo.children.length > 0) {
+        for (let i = 0; i < rootInfo.children.length; i++) {
+          const childNumber = rootInfo.children[i];
+          console.log(`   📍 Exploring ${childNumber}...`);
+          
+          const childResult = await this.client.navigate({
+            session_id: sessionId,
+            target: childNumber
+          });
 
-        console.log(`🧭 Exploring proposition ${current}`);
+          if (!childResult.isError) {
+            const childContent = Array.isArray(childResult.content) && isTextContent(childResult.content[0]) ? 
+              childResult.content[0].text : '';
+            const childInfo = this.parseNavigationInfo(childContent);
+            explorationMap.set(childNumber, childInfo);
 
-        // Navigate to current proposition
-        const navResult = await this.client.navigate({
-          session_id: sessionId,
-          target: current
-        });
+            // Explore grandchildren if any
+            if (childInfo.children && childInfo.children.length > 0) {
+              for (const grandchildNumber of childInfo.children) {
+                console.log(`     📍 Exploring ${grandchildNumber}...`);
+                
+                const grandchildResult = await this.client.navigate({
+                  session_id: sessionId,
+                  target: grandchildNumber
+                });
 
-        if (!navResult.isError) {
-          const navContent = Array.isArray(navResult.content) && isTextContent(navResult.content[0]) ? 
-            navResult.content[0].text : '';
-          const propInfo = this.parseNavigationResult(navContent);
-          exploredPropositions.set(current, propInfo);
-          visited.add(current);
-
-          // Add children to exploration queue
-          if (propInfo.children && propInfo.children.length > 0) {
-            toExplore.push(...propInfo.children);
+                if (!grandchildResult.isError) {
+                  const grandchildContent = Array.isArray(grandchildResult.content) && isTextContent(grandchildResult.content[0]) ? 
+                    grandchildResult.content[0].text : '';
+                  const grandchildInfo = this.parseNavigationInfo(grandchildContent);
+                  explorationMap.set(grandchildNumber, grandchildInfo);
+                }
+              }
+            }
           }
         }
-
-        // Small delay to avoid overwhelming the server
-        await new Promise(resolve => setTimeout(resolve, 100));
       }
 
-      console.log(`✅ Deep exploration complete: ${exploredPropositions.size} propositions explored`);
+      console.log(`✅ Systematic exploration complete: ${explorationMap.size} propositions explored`);
 
     } catch (error) {
-      console.log(`❌ Error during deep exploration:`, error);
+      console.log(`❌ Error during systematic exploration:`, error);
     }
 
-    return exploredPropositions;
+    return explorationMap;
   }
 
   /**
-   * Analyzes related concepts and finds connections
+   * Analyzes the collaborative building patterns
    */
-  async conceptualMapping(concepts: string[]): Promise<Map<string, AnalysisResult>> {
-    const conceptMap = new Map<string, AnalysisResult>();
+  analyzeCollaborativePatterns(analyses: CollaborativeAnalysis[]): any {
+    console.log(`\n📊 Analyzing collaborative patterns across ${analyses.length} analyses`);
 
-    console.log(`\n🌐 Starting conceptual mapping of ${concepts.length} concepts`);
-
-    for (const concept of concepts) {
-      console.log(`\n🎯 Analyzing: "${concept}"`);
-
-      try {
-        const thinkResult = await this.client.think({
-          initial_proposition: `What is ${concept}?`,
-          style: "analytical",
-          depth_limit: 5
-        });
-
-        if (thinkResult.isError) {
-          const errorContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
-            thinkResult.content[0].text : 'Unknown error';
-          console.log(`❌ Failed to analyze "${concept}": ${errorContent}`);
-          continue;
-        }
-
-        const responseContent = Array.isArray(thinkResult.content) && isTextContent(thinkResult.content[0]) ? 
-          thinkResult.content[0].text : '';
-        const sessionId = this.extractSessionId(responseContent);
-        if (!sessionId) {
-          console.log(`❌ Could not extract session ID for "${concept}"`);
-          continue;
-        }
-
-        // Export for analysis
-        const exportResult = await this.client.export({
-          session_id: sessionId,
-          format: "json",
-          include_metadata: true
-        });
-
-        if (!exportResult.isError) {
-          const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
-            exportResult.content[0].text : '';
-          const jsonMatch = exportContent.match(/```json\n([\s\S]*?)\n```/);
-          if (jsonMatch) {
-            const analysisData = JSON.parse(jsonMatch[1]);
-            const silenceBoundaries = responseContent.includes('SILENCE BOUNDARY');
-
-            conceptMap.set(concept, {
-              sessionId,
-              style: "analytical",
-              propositions: analysisData.propositions,
-              metadata: analysisData.metadata,
-              silenceBoundaries
-            });
-
-            console.log(`✅ "${concept}" analyzed: ${analysisData.propositions.length} propositions`);
-          }
-        }
-
-      } catch (error) {
-        console.log(`❌ Error analyzing "${concept}":`, error);
-      }
-    }
-
-    return conceptMap;
-  }
-
-  /**
-   * Finds common themes across different analyses
-   */
-  findCommonThemes(results: AnalysisResult[]): any {
-    console.log(`\n🔍 Finding common themes across ${results.length} analyses`);
-
-    const allPropositions = results.flatMap(r => r.propositions);
-    const themes = {
-      commonWords: this.findCommonWords(allPropositions),
-      structuralPatterns: this.findStructuralPatterns(results),
-      silenceBoundaryFrequency: results.filter(r => r.silenceBoundaries).length,
-      averageDepth: results.reduce((sum, r) => sum + r.metadata.maxDepth, 0) / results.length,
-      totalPropositions: results.reduce((sum, r) => sum + r.metadata.totalPropositions, 0)
+    const patterns = {
+      styleComparison: analyses.map(a => ({
+        style: a.style,
+        propositionCount: a.propositionCount,
+        maxDepth: a.maxDepth,
+        buildingSteps: a.buildingSteps.length,
+        silenceBoundaries: a.silenceBoundaries.length
+      })),
+      totalPropositions: analyses.reduce((sum, a) => sum + a.propositionCount, 0),
+      averageDepth: analyses.reduce((sum, a) => sum + a.maxDepth, 0) / analyses.length,
+      silenceBoundaryFrequency: analyses.filter(a => a.silenceBoundaries.length > 0).length,
+      mostDetailed: analyses.reduce((prev, current) => 
+        current.propositionCount > prev.propositionCount ? current : prev
+      ),
+      buildingEfficiency: analyses.map(a => ({
+        style: a.style,
+        propositionsPerStep: a.propositionCount / a.buildingSteps.length
+      }))
     };
 
-    console.log(`📊 Common themes analysis:`);
-    console.log(`   - Silence boundaries hit: ${themes.silenceBoundaryFrequency}/${results.length} analyses`);
-    console.log(`   - Average depth: ${themes.averageDepth.toFixed(2)}`);
-    console.log(`   - Total propositions: ${themes.totalPropositions}`);
+    console.log(`   📈 Pattern Analysis Results:`);
+    console.log(`      • Total propositions across analyses: ${patterns.totalPropositions}`);
+    console.log(`      • Average depth: ${patterns.averageDepth.toFixed(2)}`);
+    console.log(`      • Silence boundaries encountered: ${patterns.silenceBoundaryFrequency}/${analyses.length} analyses`);
+    console.log(`      • Most detailed approach: ${patterns.mostDetailed.style} (${patterns.mostDetailed.propositionCount} propositions)`);
 
-    return themes;
+    return patterns;
+  }
+
+  /**
+   * Demonstrates advanced collaborative workflow with iterative refinement
+   */
+  async iterativeRefinementWorkflow(concept: string): Promise<string> {
+    console.log(`\n🔄 Starting iterative refinement workflow for: ${concept}`);
+
+    // Phase 1: Initial exploration
+    const initialResult = await this.client.think({
+      initial_proposition: `What is ${concept}?`,
+      style: "analytical"
+    });
+
+    const sessionId = this.extractSessionId(initialResult);
+    if (!sessionId) {
+      throw new Error("Could not initialize session");
+    }
+
+    // Phase 2: Build initial structure
+    console.log("   📚 Phase 1: Building initial structure...");
+    await this.client.addProposition({
+      session_id: sessionId,
+      content: `${concept} requires careful philosophical analysis`
+    });
+
+    // Phase 3: Add multiple perspectives
+    console.log("   🔍 Phase 2: Adding multiple perspectives...");
+    const perspectives = [
+      `${concept} from an ontological perspective`,
+      `${concept} from an epistemological perspective`,
+      `${concept} from a phenomenological perspective`
+    ];
+
+    for (let i = 0; i < perspectives.length; i++) {
+      await this.client.addProposition({
+        session_id: sessionId,
+        content: perspectives[i],
+        parent_number: "1"
+      });
+    }
+
+    // Phase 4: Deepen each perspective
+    console.log("   🌊 Phase 3: Deepening each perspective...");
+    for (let i = 1; i <= perspectives.length; i++) {
+      const deeperContent = `${perspectives[i-1]} reveals specific characteristics`;
+      await this.client.addProposition({
+        session_id: sessionId,
+        content: deeperContent,
+        parent_number: `1.${i}`
+      });
+    }
+
+    // Phase 5: Export final result
+    console.log("   📤 Phase 4: Exporting refined analysis...");
+    const exportResult = await this.client.export({
+      session_id: sessionId,
+      format: "markdown",
+      include_metadata: true
+    });
+
+    if (exportResult.isError) {
+      throw new Error("Failed to export refined analysis");
+    }
+
+    const exportContent = Array.isArray(exportResult.content) && isTextContent(exportResult.content[0]) ? 
+      exportResult.content[0].text : '';
+
+    console.log("   ✅ Iterative refinement complete");
+    return exportContent;
   }
 
   // Helper methods
-  private extractSessionId(text: string): string | null {
-    const match = text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
+  private extractSessionId(result: any): string | null {
+    if (result.isError) return null;
+    const content = Array.isArray(result.content) && isTextContent(result.content[0]) ? 
+      result.content[0].text : '';
+    const match = content.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
     return match?.[1] ?? null;
   }
 
-  private parseNavigationResult(text: string): any {
-    // Extract proposition info from navigation result
+  private parseNavigationInfo(content: string): any {
     const info: any = {};
     
     // Extract current position
-    const positionMatch = text.match(/Current Position: (.+)/);
-    if (positionMatch?.[1]) {
+    const positionMatch = content.match(/Current Position: (.+)/);
+    if (positionMatch) {
       info.position = positionMatch[1];
     }
 
-    // Extract children if mentioned
-    const childrenMatch = text.match(/Down to children:\*\*\s*(.*)/);
-    if (childrenMatch?.[1]) {
-      info.children = childrenMatch[1].split(',').map((s: string) => s.trim());
+    // Extract proposition content
+    const contentMatch = content.match(/\*\*Proposition:\*\* (.+)/);
+    if (contentMatch) {
+      info.content = contentMatch[1];
+    }
+
+    // Extract children
+    const childrenMatch = content.match(/Down to children:\*\*\s*(.+)/);
+    if (childrenMatch) {
+      info.children = childrenMatch[1].split(',').map(s => s.trim()).filter(s => s);
     } else {
       info.children = [];
     }
@@ -299,83 +448,61 @@ class AdvancedWittgensteinAnalyzer {
     return info;
   }
 
-  private findCommonWords(propositions: any[]): string[] {
-    const words = new Map<string, number>();
-    
-    propositions.forEach(prop => {
-      const text = prop.content.toLowerCase();
-      const propWords = text.match(/\b\w+\b/g) || [];
-      
-      propWords.forEach(word => {
-        if (word.length > 3) { // Filter out small words
-          words.set(word, (words.get(word) || 0) + 1);
-        }
-      });
-    });
-
-    return Array.from(words.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([word]) => word);
-  }
-
-  private findStructuralPatterns(results: AnalysisResult[]): any {
-    return {
-      avgPropositionsPerLevel: results.map(r => {
-        const levels = new Map<number, number>();
-        r.propositions.forEach(prop => {
-          levels.set(prop.level, (levels.get(prop.level) || 0) + 1);
-        });
-        return Object.fromEntries(levels);
-      }),
-      maxDepths: results.map(r => r.metadata.maxDepth),
-      styles: results.map(r => r.style)
-    };
+  private generateDeeperProposition(parentContent: string): string {
+    // Generate contextual deeper propositions
+    if (parentContent.includes('definitional')) {
+      return 'Definitions must capture essential rather than accidental properties';
+    } else if (parentContent.includes('historical')) {
+      return 'Historical development reveals conceptual evolution';
+    } else if (parentContent.includes('empirical')) {
+      return 'Empirical phenomena require theoretical interpretation';
+    } else if (parentContent.includes('practical')) {
+      return 'Practical implications affect conceptual understanding';
+    } else if (parentContent.includes('unexpected')) {
+      return 'Unexpected connections reveal hidden logical structures';
+    } else {
+      return 'This aspect requires further philosophical investigation';
+    }
   }
 }
 
 async function advancedAnalysisExample() {
-  const analyzer = new AdvancedWittgensteinAnalyzer();
+  const analyzer = new AdvancedCollaborativeAnalyzer();
 
   try {
     await analyzer.connect();
     console.log("✓ Connected to Wittgenstein MCP Server");
 
-    // 1. Comparative analysis of consciousness
-    const comparativeResults = await analyzer.comparativeAnalysis("What is consciousness?");
+    // 1. Comparative collaborative analysis
+    const comparativeResults = await analyzer.comparativeCollaborativeAnalysis("consciousness");
     
     if (comparativeResults.length > 0) {
-      console.log(`\n📈 Comparative Analysis Results:`);
+      console.log(`\n📈 Comparative Collaborative Analysis Results:`);
       console.log(`   - Analyses completed: ${comparativeResults.length}/3`);
       
-      // Find common themes
-      analyzer.findCommonThemes(comparativeResults);
+      // Analyze collaborative patterns
+      const patterns = analyzer.analyzeCollaborativePatterns(comparativeResults);
       
-      // Deep exploration of the most comprehensive analysis
-      const mostComprehensive = comparativeResults.reduce((prev, current) => 
-        current.propositions.length > prev.propositions.length ? current : prev
-      );
-      
-      console.log(`\n🔬 Deep exploration of ${mostComprehensive.style} analysis...`);
-      const explorationMap = await analyzer.deepExploration(mostComprehensive.sessionId);
-      console.log(`   - Explored ${explorationMap.size} propositions in detail`);
+      // Systematic exploration of the most detailed analysis
+      const mostDetailed = patterns.mostDetailed;
+      console.log(`\n🔬 Systematic exploration of ${mostDetailed.style} analysis...`);
+      const explorationMap = await analyzer.systematicExploration(mostDetailed.sessionId);
+      console.log(`   - Systematically explored ${explorationMap.size} propositions`);
     }
 
-    // 2. Conceptual mapping of related concepts
-    const relatedConcepts = ["intelligence", "awareness", "perception", "cognition"];
-    const conceptMap = await analyzer.conceptualMapping(relatedConcepts);
-    
-    console.log(`\n🗺️ Conceptual Mapping Results:`);
-    console.log(`   - Successfully mapped: ${conceptMap.size}/${relatedConcepts.length} concepts`);
+    // 2. Iterative refinement workflow
+    const refinedAnalysis = await analyzer.iterativeRefinementWorkflow("artificial intelligence");
+    console.log(`\n🔄 Iterative Refinement Complete:`);
+    console.log(`   - Analysis length: ${refinedAnalysis.length} characters`);
+    console.log(`   - Demonstrates collaborative building across multiple phases`);
 
-    // 3. Cross-concept analysis
-    if (conceptMap.size > 1) {
-      const conceptResults = Array.from(conceptMap.values());
-      analyzer.findCommonThemes(conceptResults);
-      console.log(`   - Cross-concept themes identified`);
-    }
-
-    console.log("\n✅ Advanced analysis example completed successfully!");
+    console.log("\n✅ Advanced collaborative analysis completed successfully!");
+    console.log("\n🎯 Advanced Patterns Demonstrated:");
+    console.log("   • Comparative analysis with different philosophical styles");
+    console.log("   • Systematic exploration of collaborative structures");
+    console.log("   • Iterative refinement through multiple phases");
+    console.log("   • Pattern analysis across multiple approaches");
+    console.log("   • You provide insights, system provides logical structure");
 
   } catch (error) {
     console.error("❌ Error:", error);
@@ -389,4 +516,4 @@ if (require.main === module) {
   advancedAnalysisExample().catch(console.error);
 }
 
-export { AdvancedWittgensteinAnalyzer, advancedAnalysisExample };
+export { AdvancedCollaborativeAnalyzer, advancedAnalysisExample };

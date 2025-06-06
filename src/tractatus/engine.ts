@@ -259,7 +259,8 @@ export class TractusEngine {
       decomps.push('Language has limits of expression');
       decomps.push('Language enables thought communication');
     } else if (lowerContent.includes('system')) {
-      const subject = this.extractSubject(content) || 'A system';
+      const extractedSubject = this.extractSubject(content);
+      const subject = extractedSubject !== null && extractedSubject !== undefined ? extractedSubject : 'A system';
       decomps.push(`${subject} has components`);
       decomps.push(`${subject} has relationships between components`);
       decomps.push(`${subject} has emergent properties`);
@@ -270,7 +271,8 @@ export class TractusEngine {
     } else if (lowerContent.includes('involves')) {
       // Break down "X involves Y" statements
       const parts = content.split(' involves ');
-      if (parts.length === 2 && parts[0] && parts[1]) {
+      if (parts.length === 2 && parts[0] !== null && parts[0] !== undefined && parts[0] !== '' && 
+          parts[1] !== null && parts[1] !== undefined && parts[1] !== '') {
         const subject = parts[0];
         const object = parts[1];
         decomps.push(`${subject} requires ${object}`);
@@ -654,7 +656,7 @@ export class TractusEngine {
     
     // Determine the proposition number
     let number: string;
-    if (!parentNumber) {
+    if (parentNumber === null || parentNumber === undefined) {
       // Root proposition
       const nextRootNumber = tree.rootNumbers.length + 1;
       number = String(nextRootNumber);
@@ -702,7 +704,7 @@ export class TractusEngine {
     tree.propositions.set(number, proposition);
     
     // Update parent's children list
-    if (parentNumber) {
+    if (parentNumber !== null && parentNumber !== undefined) {
       const parent = tree.propositions.get(parentNumber);
       if (parent) {
         parent.children.push(number);
@@ -726,26 +728,29 @@ export class TractusEngine {
   ): { isValid: boolean; warnings: string[] } {
     const warnings: string[] = [];
     
-    if (parentNumber) {
+    if (parentNumber !== null && parentNumber !== undefined) {
       const parent = tree.propositions.get(parentNumber);
       if (!parent) {
         return { isValid: false, warnings: [`Parent proposition ${parentNumber} not found`] };
       }
       
       // Check logical independence with siblings
-      const siblings = parent.children.map(childNumber => 
-        tree.propositions.get(childNumber)!.content
-      );
+      const siblings = parent.children
+        .map(childNumber => tree.propositions.get(childNumber))
+        .filter(prop => prop !== undefined)
+        .map(prop => prop.content);
       
       for (const siblingContent of siblings) {
-        if (!this.ensureLogicalIndependence([content, siblingContent])) {
+        if (siblingContent !== null && siblingContent !== undefined && siblingContent !== '' && 
+            !this.ensureLogicalIndependence([content, siblingContent])) {
           warnings.push(`May violate logical independence with sibling proposition`);
         }
       }
     }
     
     // Check silence boundaries
-    const silenceCheck = this.silenceDetector.detect(content, parentNumber ? this.getLevel(parentNumber) + 1 : 1);
+    const level = (parentNumber !== null && parentNumber !== undefined) ? this.getLevel(parentNumber) + 1 : 1;
+    const silenceCheck = this.silenceDetector.detect(content, level);
     if (silenceCheck.triggered) {
       warnings.push(`Approaches silence boundary: ${silenceCheck.reason}`);
     }

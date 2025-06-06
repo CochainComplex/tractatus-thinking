@@ -52,86 +52,98 @@ export class AddPropositionHandler {
    */
   async handle(params: AddPropositionParams): Promise<MCPToolResponse> {
     try {
-      // Validate required parameters
-      if (!params.session_id || params.session_id.trim().length === 0) {
-        throw new WittgensteinError(
-          'session_id is required',
-          ErrorCode.INVALID_INPUT
-        );
-      }
-
-      if (!params.content || params.content.trim().length === 0) {
-        throw new WittgensteinError(
-          'content is required and cannot be empty',
-          ErrorCode.INVALID_INPUT
-        );
-      }
-
-      // Get session
-      const session = this.sessionManager.getSession(params.session_id);
-      if (!session) {
-        throw new WittgensteinError(
-          `Session ${params.session_id} not found`,
-          ErrorCode.INVALID_INPUT
-        );
-      }
-
-      // Validate proposition before adding (provides warnings)
-      const validation = this.engine.validateProposition(
-        session.tree,
-        params.content,
-        params.parent_number || null
-      );
-
-      // Add proposition to tree
-      const result = this.engine.addProposition(
-        session.tree,
-        params.content,
-        params.parent_number || null,
-        {
-          decompositionType: params.decomposition_type,
-          isAtomic: params.is_atomic,
-          confidence: params.confidence
-        }
-      );
-
-      // Update session
-      this.sessionManager.updateSession(params.session_id, session.tree);
-
-      // Get suggestions for next steps
-      const suggestions = this.engine.suggestNextSteps(session.tree, result.number);
-
-      // Build feedback response
-      const feedback = this.buildFeedbackResponse(
-        result.number,
-        params.content,
-        validation.warnings,
-        result.warnings || [],
-        suggestions,
-        session.tree.metadata.totalPropositions
-      );
-
-      return {
-        content: [{
-          type: 'text',
-          text: feedback
-        }],
-        isError: false
-      };
-
+      this.validateParameters(params);
+      const session = this.getValidSession(params.session_id);
+      return this.processProposition(params, session);
     } catch (error) {
-      const errorMessage = error instanceof WittgensteinError 
-        ? `${error.message} (Code: ${error.code})` 
-        : `Unexpected error adding proposition: ${error instanceof Error ? error.message : String(error)}`;
-
-      return {
-        content: [{
-          type: 'text',
-          text: `Error: ${errorMessage}`
-        }],
-        isError: true
-      };
+      return this.handleError(error);
     }
+  }
+
+  private validateParameters(params: AddPropositionParams): void {
+    if (!params.session_id || params.session_id.trim().length === 0) {
+      throw new WittgensteinError(
+        'session_id is required',
+        ErrorCode.INVALID_INPUT
+      );
+    }
+
+    if (!params.content || params.content.trim().length === 0) {
+      throw new WittgensteinError(
+        'content is required and cannot be empty',
+        ErrorCode.INVALID_INPUT
+      );
+    }
+  }
+
+  private getValidSession(sessionId: string): any {
+    const session = this.sessionManager.getSession(sessionId);
+    if (!session) {
+      throw new WittgensteinError(
+        `Session ${sessionId} not found`,
+        ErrorCode.INVALID_INPUT
+      );
+    }
+    return session;
+  }
+
+  private processProposition(params: AddPropositionParams, session: any): MCPToolResponse {
+    // Validate proposition before adding (provides warnings)
+    const validation = this.engine.validateProposition(
+      session.tree,
+      params.content,
+      params.parent_number || null
+    );
+
+    // Add proposition to tree
+    const result = this.engine.addProposition(
+      session.tree,
+      params.content,
+      params.parent_number || null,
+      {
+        decompositionType: params.decomposition_type,
+        isAtomic: params.is_atomic,
+        confidence: params.confidence
+      }
+    );
+
+    // Update session
+    this.sessionManager.updateSession(params.session_id, session.tree);
+
+    // Get suggestions for next steps
+    const suggestions = this.engine.suggestNextSteps(session.tree, result.number);
+
+    // Build feedback response
+    const feedback = this.buildFeedbackResponse(
+      result.number,
+      params.content,
+      validation.warnings,
+      result.warnings || [],
+      suggestions,
+      session.tree.metadata.totalPropositions
+    );
+
+    return {
+      content: [{
+        type: 'text',
+        text: feedback
+      }],
+      isError: false
+    };
+  }
+
+  private handleError(error: unknown): MCPToolResponse {
+    const errorMessage = error instanceof WittgensteinError 
+      ? `${error.message} (Code: ${error.code})` 
+      : `Unexpected error adding proposition: ${error instanceof Error ? error.message : String(error)}`;
+
+    return {
+      content: [{
+        type: 'text',
+        text: `Error: ${errorMessage}`
+      }],
+      isError: true
+    };
   }
 
   /**

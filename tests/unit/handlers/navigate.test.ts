@@ -10,7 +10,7 @@ describe('NavigationHandler', () => {
   let thinkHandler: TractusThinkHandler;
   let sessionId: string;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks();
     thinkHandler = new TractusThinkHandler();
     const sessionManager = thinkHandler.getSessionManager();

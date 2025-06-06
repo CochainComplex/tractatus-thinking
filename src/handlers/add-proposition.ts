@@ -158,11 +158,11 @@ export class AddPropositionHandler {
     // Generate numbering guidance based on current position
     const numberingGuide = this.generateNumberingGuidance(number);
 
-    let response = `# ✅ Proposition Added as ${number}
+    let response = `# ✅ Got it! Added as idea ${number}
 
-**Content:** ${content}
-**Structure Position:** ${numberingGuide.position}
-**Tree Size:** ${totalPropositions} propositions
+**Your thought:** ${content}
+**Where it fits:** ${numberingGuide.position}
+**Total ideas:** ${totalPropositions}
 
 ${numberingGuide.nextOptions}
 
@@ -180,40 +180,40 @@ ${numberingGuide.nextOptions}
 
     // Add next step suggestions
     if (suggestions.canDecompose && !suggestions.shouldStop) {
-      response += `## 🎯 Continue Philosophical Analysis\n\n`;
-      response += `This concept can be analyzed further. Think about:\n\n`;
+      response += `## 🎯 Keep Exploring\n\n`;
+      response += `This idea can be broken down further. Think about:\n\n`;
       suggestions.suggestions.forEach(suggestion => {
         response += `- ${suggestion}\n`;
       });
       response += `\n`;
-      response += `**To deepen your analysis:**\n`;
+      response += `**To explore deeper:**\n`;
       response += `\`\`\`\n`;
       response += `add_proposition({\n`;
       response += `  "session_id": "<your_session_id>",\n`;
       response += `  "parent_number": "${number}",\n`;
-      response += `  "content": "YOUR logical analysis of a component/aspect"\n`;
+      response += `  "content": "YOUR thoughts on one aspect of this"\n`;
       response += `})\n`;
       response += `\`\`\`\n\n`;
     } else if (suggestions.shouldStop) {
-      response += `## 🚫 Philosophical Boundary Reached\n\n`;
+      response += `## 🚫 Natural Stopping Point\n\n`;
       suggestions.suggestions.forEach(suggestion => {
         response += `- ${suggestion}\n`;
       });
       response += `\n`;
-      response += `You've reached the limits of meaningful analysis. Consider exploring a different aspect.\n\n`;
+      response += `You might be reaching the natural limits here. Consider exploring a different part.\n\n`;
     }
 
-    response += `## 🛠️ Available Actions\n\n`;
-    response += `- **navigate_proposition**: Move through your analysis tree\n`;
-    response += `- **export_tractatus**: Export your analysis\n`;
-    response += `- **check_structure**: Analyze logical completeness\n`;
+    response += `## 🛠️ What You Can Do Next\n\n`;
+    response += `- **navigate_proposition**: Move through your ideas\n`;
+    response += `- **export_tractatus**: Export your thinking\n`;
+    response += `- **check_structure**: See how ideas connect\n`;
 
     return response;
   }
 
   /**
-   * Generates clear numbering guidance based on current proposition position.
-   * Helps LLMs understand the Tractatus numbering system without philosophical complexity.
+   * Generates clear numbering guidance based on current position.
+   * Helps LLMs understand the organization system in everyday terms.
    */
   private generateNumberingGuidance(number: string): { position: string; nextOptions: string } {
     const level = number.split('.').length;
@@ -221,35 +221,35 @@ ${numberingGuide.nextOptions}
     let nextOptions = '';
 
     if (number === '1') {
-      position = 'Root proposition (main idea)';
-      nextOptions = `🔢 **Next Numbering Options:**
-• Add components: **1.1**, **1.2**, **1.3**... (break down this idea)
-• Add new main idea: **2** (different topic/angle)`;
+      position = 'Main idea';
+      nextOptions = `🔢 **What you can add next:**
+• Break it down: **1.1**, **1.2**, **1.3**... (parts of this idea)
+• New main idea: **2** (different topic/angle)`;
     } else if (level === 2) {
       // e.g., "1.1", "1.2"
       const parent = number.split('.')[0];
       const index = number.split('.')[1];
-      position = `Component of ${parent} (${parent}.${index})`;
-      nextOptions = `🔢 **Next Numbering Options:**
-• Add sub-components: **${number}1**, **${number}2**, **${number}3**... (break down "${number}")
-• Add sibling components: **${parent}.${parseInt(index) + 1}**, **${parent}.${parseInt(index) + 2}**... (other aspects of ${parent})
-• Add new main idea: **${parseInt(parent) + 1}** (different topic)`;
+      position = `Part of idea ${parent}`;
+      nextOptions = `🔢 **What you can add next:**
+• Go deeper: **${number}1**, **${number}2**, **${number}3**... (details about "${number}")
+• Other parts: **${parent}.${parseInt(index) + 1}**, **${parent}.${parseInt(index) + 2}**... (other aspects of ${parent})
+• New main idea: **${parseInt(parent) + 1}** (different topic)`;
     } else if (level === 3) {
       // e.g., "1.11", "1.12"
       const grandparent = number.split('.')[0];
       const parent = number.split('.')[0] + '.' + number.split('.')[1];
-      position = `Sub-component of ${parent}`;
-      nextOptions = `🔢 **Next Numbering Options:**
-• Add details: **${number}1**, **${number}2**... (further breakdown)
-• Add siblings: **${parent}${parseInt(number.charAt(number.length - 1)) + 1}**... (other details of ${parent})
-• Move to different component: **${grandparent}.${parseInt(number.split('.')[1]) + 1}** (sibling of ${parent})`;
+      position = `Detail about ${parent}`;
+      nextOptions = `🔢 **What you can add next:**
+• Even more detail: **${number}1**, **${number}2**... (finer points)
+• Other details: **${parent}${parseInt(number.charAt(number.length - 1)) + 1}**... (other details about ${parent})
+• Different part: **${grandparent}.${parseInt(number.split('.')[1]) + 1}** (move to different part)`;
     } else {
       // Deeper levels
-      position = `Deep sub-component (level ${level})`;
-      nextOptions = `🔢 **Numbering continues the pattern:**
-• Add deeper details: **${number}1**, **${number}2**...
-• Consider if this level of detail is needed
-• You might want to move to a different branch`;
+      position = `Fine detail (level ${level})`;
+      nextOptions = `🔢 **What you can add next:**
+• Finer details: **${number}1**, **${number}2**...
+• Consider if this much detail is helpful
+• You might want to explore a different area`;
     }
 
     return { position, nextOptions };

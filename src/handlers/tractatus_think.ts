@@ -141,108 +141,108 @@ export class TractusThinkHandler {
   }
 
   private buildGuidanceHeader(topic: string, sessionId: string, options: ThinkOptions): string {
-    return `# 🧠 Philosophical Thinking Assistant Initialized
+    return `# 🧠 Clear Thinking Assistant Initialized
 
 **Topic:** ${topic}
 **Session ID:** ${sessionId}
 **Style:** ${options.style}
 
-## 🎯 Why Use This Tool?
+## 🎯 What This Does
 
-This **analyzes thoughts using philosophical methods** to help you think more clearly about concepts. Unlike regular outlining, it:
+This helps you **think more clearly about concepts** by breaking them down systematically. Unlike regular brainstorming, it:
 
-✅ **Prevents confused thinking** - Catches circular reasoning and vague definitions  
-✅ **Reveals hidden assumptions** - Shows what you're assuming without realizing  
-✅ **Forces logical clarity** - Ensures each idea builds properly on others  
-✅ **Avoids conceptual traps** - Uses Wittgenstein's method designed to prevent unclear thinking  
+✅ **Prevents circular thinking** - Catches when you're going in circles
+✅ **Reveals what you're assuming** - Shows hidden assumptions you might miss
+✅ **Keeps ideas organized** - Ensures each thought builds properly on others
+✅ **Avoids mental traps** - Prevents getting stuck or confused
 
 ## 🔄 When To Use This vs Sequential Thinking
 
-| **Use Wittgenstein Thinking For:** | **Use Sequential Thinking For:** |
-|-----------------------------------|----------------------------------|
-| "**WHAT IS** machine learning?" | "**HOW DO I** build a model?" |
-| "**WHAT IS** consciousness?" | "**HOW DO I** research this?" |
-| "**WHAT DOES** 'secure' mean?" | "**HOW DO I** secure the system?" |
-| Understanding concepts | Planning actions |
-| Logical analysis | Step-by-step process |
+| **Use Clear Thinking For:** | **Use Sequential Thinking For:** |
+|----------------------------|----------------------------------|
+| "**What does** machine learning mean?" | "**How do I** build a model?" |
+| "**What is** consciousness really?" | "**How do I** research this?" |
+| "**What makes something** secure?" | "**How do I** secure the system?" |
+| Understanding ideas | Planning actions |
+| Breaking down concepts | Step-by-step process |
 
 ## 📋 How It Works
 
-This is a **thinking assistant** that uses philosophical rigor to help you analyze concepts systematically and avoid common thinking errors.`;
+This is a **thinking assistant** that helps you understand concepts clearly by organizing your thoughts and catching common thinking mistakes.`;
   }
 
   private buildNumberingGuide(): string {
-    return `## 🔢 Numbering System (Critical!)
+    return `## 🔢 Organization System (Important!)
 
 \`\`\`
-📍 WITTGENSTEIN NUMBERING - Simple Guide:
+📍 STRUCTURED THINKING - How Ideas Connect:
 
 Main ideas:          1, 2, 3, 4...
-Components of 1:     1.1, 1.2, 1.3...  
-Sub-components:      1.11, 1.12, 1.13... (NOT 1.1.1!)
-Sub-sub-components:  1.111, 1.112, 1.113...
+Parts of idea 1:     1.1, 1.2, 1.3...  
+Details of 1.1:      1.11, 1.12, 1.13... (NOT 1.1.1!)
+Finer details:       1.111, 1.112, 1.113...
 
-Example Structure:
-1    Main analysis
-1.1  First component  
-1.11 Detail of 1.1
-1.12 Another detail of 1.1
-1.2  Second component
-1.21 Detail of 1.2
-2    Different main analysis
-21   Component of 2 (note: 21, not 2.1)
+Example:
+1    Main insight about X
+1.1  First important part  
+1.11 Detail about this part
+1.12 Another detail  
+1.2  Second important part
+1.21 Detail about this part
+2    Different main insight
+21   Part of this insight (note: 21, not 2.1)
 \`\`\``;
   }
 
   private buildQuickStartGuide(topic: string, sessionId: string): string {
     return `### 🎯 Your Next Steps:
 
-1. **Add Your First Analysis**
+1. **Share Your First Insight**
    \`\`\`
    add_proposition({
      "session_id": "${sessionId}",
-     "content": "YOUR analysis of what ${topic} is"
+     "content": "YOUR thoughts on what ${topic} means"
    })
    \`\`\` 
-   → This becomes proposition **1**
+   → This becomes idea **1**
 
-2. **Break It Down Further** 
+2. **Break It Down** 
    \`\`\`
    add_proposition({
      "session_id": "${sessionId}", 
      "parent_number": "1",
-     "content": "YOUR analysis of a component/aspect"
+     "content": "YOUR thoughts on one part of this"
    })
    \`\`\`
-   → This becomes proposition **1.1**
+   → This becomes idea **1.1**
 
-### 💡 Philosophical Analysis of "${topic}"
+### 💡 Understanding "${topic}" Step by Step
 
-Think systematically about the concept:
-- **Step 1**: What IS this concept really? (becomes proposition 1)
-- **Step 2**: What are its essential components? (becomes 1.1, 1.2, 1.3...)
-- **Step 3**: Analyze each component logically (1.11, 1.12...)
+Think clearly about what this means:
+- **Step 1**: What IS this concept really? (becomes idea 1)
+- **Step 2**: What are the important parts? (becomes 1.1, 1.2, 1.3...)
+- **Step 3**: Explore each part (1.11, 1.12...)
 
-**Goal**: Build clear understanding by revealing logical structure and avoiding conceptual confusion`;
+**Goal**: Build clear understanding by organizing your thoughts and avoiding confusion`;
   }
 
   private buildStructureRules(): string {
-    return `### 🏗️ Structure Rules (Keep It Simple)
+    return `### 🏗️ How To Think Clearly (Keep It Simple)
 
-- **Independent siblings**: 1.1 and 1.2 shouldn't reference each other
-- **Logical breakdown**: Each level should analyze the level above
-- **Natural stopping**: Stop when you reach basic facts or hit boundaries
+- **Keep ideas separate**: 1.1 and 1.2 should explore different aspects
+- **Build logically**: Each level should break down the level above it  
+- **Know when to stop**: Some things are basic facts that can't be broken down further
 
 ### 🛠️ Available Tools
 
-- **add_proposition**: Add YOUR content to the structure
-- **navigate_proposition**: Move through your analysis tree  
-- **export_tractatus**: Export your completed analysis
-- **check_structure**: Analyze logical completeness
+- **add_proposition**: Add YOUR insights and thoughts
+- **navigate_proposition**: Move through your ideas
+- **export_tractatus**: Export your thinking
+- **check_structure**: See how your ideas connect
 
-**Think of this as:** Philosophical thinking assistant that prevents conceptual confusion and reveals logical structure
+**Think of this as:** Smart thinking assistant that organizes your thoughts and prevents confusion
 
-Ready to analyze your concept clearly!`;
+Ready to think clearly about your topic!`;
   }
 
   /**

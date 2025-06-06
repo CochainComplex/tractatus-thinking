@@ -180,27 +180,27 @@ ${numberingGuide.nextOptions}
 
     // Add next step suggestions
     if (suggestions.canDecompose && !suggestions.shouldStop) {
-      response += `## 🎯 Next Steps\n\n`;
-      response += `This proposition can be further decomposed. Consider:\n\n`;
+      response += `## 🎯 Continue Philosophical Analysis\n\n`;
+      response += `This concept can be analyzed further. Think about:\n\n`;
       suggestions.suggestions.forEach(suggestion => {
         response += `- ${suggestion}\n`;
       });
       response += `\n`;
-      response += `**To add a child proposition:**\n`;
+      response += `**To deepen your analysis:**\n`;
       response += `\`\`\`\n`;
       response += `add_proposition({\n`;
       response += `  "session_id": "<your_session_id>",\n`;
       response += `  "parent_number": "${number}",\n`;
-      response += `  "content": "YOUR analysis of a component/aspect"\n`;
+      response += `  "content": "YOUR logical analysis of a component/aspect"\n`;
       response += `})\n`;
       response += `\`\`\`\n\n`;
     } else if (suggestions.shouldStop) {
-      response += `## 🚫 Analysis Boundary\n\n`;
+      response += `## 🚫 Philosophical Boundary Reached\n\n`;
       suggestions.suggestions.forEach(suggestion => {
         response += `- ${suggestion}\n`;
       });
       response += `\n`;
-      response += `Consider moving to a different branch or completing your analysis.\n\n`;
+      response += `You've reached the limits of meaningful analysis. Consider exploring a different aspect.\n\n`;
     }
 
     response += `## 🛠️ Available Actions\n\n`;

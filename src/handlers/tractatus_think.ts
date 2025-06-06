@@ -141,15 +141,34 @@ export class TractusThinkHandler {
   }
 
   private buildGuidanceHeader(topic: string, sessionId: string, options: ThinkOptions): string {
-    return `# 🧠 Logical Analysis Tool Initialized
+    return `# 🧠 Philosophical Thinking Assistant Initialized
 
 **Topic:** ${topic}
 **Session ID:** ${sessionId}
 **Style:** ${options.style}
 
-## 📋 How This Works
+## 🎯 Why Use This Tool?
 
-This is a **thinking assistant** for building logical structures. Think of it as an intelligent outline tool that helps you break down concepts systematically.`;
+This **analyzes thoughts using philosophical methods** to help you think more clearly about concepts. Unlike regular outlining, it:
+
+✅ **Prevents confused thinking** - Catches circular reasoning and vague definitions  
+✅ **Reveals hidden assumptions** - Shows what you're assuming without realizing  
+✅ **Forces logical clarity** - Ensures each idea builds properly on others  
+✅ **Avoids conceptual traps** - Uses Wittgenstein's method designed to prevent unclear thinking  
+
+## 🔄 When To Use This vs Sequential Thinking
+
+| **Use Wittgenstein Thinking For:** | **Use Sequential Thinking For:** |
+|-----------------------------------|----------------------------------|
+| "**WHAT IS** machine learning?" | "**HOW DO I** build a model?" |
+| "**WHAT IS** consciousness?" | "**HOW DO I** research this?" |
+| "**WHAT DOES** 'secure' mean?" | "**HOW DO I** secure the system?" |
+| Understanding concepts | Planning actions |
+| Logical analysis | Step-by-step process |
+
+## 📋 How It Works
+
+This is a **thinking assistant** that uses philosophical rigor to help you analyze concepts systematically and avoid common thinking errors.`;
   }
 
   private buildNumberingGuide(): string {
@@ -197,12 +216,14 @@ Example Structure:
    \`\`\`
    → This becomes proposition **1.1**
 
-### 💡 Quick Start for "${topic}"
+### 💡 Philosophical Analysis of "${topic}"
 
-Think like you're creating a logical outline:
-- **Step 1**: What IS this concept? (becomes proposition 1)
-- **Step 2**: What are its main parts/aspects? (becomes 1.1, 1.2, 1.3...)
-- **Step 3**: Break down each part further as needed (1.11, 1.12...)`;
+Think systematically about the concept:
+- **Step 1**: What IS this concept really? (becomes proposition 1)
+- **Step 2**: What are its essential components? (becomes 1.1, 1.2, 1.3...)
+- **Step 3**: Analyze each component logically (1.11, 1.12...)
+
+**Goal**: Build clear understanding by revealing logical structure and avoiding conceptual confusion`;
   }
 
   private buildStructureRules(): string {
@@ -219,9 +240,9 @@ Think like you're creating a logical outline:
 - **export_tractatus**: Export your completed analysis
 - **check_structure**: Analyze logical completeness
 
-**Think of this as:** Smart outlining tool + Logical validation + Structure management
+**Think of this as:** Philosophical thinking assistant that prevents conceptual confusion and reveals logical structure
 
-Ready to build your analysis!`;
+Ready to analyze your concept clearly!`;
   }
 
   /**

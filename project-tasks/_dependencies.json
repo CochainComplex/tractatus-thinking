@@ -95,6 +95,14 @@
       "dependencies": ["11-documentation"],
       "status": "completed",
       "validation": "test -f claude-config-simple.json && test -f USAGE-AS-SEQUENTIAL-REPLACEMENT.md && grep -q 'Golden Rule' USAGE-AS-SEQUENTIAL-REPLACEMENT.md"
+    },
+    {
+      "id": "13-architecture-transformation",
+      "file": "transformation/13-architecture-transformation.md",
+      "name": "Transform to Thinking Assistant Architecture",
+      "dependencies": ["12-sequential-replacement"],
+      "status": "pending",
+      "validation": "npm run build && node -e \"const engine = new (require('./dist/tractatus/engine.js')).TractusEngine(); const tree = engine.think('test'); if (tree.propositions.size !== 1) process.exit(1);\" && ! find . -name '*_v2*' | grep -v node_modules | grep ."
     }
   ]
 }

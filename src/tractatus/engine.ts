@@ -74,58 +74,16 @@ export class TractusEngine {
    * console.log(child?.content); // "Knowledge requires justified belief"
    * ```
    */
+  /**
+   * LEGACY METHOD - for backwards compatibility only.
+   * NEW PATTERN: Use initializeSession() instead.
+   * 
+   * This method now just initializes an empty structure instead of generating content.
+   * The thinking assistant pattern requires the LLM to provide all content via addProposition().
+   */
   think(concept: string, options: ThinkOptions = {}): TractusTree {
-    const tree: TractusTree = {
-      id: uuidv4(),
-      topic: concept,
-      propositions: new Map(),
-      rootNumbers: [],
-      currentPosition: '1',
-      navigationHistory: ['1'],
-      metadata: {
-        totalPropositions: 0,
-        maxDepth: 0,
-        silenceBoundariesHit: [],
-        contradictionsFound: [],
-        style: options.style || 'analytical',
-        created: new Date(),
-        lastModified: new Date()
-      }
-    };
-
-    try {
-      // Generate root proposition
-      const rootProp = this.generateProposition(
-        concept, 
-        '1', 
-        null, 
-        1, 
-        tree,
-        options
-      );
-      
-      tree.propositions.set('1', rootProp);
-      tree.rootNumbers.push('1');
-      
-      // Recursively generate sub-propositions
-      this.decomposeProposition(rootProp, tree, options);
-      
-      // Update metadata
-      this.updateTreeMetadata(tree);
-      
-    } catch (error) {
-      if (error instanceof WittgensteinError) {
-        throw error;
-      }
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      throw new WittgensteinError(
-        `Failed to generate thinking tree: ${errorMessage}`,
-        ErrorCode.GENERATION_ERROR,
-        { concept, options }
-      );
-    }
-
-    return tree;
+    // NEW: Just initialize empty structure - no content generation
+    return this.initializeSession(concept, options);
   }
 
   private generateProposition(
@@ -647,5 +605,239 @@ export class TractusEngine {
       ...Array.from(tree.propositions.values()).map(p => p.level)
     );
     tree.metadata.lastModified = new Date();
+  }
+
+  // ==================== NEW THINKING ASSISTANT METHODS ====================
+  // These methods implement the thinking assistant pattern where LLM provides
+  // content and the engine provides structure management
+
+  /**
+   * Initialize a new Tractatus thinking session.
+   * Unlike the old think() method, this doesn't generate any content.
+   * Returns an empty structure for the LLM to fill with propositions.
+   */
+  initializeSession(topic: string, options: ThinkOptions = {}): TractusTree {
+    return {
+      id: require('uuid').v4(),
+      topic,
+      propositions: new Map(),
+      rootNumbers: [],
+      currentPosition: '1',
+      navigationHistory: ['1'],
+      metadata: {
+        totalPropositions: 0,
+        maxDepth: 0,
+        silenceBoundariesHit: [],
+        contradictionsFound: [],
+        style: options.style || 'analytical',
+        created: new Date(),
+        lastModified: new Date()
+      }
+    };
+  }
+
+  /**
+   * Add a proposition provided by the LLM.
+   * The engine doesn't generate content - it just manages structure.
+   */
+  addProposition(
+    tree: TractusTree,
+    content: string,
+    parentNumber: string | null = null,
+    options: {
+      decompositionType?: DecompositionType;
+      confidence?: number;
+      isAtomic?: boolean;
+    } = {}
+  ): { number: string; warnings?: string[] } {
+    const warnings: string[] = [];
+    
+    // Determine the proposition number
+    let number: string;
+    if (!parentNumber) {
+      // Root proposition
+      const nextRootNumber = tree.rootNumbers.length + 1;
+      number = String(nextRootNumber);
+      tree.rootNumbers.push(number);
+    } else {
+      // Child proposition
+      const parent = tree.propositions.get(parentNumber);
+      if (!parent) {
+        throw new WittgensteinError(
+          `Parent proposition ${parentNumber} not found`,
+          ErrorCode.INVALID_INPUT
+        );
+      }
+      const childIndex = parent.children.length;
+      number = this.numberingSystem.generateChildNumber(parentNumber, childIndex);
+    }
+    
+    // Check for silence boundaries (but don't prevent adding)
+    const silenceCheck = this.silenceDetector.detect(content, this.getLevel(number));
+    if (silenceCheck.triggered) {
+      warnings.push(`Approaching silence boundary: ${silenceCheck.reason}`);
+      tree.metadata.silenceBoundariesHit.push(silenceCheck.reason);
+    }
+    
+    // Create the proposition
+    const proposition: Proposition = {
+      number,
+      content,
+      parent: parentNumber,
+      children: [],
+      level: this.getLevel(number),
+      metadata: {
+        isAtomic: options.isAtomic ?? this.isAtomicProposition(content),
+        confidence: options.confidence ?? this.calculateDefaultConfidence(number),
+        decompositionType: options.decompositionType ?? DecompositionType.ANALYSIS,
+        isContradiction: this.detectContradiction(content),
+        isTautology: this.detectTautology(content),
+        approachesSilence: silenceCheck.triggered,
+        created: new Date(),
+        modified: new Date()
+      }
+    };
+    
+    // Add to tree
+    tree.propositions.set(number, proposition);
+    
+    // Update parent's children list
+    if (parentNumber) {
+      const parent = tree.propositions.get(parentNumber);
+      if (parent) {
+        parent.children.push(number);
+      }
+    }
+    
+    // Update metadata
+    this.updateTreeMetadata(tree);
+    
+    return { number, warnings };
+  }
+
+  /**
+   * Check if adding a proposition would violate logical principles.
+   * Returns warnings but doesn't prevent the LLM from adding it.
+   */
+  validateProposition(
+    tree: TractusTree,
+    content: string,
+    parentNumber: string | null
+  ): { isValid: boolean; warnings: string[] } {
+    const warnings: string[] = [];
+    
+    if (parentNumber) {
+      const parent = tree.propositions.get(parentNumber);
+      if (!parent) {
+        return { isValid: false, warnings: [`Parent proposition ${parentNumber} not found`] };
+      }
+      
+      // Check logical independence with siblings
+      const siblings = parent.children.map(childNumber => 
+        tree.propositions.get(childNumber)!.content
+      );
+      
+      for (const siblingContent of siblings) {
+        if (!this.ensureLogicalIndependence([content, siblingContent])) {
+          warnings.push(`May violate logical independence with sibling proposition`);
+        }
+      }
+    }
+    
+    // Check silence boundaries
+    const silenceCheck = this.silenceDetector.detect(content, parentNumber ? this.getLevel(parentNumber) + 1 : 1);
+    if (silenceCheck.triggered) {
+      warnings.push(`Approaches silence boundary: ${silenceCheck.reason}`);
+    }
+    
+    return { isValid: warnings.length === 0, warnings };
+  }
+
+  /**
+   * Suggest next steps for developing the analysis.
+   * Provides guidance to the LLM without generating content.
+   */
+  suggestNextSteps(tree: TractusTree, currentNumber: string): {
+    suggestions: string[];
+    canDecompose: boolean;
+    shouldStop: boolean;
+  } {
+    const proposition = tree.propositions.get(currentNumber);
+    if (!proposition) {
+      return { suggestions: [], canDecompose: false, shouldStop: true };
+    }
+
+    const suggestions: string[] = [];
+    const canDecompose = !proposition.metadata.isAtomic && 
+                        !proposition.metadata.approachesSilence;
+    const shouldStop = proposition.metadata.approachesSilence ||
+                      proposition.level >= 6;
+
+    if (canDecompose) {
+      suggestions.push(
+        "Consider what components or aspects this proposition contains",
+        "Think about different cases or possibilities within this proposition",
+        "Explore what this proposition logically implies",
+        "Clarify any vague terms in this proposition"
+      );
+    }
+
+    if (shouldStop) {
+      suggestions.push(
+        "This proposition may be approaching silence boundaries",
+        "Consider moving to a different branch of analysis",
+        "This level of decomposition may be sufficient"
+      );
+    }
+
+    return { suggestions, canDecompose, shouldStop };
+  }
+
+  /**
+   * Analyze the overall structure and completeness of the analysis.
+   */
+  analyzeStructure(tree: TractusTree): {
+    totalPropositions: number;
+    maxDepth: number;
+    averageBranching: number;
+    logicalCompleteness: number;
+    structuralIssues: string[];
+  } {
+    const structuralIssues: string[] = [];
+    let totalBranching = 0;
+    let branchingPoints = 0;
+
+    for (const [number, proposition] of tree.propositions) {
+      if (proposition.children.length > 0) {
+        totalBranching += proposition.children.length;
+        branchingPoints++;
+        
+        // Check for logical completeness
+        if (proposition.children.length === 1) {
+          structuralIssues.push(`Proposition ${number} has only one child - consider more complete analysis`);
+        }
+      }
+    }
+
+    const averageBranching = branchingPoints > 0 ? totalBranching / branchingPoints : 0;
+    const logicalCompleteness = Math.min(1.0, averageBranching / 2.5); // Rough heuristic
+
+    return {
+      totalPropositions: tree.metadata.totalPropositions,
+      maxDepth: tree.metadata.maxDepth,
+      averageBranching,
+      logicalCompleteness,
+      structuralIssues
+    };
+  }
+
+  private calculateDefaultConfidence(number: string): number {
+    const depth = this.getLevel(number);
+    return Math.max(0.1, 1.0 - (depth - 1) * 0.15);
+  }
+
+  private getLevel(number: string): number {
+    if (!number.includes('.')) return 1;
+    return number.split('.').length;
   }
 }

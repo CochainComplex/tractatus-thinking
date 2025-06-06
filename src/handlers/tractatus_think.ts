@@ -45,11 +45,14 @@ export class TractusThinkHandler {
   }
 
   /**
-   * Handles tractatus_think MCP tool requests.
+   * **NEW THINKING ASSISTANT PATTERN**
    * 
-   * Analyzes a philosophical concept and creates a persistent session for navigation
-   * and export. The analysis follows Wittgenstein's Tractatus method with authentic
-   * numbering (1, 1.1, 1.11) and respect for silence boundaries.
+   * Initializes a Wittgensteinian logical analysis session. Unlike the old version,
+   * this tool creates an EMPTY structure that YOU must fill with propositions
+   * using the add_proposition tool.
+   * 
+   * This follows the same collaborative pattern as sequential-thinking but for
+   * logical analysis instead of temporal steps.
    * 
    * @param params - The MCP tool parameters
    * @param params.initial_proposition - The concept or question to analyze (required)
@@ -57,28 +60,17 @@ export class TractusThinkHandler {
    * @param params.depth_limit - Maximum depth of analysis (optional, default: 5, max: 10)
    * @param params.confidence_threshold - Minimum confidence for propositions (optional, default: 0.3)
    * 
-   * @returns Promise resolving to MCP tool response with formatted analysis and session ID
+   * @returns Promise resolving to guidance on how to proceed with analysis
    * 
-   * @throws {WittgensteinError} When initial_proposition is empty or analysis fails
+   * @throws {WittgensteinError} When initial_proposition is empty
    * 
    * @example
    * ```typescript
-   * // Basic analysis
+   * // Initialize analysis
    * const response = await handler.handle({
-   *   initial_proposition: "What is knowledge?"
+   *   initial_proposition: "What is consciousness?"
    * });
-   * 
-   * // Advanced analysis with custom parameters
-   * const response = await handler.handle({
-   *   initial_proposition: "What is the nature of consciousness?",
-   *   style: "exhaustive",
-   *   depth_limit: 8,
-   *   confidence_threshold: 0.4
-   * });
-   * 
-   * // Extract session ID for further operations
-   * const sessionIdMatch = response.content[0].text.match(/Session ID:\*\* ([a-f0-9-]{36})/);
-   * const sessionId = sessionIdMatch?.[1];
+   * // Response provides session ID and instructions to use add_proposition
    * ```
    */
   async handle(params: TractusThinkParams): Promise<MCPToolResponse> {
@@ -91,7 +83,7 @@ export class TractusThinkHandler {
         );
       }
 
-      // Prepare thinking options - map from MCP params to internal options
+      // Prepare thinking options
       const options: ThinkOptions = {
         maxDepth: params.depth_limit || 5,
         confidenceThreshold: params.confidence_threshold || 0.3,
@@ -99,26 +91,19 @@ export class TractusThinkHandler {
         silenceBoundaryStrict: true
       };
 
-      // Generate thinking tree using TractusEngine
-      const tree = this.engine.think(params.initial_proposition, options);
+      // NEW: Initialize empty structure (no content generation)
+      const tree = this.engine.initializeSession(params.initial_proposition, options);
       
-      // Create session for this thinking session
+      // Create session with empty tree
       const sessionId = this.sessionManager.createSession(params.initial_proposition, tree);
       
-      // Format output using the formatter
-      const formattedOutput = this.formatter.format(tree);
-
-      // Prepare comprehensive response with navigation instructions
-      const responseText = `# Tractatus Analysis: ${params.initial_proposition}\n\n` +
-                          `**Session ID:** ${sessionId}\n\n` +
-                          formattedOutput + 
-                          this.generateNavigationInstructions(sessionId, tree) +
-                          this.generateSilenceBoundaryInfo(tree);
+      // NEW: Provide guidance instead of generated content
+      const guidance = this.buildGuidanceResponse(params.initial_proposition, sessionId, options);
 
       return {
         content: [{
           type: 'text',
-          text: responseText
+          text: guidance
         }],
         isError: false
       };
@@ -126,7 +111,7 @@ export class TractusThinkHandler {
     } catch (error) {
       const errorMessage = error instanceof WittgensteinError 
         ? `${error.message} (Code: ${error.code})` 
-        : `Unexpected error during thinking: ${error instanceof Error ? error.message : String(error)}`;
+        : `Unexpected error during initialization: ${error instanceof Error ? error.message : String(error)}`;
 
       return {
         content: [{
@@ -136,6 +121,76 @@ export class TractusThinkHandler {
         isError: true
       };
     }
+  }
+
+  /**
+   * Builds guidance response for the thinking assistant pattern.
+   * Instructs the LLM on how to use the collaborative analysis tools.
+   */
+  private buildGuidanceResponse(topic: string, sessionId: string, options: ThinkOptions): string {
+    return `# 🧠 Wittgensteinian Analysis Initialized
+
+**Topic:** ${topic}
+**Session ID:** ${sessionId}
+**Style:** ${options.style}
+
+## 📋 How This Works
+
+Unlike tools that generate content for you, this is a **thinking assistant** that helps YOU structure logical analysis using Wittgenstein's Tractatus method.
+
+### 🎯 Your Next Steps:
+
+1. **Add Your First Proposition**
+   \`\`\`
+   add_proposition({
+     "session_id": "${sessionId}",
+     "content": "YOUR analysis of what ${topic} is"
+   })
+   \`\`\`
+
+2. **Then Decompose Further** 
+   Add child propositions to break down your analysis:
+   \`\`\`
+   add_proposition({
+     "session_id": "${sessionId}", 
+     "parent_number": "1",
+     "content": "YOUR analysis of a component/aspect"
+   })
+   \`\`\`
+
+### 🏗️ Logical Structure
+
+- **Root propositions:** 1, 2, 3...
+- **Decompositions:** 1.1, 1.2, 1.11, 1.12... (Tractatus numbering)
+- **Siblings must be logically independent** (don't reference each other)
+- **Stop at silence boundaries** (metaphysical/ethical limits)
+
+### 🛠️ Available Tools
+
+- **add_proposition**: Add YOUR philosophical content to the structure
+- **navigate_proposition**: Move through your analysis tree  
+- **export_tractatus**: Export your completed analysis
+- **check_structure**: Analyze logical completeness
+
+### 💡 Analysis Suggestions for "${topic}"
+
+Consider starting with:
+- What are the essential components or aspects?
+- How might this concept be defined or characterized?
+- What logical relationships exist within this concept?
+- What cases or possibilities does this concept encompass?
+
+**Remember:** You provide all philosophical content. I manage the logical structure, numbering, and validation according to Wittgenstein's method.
+
+Ready to begin your analysis!`;
+  }
+
+  /**
+   * Get the session manager for use by other handlers.
+   * Allows AddPropositionHandler to access existing sessions.
+   */
+  getSessionManager(): SessionManager {
+    return this.sessionManager;
   }
 
   private generateNavigationInstructions(sessionId: string, tree: any): string {
@@ -174,25 +229,4 @@ export class TractusThinkHandler {
     return info;
   }
 
-  /**
-   * Returns the session manager instance for external access.
-   * 
-   * Used by other handlers (navigation, export) to access the same session
-   * storage and maintain consistency across tool operations.
-   * 
-   * @returns The SessionManager instance used by this handler
-   * 
-   * @example
-   * ```typescript
-   * const thinkHandler = new TractusThinkHandler();
-   * const sessionManager = thinkHandler.getSessionManager();
-   * 
-   * // Share with other handlers
-   * const navHandler = new NavigationHandler(sessionManager);
-   * const exportHandler = new ExportHandler(sessionManager);
-   * ```
-   */
-  getSessionManager(): SessionManager {
-    return this.sessionManager;
-  }
 }

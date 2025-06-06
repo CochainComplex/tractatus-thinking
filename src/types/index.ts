@@ -102,6 +102,7 @@ export enum ErrorCode {
   CIRCULAR_REFERENCE = 'CIRCULAR_REFERENCE',
   LOGICAL_DEPENDENCE = 'LOGICAL_DEPENDENCE',
   INVALID_NUMBERING = 'INVALID_NUMBERING',
+  INVALID_INPUT = 'INVALID_INPUT',  // NEW: For thinking assistant validation
   SIZE_LIMIT = 'SIZE_LIMIT',
 }
 
@@ -126,6 +127,57 @@ export interface ValidationResult {
   valid: boolean;
   issues: string[];
   suggestions?: string[];
+}
+
+// NEW: Thinking Assistant Types for the transformed architecture
+
+/**
+ * Parameters for the add_proposition tool.
+ * Moved from handler to shared types for consistency.
+ */
+export interface AddPropositionParams {
+  session_id: string;
+  content: string;
+  parent_number?: string | null;
+  decomposition_type?: DecompositionType;
+  is_atomic?: boolean;
+  confidence?: number;
+}
+
+/**
+ * Result of adding a proposition to the analysis tree.
+ */
+export interface PropositionResult {
+  number: string;
+  warnings?: string[];
+}
+
+/**
+ * Result of validating a proposition before adding.
+ */
+export interface PropositionValidationResult {
+  isValid: boolean;
+  warnings: string[];
+}
+
+/**
+ * Suggestions for next steps in analysis.
+ */
+export interface SuggestionResult {
+  suggestions: string[];
+  canDecompose: boolean;
+  shouldStop: boolean;
+}
+
+/**
+ * Analysis of the overall logical structure.
+ */
+export interface StructureAnalysis {
+  totalPropositions: number;
+  maxDepth: number;
+  averageBranching: number;
+  logicalCompleteness: number;
+  structuralIssues: string[];
 }
 
 // Session Management Types

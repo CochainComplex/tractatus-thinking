@@ -10,7 +10,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 // Import handlers
-import { TractusThinkHandler } from './handlers/tractatus_think.js';
+import { TractusThinkHandler, AddPropositionHandler } from './handlers/index.js';
 import { NavigationHandler } from './handlers/navigate.js';
 import { ExportHandler } from './handlers/export.js';
 import { SessionManager } from './handlers/session-manager.js';
@@ -21,14 +21,15 @@ const sessionManager = new SessionManager();
 
 // Initialize handlers with shared session manager
 const tractusThinkHandler = new TractusThinkHandler();
+const addPropositionHandler = new AddPropositionHandler(tractusThinkHandler.getSessionManager());
 const navigationHandler = new NavigationHandler(tractusThinkHandler.getSessionManager());
 const exportHandler = new ExportHandler(tractusThinkHandler.getSessionManager());
 
 const server = new Server(
   {
     name: 'wittgenstein-thinking',
-    version: '1.0.0',
-    description: "MCP server for Wittgenstein's hierarchical thinking methodology",
+    version: '2.0.0',  // Major version bump for thinking assistant transformation
+    description: "Wittgensteinian thinking assistant - helps structure logical analysis (YOU provide content)",
   },
   {
     capabilities: {
@@ -42,7 +43,7 @@ function createTractusThinkTool(): unknown {
   return {
     name: 'tractatus_think',
     description:
-      "Analyze concepts using Wittgenstein's Tractus method - hierarchical logical decomposition",
+      "Initialize Wittgensteinian logical analysis - creates structure for YOU to fill with propositions using add_proposition",
     inputSchema: {
       type: 'object',
       properties: {
@@ -136,9 +137,77 @@ function createExportTool(): unknown {
   };
 }
 
+// NEW TOOL: add_proposition - LLM provides propositions
+function createAddPropositionTool(): unknown {
+  return {
+    name: 'add_proposition',
+    description:
+      "Add YOUR philosophical proposition to the analysis tree. Tool manages Tractatus numbering and validates structure.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        session_id: {
+          type: 'string',
+          description: 'The session ID from tractus_think',
+        },
+        content: {
+          type: 'string',
+          description: 'YOUR philosophical proposition content (the tool does not generate content)',
+        },
+        parent_number: {
+          type: 'string',
+          description: 'Parent proposition number (e.g., "1.2") or null for root',
+        },
+        decomposition_type: {
+          type: 'string',
+          description: 'Type of logical decomposition',
+          enum: ['analysis', 'clarification', 'implication', 'negation', 'cases'],
+          default: 'analysis',
+        },
+        is_atomic: {
+          type: 'boolean',
+          description: 'Whether this proposition cannot be further decomposed',
+          default: false,
+        },
+        confidence: {
+          type: 'number',
+          description: 'Your confidence in this proposition (0-1)',
+          minimum: 0,
+          maximum: 1,
+        },
+      },
+      required: ['session_id', 'content'],
+    },
+  };
+}
+
+// NEW TOOL: check_structure - analyze logical completeness
+function createCheckStructureTool(): unknown {
+  return {
+    name: 'check_structure',
+    description: 'Analyze the logical structure and completeness of your analysis',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        session_id: {
+          type: 'string',
+          description: 'The session ID to analyze',
+        },
+      },
+      required: ['session_id'],
+    },
+  };
+}
+
 function createToolsResponse(): { tools: Array<unknown> } {
   return {
-    tools: [createTractusThinkTool(), createNavigateTool(), createExportTool()],
+    tools: [
+      createTractusThinkTool(),
+      createAddPropositionTool(),      // NEW: LLM adds propositions
+      createNavigateTool(),
+      createExportTool(),
+      createCheckStructureTool(),      // NEW: Structure analysis
+    ],
   };
 }
 
@@ -155,6 +224,11 @@ async function handleToolCall(
         args as unknown as import('./types/index.js').TractusThinkParams
       );
 
+    case 'add_proposition':
+      return await addPropositionHandler.handle(
+        args as unknown as import('./types/index.js').AddPropositionParams
+      );
+
     case 'navigate_proposition':
       return await navigationHandler.handle(
         args as unknown as import('./types/index.js').NavigateParams
@@ -162,6 +236,23 @@ async function handleToolCall(
 
     case 'export_tractatus':
       return await exportHandler.handle(args as unknown as import('./types/index.js').ExportParams);
+
+    case 'check_structure':
+      // Simple inline handler for structure checking
+      const tree = tractusThinkHandler.getSessionManager().getSession(
+        (args as { session_id: string }).session_id
+      );
+      if (!tree) {
+        throw new McpError(ErrorCode.InvalidRequest, 'Session not found');
+      }
+      const analysis = new (await import('./tractatus/engine.js')).TractusEngine().analyzeStructure(tree);
+      return {
+        content: [{
+          type: 'text',
+          text: `# 🔍 Structure Analysis\n\n${JSON.stringify(analysis, null, 2)}`
+        }],
+        isError: false
+      };
 
     default:
       throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);

@@ -196,6 +196,8 @@ export class TractusEngine {
     const maxDepth = options.maxDepth ?? 5;
     const maxProps = 50; // Fixed limit since max_propositions not in current ThinkOptions
     
+    // Check decomposition limits
+    
     // Stop if limits reached
     if (proposition.level >= maxDepth || 
         tree.propositions.size >= maxProps ||
@@ -266,8 +268,27 @@ export class TractusEngine {
     const decomps: string[] = [];
     const lowerContent = content.toLowerCase();
     
-    // Pattern-based decomposition following Wittgenstein principles
-    if (lowerContent.includes('consciousness')) {
+    
+    // Context-aware decomposition based on specific content
+    if (lowerContent.includes('subjective experience')) {
+      decomps.push('Subjective experience has qualitative aspects');
+      decomps.push('Subjective experience is privately accessible');
+      decomps.push('Subjective experience involves phenomenal properties');
+    } else if (lowerContent.includes('neural activity')) {
+      decomps.push('Neural activity consists of electrical patterns');
+      decomps.push('Neural activity occurs in brain networks');
+      decomps.push('Neural activity correlates with mental states');
+    } else if (lowerContent.includes('qualitative properties')) {
+      decomps.push('Qualitative properties are directly experienced');
+      decomps.push('Qualitative properties resist physical description');
+      decomps.push('Qualitative properties distinguish conscious states');
+    } else if (lowerContent.includes('consciousness') && !lowerContent.includes('ai has')) {
+      // Generic consciousness decomposition (avoid infinite recursion)
+      decomps.push('Consciousness involves self-awareness');
+      decomps.push('Consciousness has temporal continuity');
+      decomps.push('Consciousness exhibits intentionality');
+    } else if (lowerContent.includes('ai has consciousness')) {
+      // Original root proposition decomposition
       decomps.push('Consciousness involves subjective experience');
       decomps.push('Consciousness appears to emerge from neural activity');
       decomps.push('Consciousness has qualitative properties');
@@ -280,9 +301,24 @@ export class TractusEngine {
       decomps.push('Language has limits of expression');
       decomps.push('Language enables thought communication');
     } else if (lowerContent.includes('system')) {
-      decomps.push(`A system has components`);
-      decomps.push(`A system has relationships between components`);
-      decomps.push(`A system has emergent properties`);
+      const subject = this.extractSubject(content) || 'A system';
+      decomps.push(`${subject} has components`);
+      decomps.push(`${subject} has relationships between components`);
+      decomps.push(`${subject} has emergent properties`);
+    } else if (lowerContent.includes('experience')) {
+      decomps.push('Experience has content');
+      decomps.push('Experience has a subject');
+      decomps.push('Experience occurs in time');
+    } else if (lowerContent.includes('involves')) {
+      // Break down "X involves Y" statements
+      const parts = content.split(' involves ');
+      if (parts.length === 2 && parts[0] && parts[1]) {
+        const subject = parts[0];
+        const object = parts[1];
+        decomps.push(`${subject} requires ${object}`);
+        decomps.push(`${subject} is constituted by ${object}`);
+        decomps.push(`${object} is necessary for ${subject}`);
+      }
     } else if (lowerContent.includes(' is ')) {
       // Generic analysis for definitional statements
       const subject = this.extractSubject(content);
@@ -295,6 +331,7 @@ export class TractusEngine {
       // Fallback analytical decomposition
       decomps.push(`${content} has constituent elements`);
       decomps.push(`${content} exhibits specific characteristics`);
+      decomps.push(`${content} exists in specific contexts`);
     }
     
     return decomps.slice(0, 3); // Limit to 3 for analytical style
@@ -414,39 +451,104 @@ export class TractusEngine {
   private isAtomicProposition(content: string): boolean {
     // Following algorithmic specification for atomic proposition detection
     
-    // Simple existence claims
-    if (/^[A-Z]\w* (is|exists|equals) \w+$/i.test(content)) {
+    // True atomic propositions: simple, undecomposable facts
+    
+    // 1. Simple existence claims with proper nouns or basic entities
+    if (/^[A-Z][a-z]+ exists$/i.test(content)) {
       return true;
     }
     
-    // Basic properties  
-    if (/^[A-Z]\w* is (red|blue|large|small|true|false)$/i.test(content)) {
+    // 2. Basic color/size properties with specific objects
+    if (/^(The |This )?[A-Z][a-z]+ is (red|blue|green|yellow|black|white|large|small|hot|cold)$/i.test(content)) {
       return true;
     }
     
-    // Elementary relations
-    if (/^[A-Z]\w* (touches|precedes|contains|relates to) [A-Z]\w*$/i.test(content)) {
+    // 3. Elementary spatial/temporal relations
+    if (/^[A-Z][a-z]+ (touches|precedes|follows|equals) [A-Z][a-z]+$/i.test(content)) {
       return true;
+    }
+    
+    // 4. Basic numerical facts
+    if (/^[A-Z][a-z]+ (equals|is) \d+$/i.test(content)) {
+      return true;
+    }
+    
+    // Complex propositions that should NOT be atomic:
+    
+    // Contains abstract concepts (consciousness, knowledge, meaning, etc.)
+    const abstractConcepts = [
+      'consciousness', 'knowledge', 'meaning', 'purpose', 'intelligence', 
+      'understanding', 'awareness', 'experience', 'belief', 'truth',
+      'reality', 'existence', 'essence', 'nature', 'system', 'property',
+      'relationship', 'structure', 'process', 'function', 'behavior'
+    ];
+    
+    const hasAbstractConcept = abstractConcepts.some(concept => 
+      content.toLowerCase().includes(concept)
+    );
+    
+    if (hasAbstractConcept) {
+      return false;
+    }
+    
+    // Contains complex predicates that need analysis
+    const complexPredicates = [
+      'has', 'involves', 'requires', 'consists of', 'emerges from',
+      'results in', 'leads to', 'depends on', 'relates to', 'appears to',
+      'seems to', 'tends to', 'represents', 'symbolizes', 'expresses'
+    ];
+    
+    const hasComplexPredicate = complexPredicates.some(predicate => 
+      content.toLowerCase().includes(predicate)
+    );
+    
+    if (hasComplexPredicate) {
+      return false;
+    }
+    
+    // Contains definitional language
+    const definitionalLanguage = [
+      'is a', 'is the', 'are', 'means', 'refers to', 'denotes',
+      'signifies', 'constitutes', 'comprises', 'embodies'
+    ];
+    
+    const hasDefinitionalLanguage = definitionalLanguage.some(phrase => 
+      content.toLowerCase().includes(phrase)
+    );
+    
+    if (hasDefinitionalLanguage) {
+      return false;
     }
     
     // Check for logical operators that suggest further decomposability
-    const logicalOperators = ['and', 'or', 'if', 'not', 'because', 'therefore', 'implies'];
+    const logicalOperators = ['and', 'or', 'if', 'not', 'because', 'therefore', 'implies', 'but', 'however', 'although'];
     const hasLogicalStructure = logicalOperators.some(op => 
       content.toLowerCase().includes(op)
     );
     
-    // If no logical structure and short, likely atomic
-    return !hasLogicalStructure && content.length < 50;
+    if (hasLogicalStructure) {
+      return false;
+    }
+    
+    // Only very simple, concrete statements should be atomic
+    // Must be short AND concrete AND not contain complex concepts
+    const isSimpleAndConcrete = content.length < 30 && 
+                               !hasAbstractConcept && 
+                               !hasComplexPredicate &&
+                               !hasDefinitionalLanguage;
+    
+    return isSimpleAndConcrete;
   }
 
   private ensureLogicalIndependence(decompositions: string[]): string[] {
     // Ensure siblings are logically independent (Tractatus principle)
+    // Siblings can share terms from the parent but should explore different aspects
     const independent: string[] = [];
     
     for (const decomp of decompositions) {
+      // Check if this decomposition is substantially different from existing ones
       const isIndependent = independent.every(existing => 
-        !this.hasSignificantOverlap(decomp, existing) &&
-        !this.referencesOther(decomp, existing)
+        !this.hasSubstantialContentOverlap(decomp, existing)
       );
       
       if (isIndependent) {
@@ -455,6 +557,56 @@ export class TractusEngine {
     }
     
     return independent;
+  }
+  
+  private hasSubstantialContentOverlap(content1: string, content2: string): boolean {
+    // Check if two propositions are exploring the same aspect
+    // Allow shared subjects/topics but require different predicates/aspects
+    
+    const words1 = content1.toLowerCase().split(/\s+/);
+    const words2 = content2.toLowerCase().split(/\s+/);
+    
+    // Extract key predicates/concepts (excluding shared subject terms)
+    const commonSubjects = ['consciousness', 'knowledge', 'ai', 'intelligence', 'system', 'the', 'a', 'an', 'is', 'has', 'have'];
+    
+    const concepts1 = words1.filter(word => 
+      word.length > 3 && 
+      !commonSubjects.includes(word) &&
+      !['and', 'or', 'but', 'with', 'from', 'that', 'this', 'which'].includes(word)
+    );
+    
+    const concepts2 = words2.filter(word => 
+      word.length > 3 && 
+      !commonSubjects.includes(word) &&
+      !['and', 'or', 'but', 'with', 'from', 'that', 'this', 'which'].includes(word)
+    );
+    
+    // Check if they share significant conceptual content
+    const sharedConcepts = concepts1.filter(c1 => 
+      concepts2.some(c2 => c1 === c2 || this.areSimilarConcepts(c1, c2))
+    );
+    
+    const overlapRatio = sharedConcepts.length / Math.min(concepts1.length, concepts2.length);
+    
+    // Consider substantial overlap if >70% of concepts are shared
+    return overlapRatio > 0.7;
+  }
+  
+  private areSimilarConcepts(concept1: string, concept2: string): boolean {
+    // Check if concepts are synonyms or very similar
+    const synonymGroups = [
+      ['experience', 'experiences', 'experiencing'],
+      ['emerges', 'emergence', 'emerging', 'arises', 'arising'],
+      ['properties', 'property', 'qualities', 'quality', 'characteristics'],
+      ['activity', 'activities', 'processes', 'process'],
+      ['subjective', 'personal', 'individual'],
+      ['neural', 'brain', 'neurological'],
+      ['qualitative', 'experiential']
+    ];
+    
+    return synonymGroups.some(group => 
+      group.includes(concept1) && group.includes(concept2)
+    );
   }
 
   private hasSignificantOverlap(content1: string, content2: string): boolean {

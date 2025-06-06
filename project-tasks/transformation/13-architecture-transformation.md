@@ -12,6 +12,17 @@
 
 This task transforms the Wittgenstein tool from a "Wittgenstein Bible" (hardcoded content generator) into a genuine thinking assistant that follows the sequential-thinking pattern. The LLM provides all philosophical content while the tool manages logical structure.
 
+### 🔍 **Sequential Thinking Reference (For Inspiration Only)**
+**Source Code Location**: `/home/awarth/Devstuff/servers/src/sequentialthinking`
+
+**IMPORTANT**: Use this code as **inspiration** to understand how a thinking assistant should behave in general, NOT as a template. Wittgenstein thinking is fundamentally different at its core (logical decomposition vs temporal steps), but the way it connects and is used by an LLM should be almost a drop-in replacement.
+
+**Key Insights from Sequential Thinking**:
+- Tool provides structure, LLM provides content
+- Dynamic collaboration, not content generation
+- Multiple specialized tools working together
+- Genuine thinking partnership paradigm
+
 ### 🚨 **Critical Issues to Resolve**
 1. **Code Violations**: Remove _v2 files that violate project guidelines
 2. **Content Generation**: Replace hardcoded patterns with structural assistance

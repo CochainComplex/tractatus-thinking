@@ -8,11 +8,12 @@ export class NumberingSystem {
   generateChildNumber(parentNumber: string, childIndex: number): string {
     const childSuffix = childIndex + 1; // 1-based indexing
 
-    if (parentNumber === '1') {
-      return `1.${childSuffix}`;
+    // Root level propositions (1, 2, 3, etc.) get dot notation
+    if (/^\d+$/.test(parentNumber)) {
+      return `${parentNumber}.${childSuffix}`;
     }
 
-    // For nested propositions, append the child index
+    // Nested propositions append the child index directly
     return `${parentNumber}${childSuffix}`;
   }
 

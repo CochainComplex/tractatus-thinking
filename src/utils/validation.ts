@@ -170,22 +170,25 @@ export function validateParent(parentNumber: string, tree: TractusTree): boolean
  * @returns The depth level
  */
 export function getPropositionDepth(number: string): number {
-  // Root level propositions
   if (/^\d$/.test(number)) {
-    return 1;
+    return 1; // Root level (1, 2, 3...)
   }
 
-  const parts = number.split('.');
-  if (parts.length === 2 && parts[1] !== undefined && parts[1].length === 1) {
-    return 2; // Like 1.1
+  if (!number.includes('.')) {
+    return 1; // Also root level for multi-digit roots
   }
 
-  // Count depth by counting digits after first dot
-  let level = 2;
-  const afterFirstDot = number.substring(2); // Remove "1."
-  level += afterFirstDot.length;
+  // Count the logical nesting depth by examining the structure
+  // 1.1 → level 2 (child of 1)
+  // 1.11 → level 3 (child of 1.1)
+  // 1.111 → level 4 (child of 1.11)
 
-  return level;
+  // Each additional digit after the first decimal represents one more level
+  const dotIndex = number.indexOf('.');
+  if (dotIndex === -1) return 1;
+
+  const afterDot = number.substring(dotIndex + 1);
+  return 1 + afterDot.length; // 1 (root) + depth from decimal part
 }
 
 /**

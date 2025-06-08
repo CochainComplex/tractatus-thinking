@@ -64,6 +64,13 @@ export interface TractusTree {
     created: Date;
     lastModified: Date;
   };
+
+  // Session Options
+  options: {
+    maxDepth: number;
+    confidenceThreshold: number;
+    silenceBoundaryStrict: boolean;
+  };
 }
 
 export interface TractSession {

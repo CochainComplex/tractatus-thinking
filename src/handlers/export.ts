@@ -234,20 +234,4 @@ export class ExportHandler {
     if (text.length <= maxLength) return text;
     return text.substring(0, maxLength - 3) + '...';
   }
-
-  private comparePropositionNumbers(a: string, b: string): number {
-    const aParts = a.split('.').map(Number);
-    const bParts = b.split('.').map(Number);
-
-    for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
-      const aVal = aParts[i] || 0;
-      const bVal = bParts[i] || 0;
-
-      if (aVal !== bVal) {
-        return aVal - bVal;
-      }
-    }
-
-    return 0;
-  }
 }

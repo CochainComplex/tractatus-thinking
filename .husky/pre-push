@@ -1,0 +1,2 @@
+# Run full quality check
+npm run quality:check

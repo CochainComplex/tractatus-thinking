@@ -218,10 +218,14 @@ examples/*.tmp.md
 sessions/
 *.session.json
 
-# MCP configuration (local)
+# MCP configuration (local) 
 .mcp.json
 .claude/*
 CLAUDE.md
 
-.vscodium/*
-.husky/
+# Development scaffolding (prevent future clutter)
+project-tasks/
+examples/output/
+examples/generated/
+scripts/temp/
+docs/temp/

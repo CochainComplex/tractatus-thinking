@@ -8,10 +8,7 @@
     "wittgenstein-thinking": "dist/index.js"
   },
   "scripts": {
-    "start": "bash project-tasks/_check-status.sh",
-    "onboard": "cat project-tasks/CLAUDE_ONBOARDING.md",
-    "status": "bash project-tasks/_check-status.sh",
-    "tasks": "cat project-tasks/_manager.md",
+    "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "build": "tsup src/index.ts --format esm --dts --clean --shims",
     "test": "vitest",
@@ -22,8 +19,6 @@
     "lint": "eslint src tests --ext .ts",
     "lint:fix": "eslint src tests --ext .ts --fix",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
-    "visualize": "tsx scripts/visualize-tree.ts",
-    "benchmark": "tsx scripts/benchmark.ts",
     "prepare": "husky",
     "quality:check": "npm run lint && npm run typecheck && npm run test:coverage",
     "format:check": "prettier --check \"src/**/*.ts\""

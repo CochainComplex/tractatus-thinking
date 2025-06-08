@@ -4,24 +4,18 @@ import { ClearThinkingHandler } from '../../src/handlers/clear_thinking.js';
 import { AddInsightHandler } from '../../src/handlers/add-proposition.js';
 import { NavigationHandler } from '../../src/handlers/navigate.js';
 import { ExportHandler } from '../../src/handlers/export.js';
-import {
-  TractusThinkParams,
-  AddPropositionParams,
-  NavigateParams,
-  ExportParams,
-  MCPToolResponse,
-} from '../../src/types/index.js';
+import { TractusThinkParams, NavigateParams, ExportParams } from '../../src/types/index.js';
 
 describe('Full Philosophical Analysis Workflow', () => {
   let thinkHandler: ClearThinkingHandler;
-  let addHandler: AddInsightHandler;
+  let _addHandler: AddInsightHandler;
   let navHandler: NavigationHandler;
   let exportHandler: ExportHandler;
 
   beforeEach(() => {
     thinkHandler = new ClearThinkingHandler();
     const sessionManager = thinkHandler.getSessionManager();
-    addHandler = new AddInsightHandler(sessionManager);
+    _addHandler = new AddInsightHandler(sessionManager);
     navHandler = new NavigationHandler(sessionManager);
     exportHandler = new ExportHandler(sessionManager);
   });

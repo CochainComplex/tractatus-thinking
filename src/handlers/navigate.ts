@@ -128,7 +128,7 @@ export class NavigationHandler {
       );
     }
 
-    return currentProp.children[index];
+    return currentProp.children[index] || '';
   }
 
   private navigateToSibling(currentPosition: string, tree: TractusTree): string {
@@ -158,7 +158,7 @@ export class NavigationHandler {
     const siblings = this.numberingSystem
       .getSiblings(proposition.number, allNumbers)
       .map(num => tree.propositions.get(num))
-      .filter(Boolean);
+      .filter((prop): prop is Proposition => prop !== undefined);
 
     return {
       proposition,
@@ -213,10 +213,11 @@ export class NavigationHandler {
       response += `- **Down to children:**\n`;
       result.proposition.children.forEach((childNum: string, index: number) => {
         const childProp = tree.propositions.get(childNum);
-        const shortContent =
-          childProp.content.length > 60
+        const shortContent = childProp
+          ? childProp.content.length > 60
             ? childProp.content.substring(0, 60) + '...'
-            : childProp.content;
+            : childProp.content
+          : 'Unknown';
         response += `  - [${index}] ${childNum}: ${shortContent}\n`;
       });
     }

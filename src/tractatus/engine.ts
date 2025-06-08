@@ -104,36 +104,6 @@ export class TractusEngine {
 
   // REMOVED: calculateConfidence - Part of content generation pattern
 
-  private determineDecompositionType(content: string): DecompositionType {
-    const lowerContent = content.toLowerCase();
-
-    if (lowerContent.includes('not') || lowerContent.includes('cannot')) {
-      return DecompositionType.NEGATION;
-    }
-    if (
-      lowerContent.includes('if') ||
-      lowerContent.includes('implies') ||
-      lowerContent.includes('therefore')
-    ) {
-      return DecompositionType.IMPLICATION;
-    }
-    if (
-      lowerContent.includes('case') ||
-      lowerContent.includes('either') ||
-      lowerContent.includes('or')
-    ) {
-      return DecompositionType.CASES;
-    }
-    if (
-      lowerContent.includes('is') ||
-      lowerContent.includes('means') ||
-      lowerContent.includes('defined as')
-    ) {
-      return DecompositionType.CLARIFICATION;
-    }
-    return DecompositionType.ANALYSIS;
-  }
-
   private detectContradiction(content: string, tree?: TractusTree): boolean {
     // Pattern-based contradiction detection
     const contradictionPatterns = [
@@ -251,9 +221,9 @@ export class TractusEngine {
     const universal2 = content2.match(universalPattern);
     const particular1 = content1.match(particularNegPattern);
 
-    return (
+    return Boolean(
       (universal1 && particular2 && this.sameSubject(universal1, particular2)) ||
-      (universal2 && particular1 && this.sameSubject(universal2, particular1))
+        (universal2 && particular1 && this.sameSubject(universal2, particular1))
     );
   }
 
@@ -267,9 +237,9 @@ export class TractusEngine {
     const always2 = content2.match(alwaysPattern);
     const never1 = content1.match(neverPattern);
 
-    return (
+    return Boolean(
       (always1 && never2 && this.sameSubject(always1, never2)) ||
-      (always2 && never1 && this.sameSubject(always2, never1))
+        (always2 && never1 && this.sameSubject(always2, never1))
     );
   }
 
@@ -289,24 +259,6 @@ export class TractusEngine {
     // Handle plural/singular variations
     const normalize = (s: string): string => s.replace(/s$/, ''); // Simple pluralization handling
     return normalize(subject1) === normalize(subject2);
-  }
-
-  private analyzeShowVsSay(content: string): {
-    logicalForm: string;
-    structuralRelation: string;
-    limitOfLanguage: boolean;
-  } {
-    // Analyze what the proposition shows vs. what it says (Tractatus principle)
-    return {
-      logicalForm:
-        content.includes('structure') || content.includes('relation') ? 'structural' : 'content',
-      structuralRelation:
-        content.includes('relationship') || content.includes('between') ? 'relational' : 'property',
-      limitOfLanguage:
-        content.includes('ineffable') ||
-        content.includes('cannot express') ||
-        content.includes('beyond words'),
-    };
   }
 
   private isAtomicProposition(content: string): boolean {

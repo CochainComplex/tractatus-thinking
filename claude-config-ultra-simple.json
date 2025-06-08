@@ -1,7 +1,0 @@
-{
-  "mcpServers": {
-    "analyze": {
-      "command": "/absolute/path/to/wittgenstein-thinking/dist/index.js"
-    }
-  }
-}

@@ -134,7 +134,7 @@ export class ClearThinkingHandler {
       // Add insights to the tree
       for (let i = 0; i < insights.length; i++) {
         const insight = insights[i];
-        this.engine.addProposition(tree, insight.content, insight.parent, {
+        this.engine.addProposition(tree, insight?.content || '', insight?.parent || null, {
           decompositionType: DecompositionType.ANALYSIS,
           confidence: 0.8,
         });
@@ -181,14 +181,14 @@ ${structuredOutput}
 
     // Main insight
     insights.push({
-      content: lines[0].trim(),
+      content: lines[0]?.trim() || '',
       parent: null,
     });
 
     // Sub-insights
     for (let i = 1; i < Math.min(lines.length, 5); i++) {
       insights.push({
-        content: lines[i].trim(),
+        content: lines[i]?.trim() || '',
         parent: '1',
       });
     }
@@ -221,7 +221,7 @@ Ready to organize your thoughts. Add your first insight:`;
     return ``;
   }
 
-  private buildQuickStartGuide(topic: string, sessionId: string): string {
+  private buildQuickStartGuide(_topic: string, sessionId: string): string {
     return `\`\`\`
 add_insight({
   "session_id": "${sessionId}",
@@ -240,41 +240,5 @@ add_insight({
    */
   getSessionManager(): SessionManager {
     return this.sessionManager;
-  }
-
-  private generateNavigationInstructions(sessionId: string, tree: any): string {
-    let instructions = `\n## Navigation\n`;
-    instructions += `- **Navigate:** Use \`navigate_ideas\` with session ID \`${sessionId}\`\n`;
-    instructions += `- **Export:** Use \`export_thinking\` with session ID \`${sessionId}\`\n`;
-
-    if (tree.propositions.size > 1) {
-      instructions += `- **Ideas:** ${tree.propositions.size} insights organized, max depth ${tree.metadata.maxDepth}\n`;
-
-      // Show available navigation targets
-      const childIdeas = Array.from(tree.propositions.keys())
-        .filter(num => num !== '1')
-        .slice(0, 5); // Show first 5 child ideas
-
-      if (childIdeas.length > 0) {
-        instructions += `- **Quick Navigate to:** ${childIdeas.join(', ')}${childIdeas.length >= 5 ? '...' : ''}\n`;
-      }
-    }
-
-    return instructions;
-  }
-
-  private generateBoundaryInfo(tree: any): string {
-    if (tree.metadata.silenceBoundariesHit.length === 0) {
-      return '';
-    }
-
-    let info = `\n## 🛑 Natural Limits Reached\n`;
-    tree.metadata.silenceBoundariesHit.forEach((boundary: string) => {
-      info += `- **${boundary}**: Some things can't be analyzed further\n`;
-    });
-
-    info += `\n*Some concepts reach natural boundaries where clear thinking must stop.*\n`;
-
-    return info;
   }
 }

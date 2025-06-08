@@ -136,7 +136,7 @@ export class ExportHandler {
   async handleAdvancedExport(
     sessionId: string,
     options: {
-      format: 'latex' | 'graphviz';
+      format: 'graphviz';
       includePhilosophyNotes?: boolean;
       includeTractatusRefs?: boolean;
     }
@@ -152,9 +152,7 @@ export class ExportHandler {
 
       let content: string;
 
-      if (options.format === 'latex') {
-        content = this.generateLatexExport(tree, options);
-      } else if (options.format === 'graphviz') {
+      if (options.format === 'graphviz') {
         content = this.generateGraphvizExport(tree, options);
       } else {
         throw new WittgensteinError(
@@ -190,53 +188,6 @@ export class ExportHandler {
         isError: true,
       };
     }
-  }
-
-  private generateLatexExport(
-    tree: TractusTree,
-    options: { includePhilosophyNotes?: boolean; includeTractatusRefs?: boolean }
-  ): string {
-    let latex = `\\documentclass{article}\n`;
-    latex += `\\usepackage[utf8]{inputenc}\n`;
-    latex += `\\usepackage{amsmath}\n`;
-    latex += `\\usepackage{enumerate}\n\n`;
-    latex += `\\title{Tractatus Analysis: ${tree.topic}}\n`;
-    latex += `\\author{Wittgenstein MCP Server}\n`;
-    latex += `\\date{\\today}\n\n`;
-    latex += `\\begin{document}\n\n`;
-    latex += `\\maketitle\n\n`;
-
-    // Sort propositions by number for proper LaTeX ordering
-    const sortedProps = Array.from(tree.propositions.values()).sort((a, b) =>
-      this.comparePropositionNumbers(a.number, b.number)
-    );
-
-    latex += `\\begin{enumerate}\n`;
-
-    for (const prop of sortedProps) {
-      const typedProp = prop as any;
-      const depth = typedProp.number.split('.').length - 1;
-      const indent = '  '.repeat(depth);
-
-      latex += `${indent}\\item[${typedProp.number}] ${this.escapeLatex(typedProp.content)}\n`;
-
-      if (options.includePhilosophyNotes && typedProp.metadata.showsNotSays) {
-        latex += `${indent}\\footnote{Shows: ${this.escapeLatex(typedProp.metadata.showsNotSays.logicalForm || '')}}\n`;
-      }
-    }
-
-    latex += `\\end{enumerate}\n\n`;
-
-    if (tree.metadata.silenceBoundariesHit.length > 0) {
-      latex += `\\section{Silence Boundaries}\n`;
-      tree.metadata.silenceBoundariesHit.forEach((boundary: string) => {
-        latex += `\\item ${this.escapeLatex(boundary)}\n`;
-      });
-    }
-
-    latex += `\\end{document}`;
-
-    return latex;
   }
 
   private generateGraphvizExport(
@@ -277,20 +228,6 @@ export class ExportHandler {
     dot += `}\n`;
 
     return dot;
-  }
-
-  private escapeLatex(text: string): string {
-    return text
-      .replace(/\\/g, '\\textbackslash{}')
-      .replace(/\{/g, '\\{')
-      .replace(/\}/g, '\\}')
-      .replace(/\$/g, '\\$')
-      .replace(/&/g, '\\&')
-      .replace(/%/g, '\\%')
-      .replace(/#/g, '\\#')
-      .replace(/\^/g, '\\textasciicircum{}')
-      .replace(/_/g, '\\_')
-      .replace(/~/g, '\\textasciitilde{}');
   }
 
   private truncateForGraphviz(text: string, maxLength: number = 40): string {

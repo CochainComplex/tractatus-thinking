@@ -30,7 +30,7 @@ export class Formatter {
    *
    * @param tree - The TractusTree to format
    * @param options - Formatting options specifying format and metadata inclusion
-   * @param options.format - Output format: 'markdown', 'json', 'latex', or 'graphviz'
+   * @param options.format - Output format: 'markdown', 'json', or 'graphviz'
    * @param options.includeMetadata - Whether to include session metadata
    * @param options.maxDepth - Maximum depth to include in output
    *
@@ -60,8 +60,6 @@ export class Formatter {
         return this.formatMarkdown(tree, options);
       case 'json':
         return this.formatJSON(tree, options);
-      case 'latex':
-        return this.formatLatex(tree);
       case 'graphviz':
         return this.formatGraphviz(tree);
       default:
@@ -158,24 +156,6 @@ export class Formatter {
     };
 
     return JSON.stringify(treeObj, null, 2);
-  }
-
-  private formatLatex(tree: TractusTree): string {
-    let output = `\\section{${tree.topic}}\n\n`;
-    output += '\\begin{enumerate}\n';
-
-    const sortedNumbers = Array.from(tree.propositions.keys()).sort((a, b) =>
-      this.compareNumbers(a, b)
-    );
-
-    for (const number of sortedNumbers) {
-      const prop = tree.propositions.get(number)!;
-      const indent = '\t'.repeat(prop.level - 1);
-      output += `${indent}\\item[${prop.number}] ${prop.content}\n`;
-    }
-
-    output += '\\end{enumerate}\n';
-    return output;
   }
 
   private formatGraphviz(tree: TractusTree): string {

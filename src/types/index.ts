@@ -206,7 +206,7 @@ export interface Formatter {
 }
 
 export interface ExportOptions {
-  format: 'markdown' | 'json' | 'latex' | 'graphviz';
+  format: 'markdown' | 'json' | 'graphviz';
   includeMetadata?: boolean;
   maxDepth?: number;
   onlyComplete?: boolean;

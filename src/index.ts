@@ -123,7 +123,7 @@ function createExportTool(): unknown {
         format: {
           type: 'string',
           description: 'Export format',
-          enum: ['markdown', 'json', 'latex', 'graphviz'],
+          enum: ['markdown', 'json', 'graphviz'],
           default: 'markdown',
         },
         include_metadata: {

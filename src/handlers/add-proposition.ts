@@ -155,7 +155,7 @@ export class AddInsightHandler {
     }
   ): string {
     // Generate numbering guidance based on current position
-    const numberingGuide = this.generateNumberingGuidance(number);
+    const numberingGuide = this.generateNumberingGuidance(number, suggestions.canDecompose);
 
     let response = `✅ **${number}**: ${content}
 
@@ -174,21 +174,36 @@ ${numberingGuide.nextOptions.split('\n')[0]}
    * Generates clear numbering guidance based on current position.
    * Helps LLMs understand the organization system in everyday terms.
    */
-  private generateNumberingGuidance(number: string): { position: string; nextOptions: string } {
+  private generateNumberingGuidance(
+    number: string,
+    canDecompose: boolean
+  ): { position: string; nextOptions: string } {
     const level = number.split('.').length;
     let position = '';
     let nextOptions = '';
 
     if (number === '1') {
       position = 'Main idea';
-      nextOptions = `Next: **1.1** (part) or **2** (new main idea)`;
+      if (canDecompose) {
+        nextOptions = `Next: **1.1** (part) or **2** (new main idea)`;
+      } else {
+        nextOptions = `Next: **2** (new main idea) - this idea is complete`;
+      }
     } else if (level === 2) {
       const parent = number.split('.')[0];
       position = `Part of idea ${parent}`;
-      nextOptions = `Next: **${number}1** (detail) or **${parent}.${parseInt(number.split('.')[1]) + 1}** (other part)`;
+      if (canDecompose) {
+        nextOptions = `Next: **${number}1** (detail) or **${parent}.${parseInt(number.split('.')[1]) + 1}** (other part)`;
+      } else {
+        nextOptions = `Next: **${parent}.${parseInt(number.split('.')[1]) + 1}** (other part) - this part is complete`;
+      }
     } else {
       position = `Detail`;
-      nextOptions = `Continue adding details or move to a new area`;
+      if (canDecompose) {
+        nextOptions = `Continue adding details or move to a new area`;
+      } else {
+        nextOptions = `This detail is complete - move to a new area`;
+      }
     }
 
     return { position, nextOptions };

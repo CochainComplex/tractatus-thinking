@@ -77,15 +77,16 @@ describe('Threshold and Limit Enforcement Tests', () => {
       // Create session without specifying depth limit (should default to 5)
       const tree = engine.initializeSession('Test topic');
 
-      // Build structure to exactly the default limit based on our current calculation
+      // Build structure to exactly the default limit
       engine.addProposition(tree, 'Level 1'); // depth 1: "1"
       engine.addProposition(tree, 'Level 2', '1'); // depth 2: "1.1"
       engine.addProposition(tree, 'Level 3', '1.1'); // depth 3: "1.11"
       engine.addProposition(tree, 'Level 4', '1.11'); // depth 4: "1.111"
+      engine.addProposition(tree, 'Level 5', '1.111'); // depth 5: "1.1111" (at limit)
 
-      // Based on current error, 1.111 is being calculated as depth 5, so adding to it should fail
+      // This should fail as it would exceed the default depth limit of 5
       expect(() => {
-        engine.addProposition(tree, 'Level 5 - should fail', '1.111');
+        engine.addProposition(tree, 'Level 6 - should fail', '1.1111');
       }).toThrow(WittgensteinError);
     });
   });

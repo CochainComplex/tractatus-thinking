@@ -4,6 +4,7 @@ import {
   TractusTree,
   WittgensteinError,
   ErrorCode,
+  DecompositionType,
 } from '../types/index.js';
 import { TractusEngine } from '../tractatus/engine.js';
 import { SessionManager } from './session-manager.js';
@@ -91,11 +92,28 @@ export class AddInsightHandler {
     );
 
     // Add insight to tree
-    const result = this.engine.addProposition(tree, params.content, params.parent_number || null, {
-      decompositionType: params.decomposition_type,
-      isAtomic: params.is_atomic,
-      confidence: params.confidence,
-    });
+    const options: {
+      decompositionType?: DecompositionType;
+      isAtomic?: boolean;
+      confidence?: number;
+    } = {};
+
+    if (params.decomposition_type !== undefined) {
+      options.decompositionType = params.decomposition_type;
+    }
+    if (params.is_atomic !== undefined) {
+      options.isAtomic = params.is_atomic;
+    }
+    if (params.confidence !== undefined) {
+      options.confidence = params.confidence;
+    }
+
+    const result = this.engine.addProposition(
+      tree,
+      params.content,
+      params.parent_number || null,
+      options
+    );
 
     // Update session
     this.sessionManager.updateSession(params.session_id, tree);
@@ -146,8 +164,8 @@ export class AddInsightHandler {
   private buildFeedbackResponse(
     number: string,
     content: string,
-    validationWarnings: string[],
-    additionWarnings: string[],
+    _validationWarnings: string[],
+    _additionWarnings: string[],
     suggestions: {
       suggestions: string[];
       canDecompose: boolean;
@@ -164,7 +182,10 @@ ${numberingGuide.nextOptions.split('\n')[0]}
 
     // Add essential guidance only
     if (suggestions.canDecompose && !suggestions.shouldStop) {
-      response += `\nBreak this down further or add idea **${parseInt(number.split('.')[0]) + 1}**`;
+      const mainNumber = number.split('.')[0];
+      if (mainNumber) {
+        response += `\nBreak this down further or add idea **${parseInt(mainNumber) + 1}**`;
+      }
     }
 
     return response;
@@ -190,12 +211,16 @@ ${numberingGuide.nextOptions.split('\n')[0]}
         nextOptions = `Next: **2** (new main idea) - this idea is complete`;
       }
     } else if (level === 2) {
-      const parent = number.split('.')[0];
-      position = `Part of idea ${parent}`;
-      if (canDecompose) {
-        nextOptions = `Next: **${number}1** (detail) or **${parent}.${parseInt(number.split('.')[1]) + 1}** (other part)`;
-      } else {
-        nextOptions = `Next: **${parent}.${parseInt(number.split('.')[1]) + 1}** (other part) - this part is complete`;
+      const parts = number.split('.');
+      const parent = parts[0];
+      const currentPart = parts[1];
+      if (parent && currentPart) {
+        position = `Part of idea ${parent}`;
+        if (canDecompose) {
+          nextOptions = `Next: **${number}1** (detail) or **${parent}.${parseInt(currentPart) + 1}** (other part)`;
+        } else {
+          nextOptions = `Next: **${parent}.${parseInt(currentPart) + 1}** (other part) - this part is complete`;
+        }
       }
     } else {
       position = `Detail`;

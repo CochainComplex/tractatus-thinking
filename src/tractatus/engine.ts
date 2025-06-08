@@ -181,7 +181,7 @@ export class TractusEngine {
 
   private checkForLogicalContradictions(newContent: string, tree: TractusTree): boolean {
     // Check if the new proposition contradicts any existing propositions
-    for (const [, existingProp] of tree.propositions) {
+    for (const existingProp of Array.from(tree.propositions.values())) {
       if (this.areLogicallyContradictory(newContent, existingProp.content)) {
         // Record the contradiction in tree metadata
         tree.metadata.contradictionsFound.push([existingProp.number, 'new']);

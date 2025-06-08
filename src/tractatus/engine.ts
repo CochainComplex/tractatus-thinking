@@ -134,20 +134,31 @@ export class TractusEngine {
     return DecompositionType.ANALYSIS;
   }
 
-  private detectContradiction(content: string): boolean {
-    // Enhanced contradiction detection
+  private detectContradiction(content: string, tree?: TractusTree): boolean {
+    // Pattern-based contradiction detection
     const contradictionPatterns = [
       /both .* and not .*/i,
       /neither .* nor .*/i,
       /impossible.*exists/i,
       /cannot.*must/i,
+      /always.*never/i,
+      /all.*none/i,
+      /every.*no/i,
+      /never.*always/i,
     ];
 
-    return (
+    const hasPatternContradiction =
       contradictionPatterns.some(pattern => pattern.test(content)) ||
       content.includes('contradiction') ||
-      (content.includes('not') && content.includes(' is ') && content.includes(' and '))
-    );
+      (content.includes('not') && content.includes(' is ') && content.includes(' and '));
+
+    // If we have access to the tree, check for logical contradictions with existing propositions
+    if (tree) {
+      const hasLogicalContradiction = this.checkForLogicalContradictions(content, tree);
+      return hasPatternContradiction || hasLogicalContradiction;
+    }
+
+    return hasPatternContradiction;
   }
 
   private detectTautology(content: string): boolean {
@@ -157,9 +168,127 @@ export class TractusEngine {
       /necessarily/i,
       /by definition/i,
       /logically follows/i,
+      /tautolog/i,
+      /self[-\s]evident/i,
+      /trivially true/i,
+      /bachelor.*unmarried.*men?/i, // Classic tautology example
+      /triangle.*three.*sides/i,
+      /all.*are.*by.*nature/i,
     ];
 
     return tautologyPatterns.some(pattern => pattern.test(content));
+  }
+
+  private checkForLogicalContradictions(newContent: string, tree: TractusTree): boolean {
+    // Check if the new proposition contradicts any existing propositions
+    for (const [, existingProp] of tree.propositions) {
+      if (this.areLogicallyContradictory(newContent, existingProp.content)) {
+        // Record the contradiction in tree metadata
+        tree.metadata.contradictionsFound.push([existingProp.number, 'new']);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private areLogicallyContradictory(content1: string, content2: string): boolean {
+    // Normalize content for comparison
+    const norm1 = content1.toLowerCase().trim();
+    const norm2 = content2.toLowerCase().trim();
+
+    // Check for direct negation patterns
+    if (this.isDirectNegation(norm1, norm2)) {
+      return true;
+    }
+
+    // Check for universal vs particular contradictions
+    if (this.isUniversalParticularContradiction(norm1, norm2)) {
+      return true;
+    }
+
+    // Check for always/never contradictions
+    if (this.isAlwaysNeverContradiction(norm1, norm2)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private isDirectNegation(content1: string, content2: string): boolean {
+    // Look for "X is Y" vs "X is not Y" patterns
+    const patterns = [
+      { positive: /(.+)\s+is\s+(.+)/, negative: /(.+)\s+is\s+not\s+(.+)/ },
+      { positive: /(.+)\s+are\s+(.+)/, negative: /(.+)\s+are\s+not\s+(.+)/ },
+      { positive: /(.+)\s+has\s+(.+)/, negative: /(.+)\s+does\s+not\s+have\s+(.+)/ },
+      { positive: /(.+)\s+can\s+(.+)/, negative: /(.+)\s+cannot\s+(.+)/ },
+      { positive: /(.+)\s+must\s+(.+)/, negative: /(.+)\s+cannot\s+(.+)/ },
+    ];
+
+    for (const pattern of patterns) {
+      const match1Pos = content1.match(pattern.positive);
+      const match2Neg = content2.match(pattern.negative);
+      const match1Neg = content1.match(pattern.negative);
+      const match2Pos = content2.match(pattern.positive);
+
+      if (
+        (match1Pos && match2Neg && this.sameSubject(match1Pos, match2Neg)) ||
+        (match1Neg && match2Pos && this.sameSubject(match1Neg, match2Pos))
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private isUniversalParticularContradiction(content1: string, content2: string): boolean {
+    // "All X are Y" vs "Some X are not Y"
+    const universalPattern = /(?:all|every)\s+(.+?)\s+are\s+(.+)/;
+    const particularNegPattern = /(?:some|not all)\s+(.+?)\s+are\s+not\s+(.+)/;
+
+    const universal1 = content1.match(universalPattern);
+    const particular2 = content2.match(particularNegPattern);
+    const universal2 = content2.match(universalPattern);
+    const particular1 = content1.match(particularNegPattern);
+
+    return (
+      (universal1 && particular2 && this.sameSubject(universal1, particular2)) ||
+      (universal2 && particular1 && this.sameSubject(universal2, particular1))
+    );
+  }
+
+  private isAlwaysNeverContradiction(content1: string, content2: string): boolean {
+    // "X always Y" vs "X never Y"
+    const alwaysPattern = /(.+?)\s+always\s+(.+)/;
+    const neverPattern = /(.+?)\s+never\s+(.+)/;
+
+    const always1 = content1.match(alwaysPattern);
+    const never2 = content2.match(neverPattern);
+    const always2 = content2.match(alwaysPattern);
+    const never1 = content1.match(neverPattern);
+
+    return (
+      (always1 && never2 && this.sameSubject(always1, never2)) ||
+      (always2 && never1 && this.sameSubject(always2, never1))
+    );
+  }
+
+  private sameSubject(match1: RegExpMatchArray, match2: RegExpMatchArray): boolean {
+    if (match1[1] == null || match2[1] == null || match1[1] === '' || match2[1] === '')
+      return false;
+
+    // Normalize subjects for comparison
+    const subject1 = match1[1].trim().toLowerCase();
+    const subject2 = match2[1].trim().toLowerCase();
+
+    // Check for exact match or very similar subjects
+    return subject1 === subject2 || this.areSimilarSubjects(subject1, subject2);
+  }
+
+  private areSimilarSubjects(subject1: string, subject2: string): boolean {
+    // Handle plural/singular variations
+    const normalize = (s: string): string => s.replace(/s$/, ''); // Simple pluralization handling
+    return normalize(subject1) === normalize(subject2);
   }
 
   private analyzeShowVsSay(content: string): {
@@ -409,6 +538,11 @@ export class TractusEngine {
         created: new Date(),
         lastModified: new Date(),
       },
+      options: {
+        maxDepth: options.maxDepth ?? 5,
+        confidenceThreshold: options.confidenceThreshold ?? 0.3,
+        silenceBoundaryStrict: options.silenceBoundaryStrict ?? false,
+      },
     };
   }
 
@@ -426,10 +560,10 @@ export class TractusEngine {
       isAtomic?: boolean;
     } = {}
   ): { number: string; warnings?: string[] } {
-    // Provide default engine options for validation
-    const defaultEngineOptions = {
-      maxDepth: 5,
-      confidenceThreshold: 0.3,
+    // Use session options for validation (these were set when the session was created)
+    const sessionOptions = {
+      maxDepth: tree.options.maxDepth,
+      confidenceThreshold: tree.options.confidenceThreshold,
     };
 
     // Validate all parameters first
@@ -438,7 +572,7 @@ export class TractusEngine {
       parentNumber,
       options,
       tree,
-      defaultEngineOptions
+      sessionOptions
     );
 
     const warnings: string[] = [];
@@ -448,11 +582,17 @@ export class TractusEngine {
     this.checkSilenceBoundaries(validated.content, number, tree, warnings);
 
     // Create and add the proposition with validated parameters
-    const proposition = this.createProposition(validated.content, number, validated.parentNumber, {
-      decompositionType: validated.decompositionType,
-      confidence: validated.confidence,
-      isAtomic: validated.isAtomic,
-    });
+    const proposition = this.createProposition(
+      validated.content,
+      number,
+      validated.parentNumber,
+      {
+        decompositionType: validated.decompositionType,
+        confidence: validated.confidence,
+        isAtomic: validated.isAtomic,
+      },
+      tree
+    );
     tree.propositions.set(number, proposition);
 
     // Update tree structure
@@ -497,7 +637,8 @@ export class TractusEngine {
     content: string,
     number: string,
     parentNumber: string | null,
-    options: { decompositionType?: DecompositionType; confidence?: number; isAtomic?: boolean }
+    options: { decompositionType?: DecompositionType; confidence?: number; isAtomic?: boolean },
+    tree: TractusTree
   ): Proposition {
     return {
       number,
@@ -509,7 +650,7 @@ export class TractusEngine {
         isAtomic: options.isAtomic ?? this.isAtomicProposition(content),
         confidence: options.confidence ?? this.calculateDefaultConfidence(number),
         decompositionType: options.decompositionType ?? DecompositionType.ANALYSIS,
-        isContradiction: this.detectContradiction(content),
+        isContradiction: this.detectContradiction(content, tree),
         isTautology: this.detectTautology(content),
         approachesSilence: false, // Will be set by checkSilenceBoundaries
         created: new Date(),

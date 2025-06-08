@@ -2,51 +2,51 @@ import { TractusTree, Proposition, ExportOptions, ExportResult } from '../types/
 
 /**
  * Formats TractusTree structures for export in various formats.
- * 
+ *
  * Provides multiple output formats while preserving the hierarchical structure
  * and philosophical principles of the Tractatus method.
- * 
+ *
  * @example
  * ```typescript
  * const formatter = new Formatter();
  * const tree = engine.think("What is consciousness?");
- * 
+ *
  * // Format as markdown
  * const markdown = formatter.format(tree, { format: 'markdown' });
- * 
+ *
  * // Format as JSON with metadata
- * const json = formatter.format(tree, { 
- *   format: 'json', 
- *   includeMetadata: true 
+ * const json = formatter.format(tree, {
+ *   format: 'json',
+ *   includeMetadata: true
  * });
  * ```
  */
 export class Formatter {
   /**
    * Formats a TractusTree according to the specified options.
-   * 
+   *
    * Supports multiple output formats while maintaining the logical structure
    * and numbering system of the original Tractatus method.
-   * 
+   *
    * @param tree - The TractusTree to format
    * @param options - Formatting options specifying format and metadata inclusion
    * @param options.format - Output format: 'markdown', 'json', 'latex', or 'graphviz'
    * @param options.includeMetadata - Whether to include session metadata
    * @param options.maxDepth - Maximum depth to include in output
-   * 
+   *
    * @returns Formatted string representation of the tree
-   * 
+   *
    * @example
    * ```typescript
    * // Basic markdown formatting
    * const markdown = formatter.format(tree);
-   * 
+   *
    * // JSON with metadata
    * const json = formatter.format(tree, {
    *   format: 'json',
    *   includeMetadata: true
    * });
-   * 
+   *
    * // Markdown with depth limit
    * const limited = formatter.format(tree, {
    *   format: 'markdown',
@@ -184,13 +184,13 @@ export class Formatter {
     output += '\tnode [shape=box, style=rounded];\n\n';
 
     // Add nodes
-    for (const [number, prop] of tree.propositions) {
+    for (const [number, prop] of Array.from(tree.propositions.entries())) {
       const label = `${number}\\n${prop.content.substring(0, 30)}...`;
       output += `\t"${number}" [label="${label}"];\n`;
     }
 
     // Add edges
-    for (const prop of tree.propositions.values()) {
+    for (const prop of Array.from(tree.propositions.values())) {
       for (const childNum of prop.children) {
         output += `\t"${prop.number}" -> "${childNum}";\n`;
       }

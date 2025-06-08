@@ -1,32 +1,41 @@
 /* eslint-disable @typescript-eslint/strict-boolean-expressions */
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { NavigationHandler } from '../../../src/handlers/navigate.js';
-import { TractusThinkHandler } from '../../../src/handlers/tractatus_think.js';
+import { ClearThinkingHandler } from '../../../src/handlers/clear_thinking.js';
 import { NavigateParams, TractusThinkParams } from '../../../src/types/index.js';
 import { TractusEngine } from '../../../src/tractatus/engine.js';
 
 describe('NavigationHandler', () => {
   let navHandler: NavigationHandler;
-  let thinkHandler: TractusThinkHandler;
+  let thinkHandler: ClearThinkingHandler;
   let sessionId: string;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    thinkHandler = new TractusThinkHandler();
+    thinkHandler = new ClearThinkingHandler();
     const sessionManager = thinkHandler.getSessionManager();
     navHandler = new NavigationHandler(sessionManager);
 
     // NEW: Create session directly with actual propositions
     const engine = new TractusEngine();
-    const tree = engine.initializeSession('What is computational thinking?', { style: 'exhaustive' });
+    const tree = engine.initializeSession('What is computational thinking?', {
+      style: 'exhaustive',
+    });
     sessionId = sessionManager.createSession('What is computational thinking?', tree);
 
     // Add propositions for navigation testing
-    engine.addProposition(tree, 'Computational thinking is problem-solving using computer science principles');
+    engine.addProposition(
+      tree,
+      'Computational thinking is problem-solving using computer science principles'
+    );
     engine.addProposition(tree, 'Problem-solving involves breaking down complex problems', '1');
-    engine.addProposition(tree, 'Computer science principles include abstraction and algorithms', '1');
+    engine.addProposition(
+      tree,
+      'Computer science principles include abstraction and algorithms',
+      '1'
+    );
     engine.addProposition(tree, 'Abstraction hides unnecessary details', '1.2');
-    
+
     // Update the session with the populated tree
     sessionManager.updateSession(sessionId, tree);
   });
@@ -84,7 +93,7 @@ describe('NavigationHandler', () => {
 
       const result = await navHandler.handle(params);
 
-      // NEW: Should navigate to first child (1.1) successfully 
+      // NEW: Should navigate to first child (1.1) successfully
       expect(result.isError).toBe(false);
       expect(result.content[0].text).toContain('Current Position: 1.1');
     });

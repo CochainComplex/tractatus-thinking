@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/strict-boolean-expressions */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { TractusThinkHandler } from '../../src/handlers/tractatus_think.js';
-import { AddPropositionHandler } from '../../src/handlers/add-proposition.js';
+import { ClearThinkingHandler } from '../../src/handlers/clear_thinking.js';
+import { AddInsightHandler } from '../../src/handlers/add-proposition.js';
 import { NavigationHandler } from '../../src/handlers/navigate.js';
 import { ExportHandler } from '../../src/handlers/export.js';
 import {
@@ -13,15 +13,15 @@ import {
 } from '../../src/types/index.js';
 
 describe('Full Philosophical Analysis Workflow', () => {
-  let thinkHandler: TractusThinkHandler;
-  let addHandler: AddPropositionHandler;
+  let thinkHandler: ClearThinkingHandler;
+  let addHandler: AddInsightHandler;
   let navHandler: NavigationHandler;
   let exportHandler: ExportHandler;
 
   beforeEach(() => {
-    thinkHandler = new TractusThinkHandler();
+    thinkHandler = new ClearThinkingHandler();
     const sessionManager = thinkHandler.getSessionManager();
-    addHandler = new AddPropositionHandler(sessionManager);
+    addHandler = new AddInsightHandler(sessionManager);
     navHandler = new NavigationHandler(sessionManager);
     exportHandler = new ExportHandler(sessionManager);
   });
@@ -30,7 +30,7 @@ describe('Full Philosophical Analysis Workflow', () => {
     it('should complete a full analysis cycle', async () => {
       // 1. Start thinking session (NEW: thinking assistant pattern)
       const thinkParams: TractusThinkParams = {
-        initial_proposition: 'What is truth?',
+        topic: 'What is truth?',
         style: 'analytical',
         depth_limit: 4,
       };
@@ -40,23 +40,22 @@ describe('Full Philosophical Analysis Workflow', () => {
 
       // Extract session ID
       const responseText = thinkResult.content[0].text;
-      const sessionIdMatch = responseText.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/);
+      const sessionIdMatch = responseText.match(/\*\*Session:\*\* ([a-f0-9-]{36})/);
       expect(sessionIdMatch).toBeTruthy();
       const sessionId = sessionIdMatch![1];
 
       // NEW: Verify thinking assistant guidance format
-      expect(responseText).toContain('🧠 Wittgensteinian Analysis Initialized');
-      expect(responseText).toContain('**Topic:** What is truth?');
-      expect(responseText).toContain('add_proposition');
+      expect(responseText).toContain("Let's think clearly about");
+      expect(responseText).toContain('add_insight');
 
       // 2. WORKAROUND: Create session directly with propositions (same as export/nav tests)
       const { TractusEngine } = await import('../../src/tractatus/engine.js');
       const engine = new TractusEngine();
       const tree = engine.initializeSession('What is truth?', { style: 'analytical' });
-      
+
       engine.addProposition(tree, 'Truth is correspondence between statements and reality');
       engine.addProposition(tree, 'Correspondence requires structural similarity', '1');
-      
+
       thinkHandler.getSessionManager().updateSession(sessionId, tree);
 
       // 3. Navigate through tree - to root first
@@ -125,26 +124,29 @@ describe('Full Philosophical Analysis Workflow', () => {
     it('should handle complex multi-step philosophical exploration', async () => {
       // Start with a complex philosophical topic
       const complexThinking = await thinkHandler.handle({
-        initial_proposition: 'What is the nature of consciousness and its relationship to reality?',
+        topic: 'What is the nature of consciousness and its relationship to reality?',
         style: 'exhaustive',
         depth_limit: 5,
       });
 
       expect(complexThinking.isError).toBe(false);
       const sessionId = complexThinking.content[0].text.match(
-        /\*\*Session ID:\*\* ([a-f0-9-]{36})/
+        /\*\*Session:\*\* ([a-f0-9-]{36})/
       )![1];
 
       // WORKAROUND: Create session directly with propositions for navigation testing
       const { TractusEngine } = await import('../../src/tractatus/engine.js');
       const engine = new TractusEngine();
-      const tree = engine.initializeSession('What is the nature of consciousness and its relationship to reality?', { style: 'exhaustive' });
-      
+      const tree = engine.initializeSession(
+        'What is the nature of consciousness and its relationship to reality?',
+        { style: 'exhaustive' }
+      );
+
       engine.addProposition(tree, 'Consciousness involves subjective experience');
       engine.addProposition(tree, 'Reality exists independently of consciousness', '1');
       engine.addProposition(tree, 'Experience has qualitative properties', '1');
       engine.addProposition(tree, 'Qualitative properties are directly accessible', '1.2');
-      
+
       thinkHandler.getSessionManager().updateSession(sessionId, tree);
 
       // Navigate through multiple levels
@@ -207,20 +209,18 @@ describe('Full Philosophical Analysis Workflow', () => {
     it('should gracefully handle invalid operations in workflow', async () => {
       // Start valid session
       const thinkResult = await thinkHandler.handle({
-        initial_proposition: 'What is error handling?',
+        topic: 'What is error handling?',
       });
 
-      const sessionId = thinkResult.content[0].text.match(
-        /\*\*Session ID:\*\* ([a-f0-9-]{36})/
-      )![1];
+      const sessionId = thinkResult.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
 
       // WORKAROUND: Create session directly with propositions for navigation testing
       const { TractusEngine } = await import('../../src/tractatus/engine.js');
       const engine = new TractusEngine();
       const tree = engine.initializeSession('What is error handling?', { style: 'analytical' });
-      
+
       engine.addProposition(tree, 'Error handling involves anticipating and managing failures');
-      
+
       thinkHandler.getSessionManager().updateSession(sessionId, tree);
 
       // Try invalid navigation
@@ -251,20 +251,20 @@ describe('Full Philosophical Analysis Workflow', () => {
     it('should handle session timeouts gracefully', async () => {
       // This test simulates what would happen with session expiry
       const thinkResult = await thinkHandler.handle({
-        initial_proposition: 'What is temporal persistence?',
+        topic: 'What is temporal persistence?',
       });
 
-      const sessionId = thinkResult.content[0].text.match(
-        /\*\*Session ID:\*\* ([a-f0-9-]{36})/
-      )![1];
+      const sessionId = thinkResult.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
 
       // WORKAROUND: Create session directly with propositions for navigation testing
       const { TractusEngine } = await import('../../src/tractatus/engine.js');
       const engine = new TractusEngine();
-      const tree = engine.initializeSession('What is temporal persistence?', { style: 'analytical' });
-      
+      const tree = engine.initializeSession('What is temporal persistence?', {
+        style: 'analytical',
+      });
+
       engine.addProposition(tree, 'Temporal persistence involves continuity through time');
-      
+
       thinkHandler.getSessionManager().updateSession(sessionId, tree);
 
       // Try to access with invalid session ID to simulate expiry
@@ -290,17 +290,17 @@ describe('Full Philosophical Analysis Workflow', () => {
     it('should handle multiple concurrent sessions', async () => {
       // Create multiple sessions simultaneously
       const session1Promise = thinkHandler.handle({
-        initial_proposition: 'What is parallelism?',
+        topic: 'What is parallelism?',
         style: 'analytical',
       });
 
       const session2Promise = thinkHandler.handle({
-        initial_proposition: 'What is concurrency?',
+        topic: 'What is concurrency?',
         style: 'exhaustive',
       });
 
       const session3Promise = thinkHandler.handle({
-        initial_proposition: 'What is synchronization?',
+        topic: 'What is synchronization?',
         style: 'creative',
       });
 
@@ -316,9 +316,9 @@ describe('Full Philosophical Analysis Workflow', () => {
       expect(result3.isError).toBe(false);
 
       // Extract session IDs
-      const sessionId1 = result1.content[0].text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/)![1];
-      const sessionId2 = result2.content[0].text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/)![1];
-      const sessionId3 = result3.content[0].text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/)![1];
+      const sessionId1 = result1.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
+      const sessionId2 = result2.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
+      const sessionId3 = result3.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
 
       // All session IDs should be unique
       expect(sessionId1).not.toBe(sessionId2);
@@ -328,15 +328,15 @@ describe('Full Philosophical Analysis Workflow', () => {
       // WORKAROUND: Create sessions directly with propositions for navigation testing
       const { TractusEngine } = await import('../../src/tractatus/engine.js');
       const engine = new TractusEngine();
-      
+
       const tree1 = engine.initializeSession('What is parallelism?', { style: 'analytical' });
       engine.addProposition(tree1, 'Parallelism involves simultaneous execution');
       thinkHandler.getSessionManager().updateSession(sessionId1, tree1);
-      
+
       const tree2 = engine.initializeSession('What is concurrency?', { style: 'exhaustive' });
       engine.addProposition(tree2, 'Concurrency involves interleaved execution');
       thinkHandler.getSessionManager().updateSession(sessionId2, tree2);
-      
+
       const tree3 = engine.initializeSession('What is synchronization?', { style: 'creative' });
       engine.addProposition(tree3, 'Synchronization coordinates concurrent processes');
       thinkHandler.getSessionManager().updateSession(sessionId3, tree3);
@@ -378,21 +378,24 @@ describe('Full Philosophical Analysis Workflow', () => {
 
       for (const topic of silenceTopics) {
         const result = await thinkHandler.handle({
-          initial_proposition: topic,
+          topic: topic,
         });
 
         expect(result.isError).toBe(false);
 
-        const sessionId = result.content[0].text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/)![1];
+        const sessionId = result.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
 
         // WORKAROUND: Create session directly with propositions for navigation testing
         const { TractusEngine } = await import('../../src/tractatus/engine.js');
         const engine = new TractusEngine();
         const tree = engine.initializeSession(topic, { style: 'analytical' });
-        
+
         // Add a generic proposition that might approach silence boundaries
-        engine.addProposition(tree, `${topic.replace('What is ', '').replace('?', '')} transcends ordinary language`);
-        
+        engine.addProposition(
+          tree,
+          `${topic.replace('What is ', '').replace('?', '')} transcends ordinary language`
+        );
+
         thinkHandler.getSessionManager().updateSession(sessionId, tree);
 
         // Should still be navigable even if silence boundaries were hit
@@ -429,21 +432,24 @@ describe('Full Philosophical Analysis Workflow', () => {
 
       for (const topic of unicodeTopics) {
         const result = await thinkHandler.handle({
-          initial_proposition: topic,
+          topic: topic,
         });
 
         expect(result.isError).toBe(false);
 
-        const sessionId = result.content[0].text.match(/\*\*Session ID:\*\* ([a-f0-9-]{36})/)![1];
+        const sessionId = result.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
 
         // WORKAROUND: Create session directly with propositions for navigation testing
         const { TractusEngine } = await import('../../src/tractatus/engine.js');
         const engine = new TractusEngine();
         const tree = engine.initializeSession(topic, { style: 'analytical' });
-        
+
         // Add a basic proposition preserving the unicode characters
-        engine.addProposition(tree, `${topic.replace('What is ', '').replace('?', '')} involves cultural understanding`);
-        
+        engine.addProposition(
+          tree,
+          `${topic.replace('What is ', '').replace('?', '')} involves cultural understanding`
+        );
+
         thinkHandler.getSessionManager().updateSession(sessionId, tree);
 
         // Should handle unicode in navigation
@@ -479,24 +485,27 @@ describe('Full Philosophical Analysis Workflow', () => {
 
       // Create and fully explore a complex topic
       const thinkResult = await thinkHandler.handle({
-        initial_proposition: 'What is computational complexity theory?',
+        topic: 'What is computational complexity theory?',
         style: 'exhaustive',
         depth_limit: 4,
       });
 
-      const sessionId = thinkResult.content[0].text.match(
-        /\*\*Session ID:\*\* ([a-f0-9-]{36})/
-      )![1];
+      const sessionId = thinkResult.content[0].text.match(/\*\*Session:\*\* ([a-f0-9-]{36})/)![1];
 
       // WORKAROUND: Create session directly with propositions for navigation testing
       const { TractusEngine } = await import('../../src/tractatus/engine.js');
       const engine = new TractusEngine();
-      const tree = engine.initializeSession('What is computational complexity theory?', { style: 'exhaustive' });
-      
-      engine.addProposition(tree, 'Computational complexity analyzes resource requirements of algorithms');
+      const tree = engine.initializeSession('What is computational complexity theory?', {
+        style: 'exhaustive',
+      });
+
+      engine.addProposition(
+        tree,
+        'Computational complexity analyzes resource requirements of algorithms'
+      );
       engine.addProposition(tree, 'Time complexity measures algorithm execution time', '1');
       engine.addProposition(tree, 'Space complexity measures memory requirements', '1');
-      
+
       thinkHandler.getSessionManager().updateSession(sessionId, tree);
 
       // Perform multiple navigation operations

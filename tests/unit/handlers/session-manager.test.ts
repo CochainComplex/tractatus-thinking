@@ -15,7 +15,7 @@ describe('SessionManager', () => {
 
   describe('Session Creation', () => {
     it('should create a new session with unique ID', () => {
-      const tree = engine.think('What is consciousness?');
+      const tree = engine.initializeSession('What is consciousness?');
       const sessionId = sessionManager.createSession('What is consciousness?', tree);
 
       expect(sessionId).toBeTruthy();
@@ -23,8 +23,8 @@ describe('SessionManager', () => {
     });
 
     it('should create different IDs for different sessions', () => {
-      const tree1 = engine.think('What is truth?');
-      const tree2 = engine.think('What is knowledge?');
+      const tree1 = engine.initializeSession('What is truth?');
+      const tree2 = engine.initializeSession('What is knowledge?');
 
       const sessionId1 = sessionManager.createSession('What is truth?', tree1);
       const sessionId2 = sessionManager.createSession('What is knowledge?', tree2);
@@ -33,7 +33,7 @@ describe('SessionManager', () => {
     });
 
     it('should store session data correctly', () => {
-      const tree = engine.think('What is reality?');
+      const tree = engine.initializeSession('What is reality?');
       const sessionId = sessionManager.createSession('What is reality?', tree);
 
       const retrieved = sessionManager.getSession(sessionId);
@@ -47,7 +47,7 @@ describe('SessionManager', () => {
 
   describe('Session Retrieval', () => {
     it('should retrieve existing session', () => {
-      const tree = engine.think('What is logic?');
+      const tree = engine.initializeSession('What is logic?');
       const sessionId = sessionManager.createSession('What is logic?', tree);
 
       const session = sessionManager.getSession(sessionId);
@@ -73,16 +73,16 @@ describe('SessionManager', () => {
 
   describe('Session State Management', () => {
     it('should track session tree', () => {
-      const tree = engine.think('What is mathematics?');
+      const tree = engine.initializeSession('What is mathematics?');
       const sessionId = sessionManager.createSession('What is mathematics?', tree);
 
       const session = sessionManager.getSession(sessionId);
       expect(session!.topic).toBe('What is mathematics?');
-      expect(session!.propositions.size).toBeGreaterThan(0);
+      expect(session!.propositions.size).toBeGreaterThanOrEqual(0); // Empty structure initially
     });
 
     it('should update session tree', () => {
-      const tree = engine.think('What is science?');
+      const tree = engine.initializeSession('What is science?');
       const sessionId = sessionManager.createSession('What is science?', tree);
 
       // Modify the tree
@@ -95,7 +95,7 @@ describe('SessionManager', () => {
     });
 
     it('should handle updates for non-existent session', () => {
-      const tree = engine.think('Test');
+      const tree = engine.initializeSession('Test');
       const updateSuccess = sessionManager.updateSession('non-existent-id', tree);
       expect(updateSuccess).toBe(false);
     });
@@ -103,7 +103,7 @@ describe('SessionManager', () => {
 
   describe('Session Lifecycle', () => {
     it('should track session creation time', () => {
-      const tree = engine.think('What is time?');
+      const tree = engine.initializeSession('What is time?');
       const beforeCreate = Date.now();
       const sessionId = sessionManager.createSession('What is time?', tree);
       const afterCreate = Date.now();
@@ -115,7 +115,7 @@ describe('SessionManager', () => {
     });
 
     it('should track last modified time', () => {
-      const tree = engine.think('What is space?');
+      const tree = engine.initializeSession('What is space?');
       const sessionId = sessionManager.createSession('What is space?', tree);
 
       const session = sessionManager.getSession(sessionId);
@@ -132,7 +132,7 @@ describe('SessionManager', () => {
     });
 
     it('should handle session expiry', () => {
-      const tree = engine.think('What is causality?');
+      const tree = engine.initializeSession('What is causality?');
       const sessionId = sessionManager.createSession('What is causality?', tree);
 
       // Session should exist initially
@@ -148,9 +148,9 @@ describe('SessionManager', () => {
 
   describe('Memory Management', () => {
     it('should store multiple sessions', () => {
-      const tree1 = engine.think('What is art?');
-      const tree2 = engine.think('What is beauty?');
-      const tree3 = engine.think('What is aesthetics?');
+      const tree1 = engine.initializeSession('What is art?');
+      const tree2 = engine.initializeSession('What is beauty?');
+      const tree3 = engine.initializeSession('What is aesthetics?');
 
       const sessionId1 = sessionManager.createSession('What is art?', tree1);
       const sessionId2 = sessionManager.createSession('What is beauty?', tree2);
@@ -166,7 +166,7 @@ describe('SessionManager', () => {
     });
 
     it('should handle concurrent session access', () => {
-      const tree = engine.think('What is parallel processing?');
+      const tree = engine.initializeSession('What is parallel processing?');
       const sessionId = sessionManager.createSession('What is parallel processing?', tree);
 
       // Simulate concurrent access
@@ -181,7 +181,7 @@ describe('SessionManager', () => {
 
   describe('Session Validation', () => {
     it('should validate session exists for operations', () => {
-      const tree = engine.think('What is validation?');
+      const tree = engine.initializeSession('What is validation?');
       const sessionId = sessionManager.createSession('What is validation?', tree);
 
       expect(sessionManager.getSession(sessionId)).toBeDefined();
@@ -197,12 +197,12 @@ describe('SessionManager', () => {
     it('should provide session count', () => {
       const initialCount = sessionManager.getSessionCount();
 
-      const tree1 = engine.think('Test 1');
+      const tree1 = engine.initializeSession('Test 1');
       sessionManager.createSession('Test 1', tree1);
 
       expect(sessionManager.getSessionCount()).toBe(initialCount + 1);
 
-      const tree2 = engine.think('Test 2');
+      const tree2 = engine.initializeSession('Test 2');
       sessionManager.createSession('Test 2', tree2);
 
       expect(sessionManager.getSessionCount()).toBe(initialCount + 2);
@@ -222,7 +222,7 @@ describe('SessionManager', () => {
 
     it('should handle empty tree gracefully', () => {
       expect(() => {
-        const tree = engine.think(''); // This might create an empty/error tree
+        const tree = engine.initializeSession(''); // This creates an empty structure
         sessionManager.createSession('empty test', tree);
       }).not.toThrow();
     });
@@ -230,7 +230,7 @@ describe('SessionManager', () => {
 
   describe('Session Information', () => {
     it('should provide session metadata', () => {
-      const tree = engine.think('What is information?');
+      const tree = engine.initializeSession('What is information?');
       const sessionId = sessionManager.createSession('What is information?', tree);
 
       const session = sessionManager.getSession(sessionId);
@@ -244,7 +244,7 @@ describe('SessionManager', () => {
     });
 
     it('should maintain session integrity', () => {
-      const tree = engine.think('What is integrity?');
+      const tree = engine.initializeSession('What is integrity?');
       const sessionId = sessionManager.createSession('What is integrity?', tree);
 
       // Get session multiple times

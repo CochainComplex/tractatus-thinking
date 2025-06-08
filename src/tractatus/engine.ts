@@ -613,7 +613,7 @@ export class TractusEngine {
     let totalBranching = 0;
     let branchingPoints = 0;
 
-    for (const [number, proposition] of tree.propositions.entries()) {
+    for (const [number, proposition] of Array.from(tree.propositions.entries())) {
       if (proposition.children.length > 0) {
         totalBranching += proposition.children.length;
         branchingPoints++;

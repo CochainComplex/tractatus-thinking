@@ -248,7 +248,7 @@ export class ExportHandler {
     dot += `  node [shape=box, style=rounded];\n\n`;
 
     // Add nodes
-    for (const [number, prop] of tree.propositions.entries()) {
+    for (const [number, prop] of Array.from(tree.propositions.entries())) {
       const label = `${number}\\n${this.truncateForGraphviz(prop.content)}`;
       const style = prop.metadata.isAtomic ? 'filled,rounded' : 'rounded';
       const color = prop.metadata.approachesSilence ? 'lightgray' : 'white';
@@ -259,7 +259,7 @@ export class ExportHandler {
     dot += `\n`;
 
     // Add edges (parent-child relationships)
-    for (const [number, prop] of tree.propositions.entries()) {
+    for (const [number, prop] of Array.from(tree.propositions.entries())) {
       for (const childNumber of prop.children) {
         dot += `  "${number}" -> "${childNumber}";\n`;
       }

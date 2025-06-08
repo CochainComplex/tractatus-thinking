@@ -1,33 +1,42 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return, @typescript-eslint/strict-boolean-expressions, @typescript-eslint/no-explicit-any */
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { ExportHandler } from '../../../src/handlers/export.js';
-import { TractusThinkHandler } from '../../../src/handlers/tractatus_think.js';
-import { AddPropositionHandler } from '../../../src/handlers/add-proposition.js';
-import { ExportParams, TractusThinkParams, AddPropositionParams } from '../../../src/types/index.js';
+import { ClearThinkingHandler } from '../../../src/handlers/clear_thinking.js';
+import { AddInsightHandler } from '../../../src/handlers/add-proposition.js';
+import {
+  ExportParams,
+  TractusThinkParams,
+  AddPropositionParams,
+} from '../../../src/types/index.js';
 
 describe('ExportHandler', () => {
   let exportHandler: ExportHandler;
-  let thinkHandler: TractusThinkHandler;
-  let addHandler: AddPropositionHandler;
+  let thinkHandler: ClearThinkingHandler;
+  let addHandler: AddInsightHandler;
   let sessionId: string;
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    thinkHandler = new TractusThinkHandler();
+    thinkHandler = new ClearThinkingHandler();
     const sessionManager = thinkHandler.getSessionManager();
-    addHandler = new AddPropositionHandler(sessionManager);
+    addHandler = new AddInsightHandler(sessionManager);
     exportHandler = new ExportHandler(sessionManager);
 
     // SIMPLER: Create session directly using the engine and session manager
     const engine = new (await import('../../../src/tractatus/engine.js')).TractusEngine();
-    const tree = engine.initializeSession('What is artificial intelligence?', { style: 'exhaustive' });
+    const tree = engine.initializeSession('What is artificial intelligence?', {
+      style: 'exhaustive',
+    });
     sessionId = sessionManager.createSession('What is artificial intelligence?', tree);
 
     // Add propositions using addProposition directly on the engine
-    engine.addProposition(tree, 'Artificial intelligence is computational simulation of human cognitive processes');
+    engine.addProposition(
+      tree,
+      'Artificial intelligence is computational simulation of human cognitive processes'
+    );
     engine.addProposition(tree, 'Computational simulation requires algorithmic processing', '1');
     engine.addProposition(tree, 'Human cognitive processes include reasoning and learning', '1');
-    
+
     // Update the session with the populated tree
     sessionManager.updateSession(sessionId, tree);
   });
@@ -89,7 +98,7 @@ describe('ExportHandler', () => {
     it('should include silence boundary information if present', async () => {
       // Create a session that might hit silence boundaries
       const silenceResult = await thinkHandler.handle({
-        initial_proposition: 'What is the ultimate meaning of existence?',
+        topic: 'What is the ultimate meaning of existence?',
       });
 
       const silenceSessionMatch = silenceResult.content[0].text.match(

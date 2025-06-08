@@ -102,8 +102,12 @@ export enum ErrorCode {
   CIRCULAR_REFERENCE = 'CIRCULAR_REFERENCE',
   LOGICAL_DEPENDENCE = 'LOGICAL_DEPENDENCE',
   INVALID_NUMBERING = 'INVALID_NUMBERING',
-  INVALID_INPUT = 'INVALID_INPUT',  // NEW: For thinking assistant validation
+  INVALID_INPUT = 'INVALID_INPUT', // NEW: For thinking assistant validation
   SIZE_LIMIT = 'SIZE_LIMIT',
+  DEPTH_LIMIT_EXCEEDED = 'DEPTH_LIMIT_EXCEEDED', // NEW: For depth validation
+  CONFIDENCE_BELOW_THRESHOLD = 'CONFIDENCE_BELOW_THRESHOLD', // NEW: For confidence validation
+  PROPOSITION_NOT_FOUND = 'PROPOSITION_NOT_FOUND', // NEW: For parent validation
+  ATOMIC_PROPOSITION = 'ATOMIC_PROPOSITION', // NEW: For atomic flag enforcement
 }
 
 export class SilenceBoundaryError extends WittgensteinError {

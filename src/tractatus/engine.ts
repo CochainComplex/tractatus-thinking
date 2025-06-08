@@ -8,6 +8,7 @@ import {
 } from '../types/index.js';
 import { SilenceDetector } from '../utils/silence-detector.js';
 import { NumberingSystem } from '../utils/numbering-system.js';
+import { validatePropositionParams } from '../utils/validation.js';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
@@ -425,18 +426,37 @@ export class TractusEngine {
       isAtomic?: boolean;
     } = {}
   ): { number: string; warnings?: string[] } {
+    // Provide default engine options for validation
+    const defaultEngineOptions = {
+      maxDepth: 5,
+      confidenceThreshold: 0.3,
+    };
+
+    // Validate all parameters first
+    const validated = validatePropositionParams(
+      content,
+      parentNumber,
+      options,
+      tree,
+      defaultEngineOptions
+    );
+
     const warnings: string[] = [];
-    const number = this.generatePropositionNumber(tree, parentNumber);
+    const number = this.generatePropositionNumber(tree, validated.parentNumber);
 
     // Check silence boundaries and collect warnings
-    this.checkSilenceBoundaries(content, number, tree, warnings);
+    this.checkSilenceBoundaries(validated.content, number, tree, warnings);
 
-    // Create and add the proposition
-    const proposition = this.createProposition(content, number, parentNumber, options);
+    // Create and add the proposition with validated parameters
+    const proposition = this.createProposition(validated.content, number, validated.parentNumber, {
+      decompositionType: validated.decompositionType,
+      confidence: validated.confidence,
+      isAtomic: validated.isAtomic,
+    });
     tree.propositions.set(number, proposition);
 
     // Update tree structure
-    this.updateTreeStructure(tree, number, parentNumber);
+    this.updateTreeStructure(tree, number, validated.parentNumber);
 
     return { number, warnings };
   }
@@ -645,7 +665,6 @@ export class TractusEngine {
   }
 
   private getLevel(number: string): number {
-    if (!number.includes('.')) return 1;
-    return number.split('.').length;
+    return this.numberingSystem.getLevel(number);
   }
 }

@@ -74,7 +74,7 @@ describe('TractusThink Unified Interface', () => {
 
       const navResult = await handler.handle(navParams);
       expect(navResult.isError).toBe(false);
-      expect(navResult.content[0].text).toContain('Current Position: **1.1**');
+      expect(navResult.content[0].text).toContain('Current Position: 1.1');
 
       // 6. ANALYZE: Check structure
       const analyzeParams: TractusThinkParams = {

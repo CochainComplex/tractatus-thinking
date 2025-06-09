@@ -104,7 +104,7 @@ export class TractusThinkHandler {
     return this.addInsightHandler.handle({
       session_id: params.session_id,
       content: params.content,
-      parent_number: params.parent_number ?? null,
+      parent_number: params.parent_number ? String(params.parent_number) : null,
       decomposition_type: params.decomposition_type,
       is_atomic: params.is_atomic,
       confidence: params.confidence,

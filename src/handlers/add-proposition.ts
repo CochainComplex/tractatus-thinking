@@ -88,7 +88,7 @@ export class AddInsightHandler {
     const validation = this.engine.validateProposition(
       tree,
       params.content,
-      params.parent_number || null
+      params.parent_number ? String(params.parent_number) : null
     );
 
     // Add insight to tree
@@ -111,7 +111,7 @@ export class AddInsightHandler {
     const result = this.engine.addProposition(
       tree,
       params.content,
-      params.parent_number || null,
+      params.parent_number ? String(params.parent_number) : null,
       options
     );
 

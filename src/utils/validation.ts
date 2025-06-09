@@ -126,7 +126,9 @@ export function validateConfidenceThreshold(confidence: number, threshold: numbe
  * @throws WittgensteinError if parent doesn't exist or is atomic
  */
 export function validateParent(parentNumber: string, tree: TractusTree): boolean {
-  const parent = tree.propositions.get(parentNumber);
+  // Ensure parentNumber is converted to string for consistent Map lookup
+  const parentKey = String(parentNumber);
+  const parent = tree.propositions.get(parentKey);
 
   if (!parent) {
     throw new WittgensteinError(

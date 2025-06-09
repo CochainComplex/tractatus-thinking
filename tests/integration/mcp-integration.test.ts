@@ -38,7 +38,8 @@ class MockMCPServer {
   private handleTractusThink(params: TractusThinkParams): MCPToolResponse {
     try {
       const sessionId = 'sess-' + Math.random().toString(36).substring(2, 9);
-      const tree = this.createMockTree(params.initial_proposition, sessionId);
+      const concept = params.concept ?? 'test concept';
+      const tree = this.createMockTree(concept, sessionId);
       this.sessions.set(sessionId, tree);
 
       const output = this.formatTreeOutput(tree, sessionId);

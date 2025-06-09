@@ -1,7 +1,7 @@
 {
   "name": "wittgenstein-thinking",
-  "version": "2.0.0",
-  "description": "Wittgensteinian thinking assistant - helps structure logical analysis (you provide content)",
+  "version": "3.0.0",
+  "description": "Hierarchical concept analysis - decompose ANY idea to understand WHAT it is",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

@@ -15,13 +15,17 @@ A **production-ready collaborative philosophical thinking tool** that implements
 
 **Step 1:** Initialize analysis session
 ```bash
-tractatus_think("What is consciousness?")
+tractatus_think({
+  operation: "start",
+  concept: "What is consciousness?"
+})
 # Returns session ID and guidance
 ```
 
 **Step 2:** You add your philosophical insights
 ```bash
-add_proposition({
+tractatus_think({
+  operation: "add",
   session_id: "abc-123",
   content: "Consciousness involves subjective experience"
 })
@@ -30,7 +34,8 @@ add_proposition({
 
 **Step 3:** Continue building your analysis
 ```bash
-add_proposition({
+tractatus_think({
+  operation: "add",
   session_id: "abc-123", 
   parent_number: "1",
   content: "Subjective experience has qualitative properties"
@@ -97,93 +102,103 @@ claude mcp add . --scope local
 
 See [QUICKSTART.md](./QUICKSTART.md) for detailed setup and testing instructions.
 
-### MCP Tools
-This server provides comprehensive tools for collaborative philosophical analysis:
+### MCP Tool
+This server provides a unified tool for hierarchical concept analysis:
 
-1. **`clear_thinking`** - Natural language interface for structured thinking
-2. **`add_insight`** - Add your propositions with automatic validation and guidance
-3. **`navigate_proposition`** - Navigate through your proposition trees with rich context
-4. **`export_tractatus`** - Export your completed analysis in multiple formats
-5. **`analyze_structure`** - Analyze completeness and logical consistency
+**`tractatus_think`** - Decompose ANY concept into logical structures to understand WHAT it is
 
-**Legacy Compatibility**: Also supports `tractatus_think` for backwards compatibility
+Operations:
+- `start` - Begin analyzing a concept ("What is X?")
+- `add` - Add propositions to build the logical structure
+- `navigate` - Move through the proposition tree
+- `export` - Export completed analysis in various formats  
+- `analyze` - Check structure completeness and get insights
 
 ## 📖 API Reference
 
-### `tractatus_think`
-Initializes an empty Wittgensteinian analysis session. You must add propositions using `add_proposition`.
+### `tractatus_think` 
+Unified tool for hierarchical concept analysis using Wittgenstein's Tractatus method.
 
+#### Start Operation
 ```typescript
-// Parameters
 {
-  initial_proposition: string;  // The concept to analyze
-  style?: 'analytical' | 'exhaustive' | 'creative';  // Analysis style
-  depth_limit?: number;         // Maximum proposition depth
+  operation: "start",
+  concept: string,              // The concept to analyze (e.g., "What is consciousness?")
+  style?: 'analytical' | 'exhaustive' | 'creative',
+  depth_limit?: number          // Maximum depth (default: 5)
 }
-
-// Returns: Session ID and guidance on how to proceed
+// Returns: Session ID and initial guidance
 ```
 
 **Example:**
 ```bash
 {
-  "initial_proposition": "What is artificial intelligence?",
+  "operation": "start",
+  "concept": "What is artificial intelligence?",
   "style": "analytical",
   "depth_limit": 4
 }
 ```
 
-### `add_proposition`
-Add YOUR philosophical proposition to the analysis tree with automatic Tractatus numbering.
-
+#### Add Operation
 ```typescript
-// Parameters
 {
-  session_id: string;           // Session from tractatus_think
-  content: string;              // YOUR philosophical proposition
-  parent_number?: string;       // Parent proposition (null for root)
-  decomposition_type?: string;  // Type of logical decomposition
+  operation: "add",
+  session_id: string,           // Session from start operation
+  content: string,              // Your proposition content
+  parent_number?: string,       // Parent proposition number (null for root)
+  decomposition_type?: 'clarification' | 'analysis' | 'cases' | 'implication' | 'negation',
+  is_atomic?: boolean,          // Whether proposition can't be decomposed further
+  confidence?: number           // Confidence level (0.1-1.0)
 }
-
-// Returns: Proposition number and feedback
+// Returns: Assigned number and next step guidance
 ```
 
 **Example:**
 ```bash
 {
+  "operation": "add",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
-  "content": "Artificial intelligence involves computational simulation of cognition",
+  "content": "AI involves computational simulation of cognition",
   "parent_number": null
 }
 ```
 
-### `navigate_proposition` 
-Navigate through the proposition tree structure.
+#### Navigate Operation
+Move through the logical structure to review and analyze.
 
 ```typescript
-// Parameters
 {
-  session_id: string;           // Active session ID
-  target: string | 'root' | 'parent' | 'child' | 'sibling';
-  child_index?: number;         // For child navigation
+  operation: "navigate",
+  session_id: string,           // Active session ID
+  target: string | 'root' | 'parent' | 'child' | 'sibling',
+  child_index?: number          // For child navigation
 }
-
-// Returns: Current position and navigation options
+// Returns: Current position and navigation context
 ```
 
-### `export_tractatus`
+#### Export Operation
 Export your completed analysis in various formats.
 
 ```typescript
-// Parameters
 {
-  session_id: string;                    // Session to export
-  format?: 'markdown' | 'json' | 'graphviz'; // Export format
-  include_metadata?: boolean;            // Include session metadata
-  include_philosophy?: boolean;          // Include philosophical annotations
+  operation: "export",
+  session_id: string,           // Session to export
+  format?: 'markdown' | 'json' | 'graphviz',  // Export format
+  include_metadata?: boolean    // Include analysis metadata
 }
+// Returns: Formatted export of your analysis
+```
 
-// Returns: Formatted export string
+#### Analyze Operation  
+Check the structure for completeness and get insights.
+
+```typescript
+{
+  operation: "analyze",
+  session_id: string            // Session to analyze
+}
+// Returns: Structure metrics and improvement suggestions
 ```
 
 ## 🧠 Philosophical Foundation

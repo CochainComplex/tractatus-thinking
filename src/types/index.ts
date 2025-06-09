@@ -231,11 +231,36 @@ export interface MCPToolResponse {
   isError?: boolean;
 }
 
+// Unified Tractatus Think Parameters
+export type TractusOperation = 'start' | 'add' | 'navigate' | 'export' | 'analyze';
+
 export interface TractusThinkParams {
-  initial_proposition: string;
+  operation: TractusOperation;
+
+  // For 'start' operation
+  concept?: string;
+  thoughts?: string; // For quick mode
   depth_limit?: number;
   confidence_threshold?: number;
   style?: 'analytical' | 'exhaustive' | 'creative';
+
+  // For 'add' operation
+  session_id?: string;
+  content?: string;
+  parent_number?: string | null;
+  decomposition_type?: DecompositionType;
+  is_atomic?: boolean;
+  confidence?: number;
+
+  // For 'navigate' operation
+  target?: string;
+  child_index?: number;
+
+  // For 'export' operation
+  format?: 'markdown' | 'json' | 'graphviz';
+  include_metadata?: boolean;
+
+  // For 'analyze' operation - no additional params needed
 }
 
 export interface NavigateParams {

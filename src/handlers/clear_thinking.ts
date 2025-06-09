@@ -1,6 +1,5 @@
 import {
   MCPToolResponse,
-  TractusThinkParams,
   ThinkOptions,
   DecompositionType,
   WittgensteinError,
@@ -9,6 +8,15 @@ import {
 import { TractusEngine } from '../tractatus/engine.js';
 import { Formatter } from '../utils/formatter.js';
 import { SessionManager } from './session-manager.js';
+
+// Parameters for clear thinking handler
+interface ClearThinkingParams {
+  topic: string;
+  thoughts?: string;
+  depth_limit?: number;
+  confidence_threshold?: number;
+  style?: 'analytical' | 'exhaustive' | 'creative';
+}
 
 /**
  * MCP tool handler for the clear_thinking tool.
@@ -57,11 +65,11 @@ export class ClearThinkingHandler {
    * @param params.style - Analysis style (optional, default: "analytical")
    * @param params.depth_limit - Maximum depth (optional, default: 5, max: 10)
    */
-  async handle(params: TractusThinkParams): Promise<MCPToolResponse> {
+  async handle(params: ClearThinkingParams): Promise<MCPToolResponse> {
     try {
       // Validate parameters
-      const topic = params.initial_proposition || (params as any).topic;
-      const thoughts = (params as any).thoughts;
+      const topic = params.topic;
+      const thoughts = params.thoughts;
 
       if (!topic || topic.trim().length === 0) {
         throw new WittgensteinError(

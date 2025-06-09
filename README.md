@@ -93,48 +93,99 @@ For deepest understanding, combine all three approaches:
    This explains AI winters - missing any factor meant failure
    ```
 
-### Example Collaborative Analysis
-**Process:** Interactive thinking assistant workflow
+## 🚀 Getting Started (Your First 5 Minutes)
 
-**Step 1:** Initialize analysis session
-```bash
-tractatus_think({
-  operation: "start",
-  concept: "What is consciousness?"
-})
-# Returns session ID and guidance
-```
+### Option 1: Direct Request
+Simply ask your LLM (Claude, ChatGPT, etc.):
+> **"Use Tractatus thinking to help me understand [your concept]. Let's build a logical analysis together."**
 
-**Step 2:** You add your philosophical insights
-```bash
-tractatus_think({
-  operation: "add",
-  session_id: "abc-123",
-  content: "Consciousness involves subjective experience"
-})
-# Tool assigns number "1" and suggests decomposition
-```
+### Option 2: Explore Something Familiar  
+> **"I use microservices every day, but I want to understand what they actually ARE at a deeper level. Can we analyze this with the Tractatus method?"**
 
-**Step 3:** Continue building your analysis
-```bash
-tractatus_think({
-  operation: "add",
-  session_id: "abc-123", 
-  parent_number: "1",
-  content: "Subjective experience has qualitative properties"
-})
-# Tool assigns "1.1" and validates logical structure
-```
+### Option 3: Question Your Assumptions
+> **"I keep saying 'good code is clean and maintainable' but I want to examine whether that's actually one thing or two. Help me break this down systematically."**
 
-**Result:** Your collaborative philosophical analysis
-```
-1     Consciousness involves subjective experience
-1.1   Subjective experience has qualitative properties  
-1.11  These properties are known as qualia
-1.12  Qualia cannot be fully described in physical terms
-1.2   Experience requires an observer
-1.21  The observer cannot be reduced to physical processes
-```
+**What happens next:** Your LLM will start a Tractatus session and guide you through building a logical structure of your concept, one proposition at a time.
+
+## 🎯 How YOU Use This Tool (User Perspective)
+
+### Starting a Tractatus Analysis
+
+**You say to your LLM:**
+> "I want to understand what makes code maintainable using Tractatus thinking. Can you help me break this down systematically?"
+
+**LLM responds:**
+> "I'll help you build a Tractatus analysis of code maintainability. Let me start a structured thinking session and we'll decompose this concept together.
+> 
+> *[Uses tractatus_think to start session]*
+> 
+> Great! I've started a session. Now, what's your first insight about maintainable code? Give me one clear statement and I'll help structure it."
+
+**You continue:**
+> "Well, maintainable code should be easy to understand and modify"
+
+**LLM responds:**
+> "I notice you said 'understand AND modify' - those might be two separate requirements. Let me add this as our first proposition and then help you examine whether these are connected or independent.
+> 
+> *[Uses tractatus_think to add proposition]*
+> 
+> I've numbered this as proposition 1. Now I'm wondering: could code be easy to understand but hard to modify? Or easy to modify but hard to understand? This might reveal whether these are truly one requirement or two..."
+
+### Real Conversation Example
+
+**👤 User:** "Help me analyze what artificial intelligence actually is using the Tractatus method"
+
+**🤖 LLM:** "Perfect! Let's use Tractatus thinking to decompose AI systematically. I'll start a session and we'll build this analysis together.
+
+*Starting Tractatus analysis of 'What is artificial intelligence?'*
+
+Now, give me your first statement about AI - don't worry about making it perfect, we'll refine as we go."
+
+**👤 User:** "AI is computers doing things that normally require human intelligence"
+
+**🤖 LLM:** "Excellent start! I've made this proposition 1. But I notice some bundling here - you mentioned 'computers' and 'human intelligence' and 'normally require.' Let me add this and then help you examine the components.
+
+*Adding proposition 1: 'AI involves computational simulation of human cognitive abilities'*
+
+Now, what specifically makes something 'require human intelligence'? This might be our first decomposition..."
+
+**👤 User:** "Things like reasoning, learning from experience, recognizing patterns"
+
+**🤖 LLM:** "Great! But I notice you listed three different capabilities. In Tractatus thinking, we want to examine whether these are independent or if one depends on the others. Let me add these as separate propositions under 1:
+
+*Adding 1.1: 'AI involves reasoning capabilities'*
+*Adding 1.2: 'AI involves learning from experience'* 
+*Adding 1.3: 'AI involves pattern recognition'*
+
+Now here's the key question: Are these three requirements independent (you need ALL three for AI) or could something be AI with just one or two of these?"
+
+### Your Commands That Trigger Analysis
+
+Instead of learning tool syntax, you just use natural language:
+
+| What You Say | What Happens |
+|--------------|--------------|
+| "Analyze X using Tractatus thinking" | LLM starts new session |
+| "Break down the concept of Y systematically" | LLM uses structured decomposition |
+| "What are the logical components of Z?" | LLM builds hierarchical analysis |
+| "I think P, but help me examine this more precisely" | LLM adds and decomposes your insight |
+| "Show me what we've built so far" | LLM exports current analysis |
+| "Are we missing anything in this analysis?" | LLM analyzes completeness |
+
+### Collaborative Process
+
+**You provide the thinking** - your insights, intuitions, and knowledge
+**LLM provides the structure** - numbering, validation, decomposition guidance
+**Together you discover** - hidden assumptions, logical relationships, precise definitions
+
+### Using Across Different LLM Interfaces
+
+**Claude Desktop/Web:** "I want to analyze the concept of leadership using Tractatus thinking"
+**ChatGPT:** "Help me break down what artificial intelligence actually is, step by step using logical decomposition"  
+**API Integration:** Your LLM automatically has access when the MCP server is configured
+**Custom Applications:** Any MCP-compatible system can integrate this philosophical analysis capability
+
+**Key Point:** You never need to learn tool syntax - just request structured thinking in natural language and your LLM handles the rest.
 
 ## 🔍 Common Discoveries Using Tractatus Think
 
@@ -230,8 +281,13 @@ Operations:
 
 ## 📖 API Reference
 
+> **Note for Users:** You don't need to learn this syntax! Just ask your LLM for Tractatus thinking in natural language. This section is for LLM developers and system integrators.
+
 ### `tractatus_think` 
 Unified tool for hierarchical concept analysis using Wittgenstein's Tractatus method.
+
+**What you see:** Your LLM making these function calls behind the scenes  
+**What you do:** Just request "Help me analyze X using Tractatus thinking"
 
 #### Start Operation
 ```typescript
@@ -586,12 +642,11 @@ Traditional thinking tools help you organize what you already know. Tractatus Th
 
 ### Ready to Transform Your Thinking?
 
-```bash
-tractatus_think({
-  operation: "start", 
-  concept: "What is [something you think you understand]?"
-})
-```
+**Just say to your LLM:**
+> "Help me understand what [something you think you know] actually is, using Tractatus thinking to break it down systematically."
+
+**Or try:**
+> "I want to examine my assumptions about [concept]. Can we use the Tractatus method to see what I'm really thinking?"
 
 You'll be surprised what you discover.
 

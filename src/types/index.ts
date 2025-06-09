@@ -263,6 +263,7 @@ export interface TractusThinkParams {
   // For 'analyze' operation - no additional params needed
 }
 
+// Legacy interfaces - kept for backward compatibility in existing handlers
 export interface NavigateParams {
   session_id: string;
   target: 'parent' | 'child' | 'sibling' | 'root' | (string & Record<never, never>);

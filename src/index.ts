@@ -30,82 +30,99 @@ const server = new Server(
 );
 
 // Comprehensive tool description following sequential_thinking's proven pattern
-const TRACTATUS_THINK_DESCRIPTION = `Hierarchical concept analysis using Wittgenstein's Tractatus method for understanding WHAT something IS.
-This tool helps you decompose ANY complex concept into numbered logical propositions (1, 1.1, 1.11) that reveal hidden structure and relationships.
+const TRACTATUS_THINK_DESCRIPTION = `Transform bundled thoughts into precise logical structures that reveal what you didn't know you were thinking.
 
-When to use this tool:
-- Understanding what a system/concept fundamentally IS (not HOW to build it)
-- Decomposing complex ideas into logical components and dependencies
-- Analyzing relationships between parts of a whole
-- Defining terms precisely before making decisions or plans
-- Exploring all aspects of a problem systematically
-- When you need to see logical structure that linear thinking misses
-- Breaking down abstract concepts into concrete, analyzable parts
+🧠 THE LLM CHALLENGE (And Why It's Valuable)
+As an LLM, you're trained on human text that naturally combines ideas: "Good code is clean, maintainable, and scalable." This tool forces you to STOP and SEPARATE - revealing hidden assumptions and imprecise thinking that flowing prose typically conceals.
 
-When NOT to use this tool:
-- Step-by-step procedures or implementation plans (use sequential_thinking instead)
-- Quick factual questions with simple answers
-- When linear progression is more important than logical structure
-- Pure brainstorming without structural analysis
+⚡ THE TRANSFORMATION
+BEFORE: "Machine learning involves training models with data to make predictions"
+AFTER: 
+1. Machine learning creates predictive models
+   1.1 Models are mathematical functions  
+   1.2 Creation requires training process
+       1.21 Training uses example data
+       1.22 Training adjusts parameters
+   1.3 Predictions apply models to new data
 
-Key features and workflow:
-- YOU provide all conceptual content - tool provides structure and numbering
-- Automatically generates proper Tractatus numbering (1→1.1→1.11, never 1.1.1)
-- Detects logical relationships, contradictions, and dependencies
-- Stops at natural boundaries (atomic propositions that can't decompose further)
-- Shows emergent structure that reveals insights beyond individual propositions
-- Built-in analysis tools to assess completeness and guide next steps
+🎯 THE SUPERPOWER: One Thought Per Proposition
+This isn't a limitation - it's your clarity superpower. Complexity emerges from STRUCTURE, not from cramming multiple ideas into dense statements. Each small, precise proposition becomes a building block that reveals relationships linear thinking misses.
 
-CRITICAL: This tool does NOT guide your thinking - YOU must actively analyze, ask questions, and build understanding. The tool organizes your insights into logical structure.
+🔍 WHAT THIS TOOL DISCOVERS
+- Hidden compounds in your thinking (every "and", "with", "involving" masks a choice)
+- Assumed dependencies you can't defend ("clean code is maintainable" - really? always?)
+- Circular definitions disguised as explanations  
+- Level confusion (mixing principles with implementation details)
 
-Complete workflow example:
-1. START: "I need to understand what makes an API well-designed"
-   tractatus_think({operation: "start", concept: "What makes an API well-designed?"})
-   → Returns session_id and initial guidance
+When to use this tool vs sequential_thinking:
+- WHAT questions → tractatus_think("What is a microservice?")
+- HOW questions → sequential_thinking("How to build a microservice?")
+- Structure analysis → tractatus_think 
+- Process planning → sequential_thinking
 
-2. BUILD the logical structure by adding YOUR propositions:
-   tractatus_think({operation: "add", session_id: "sess-123", content: "Well-designed APIs have clear contracts"})
-   → Assigned number "1", suggests decomposition
+✋ PERMISSION TO STRUGGLE
+Your first propositions will probably be too large. You'll want to write "Good APIs are clean and well-documented" - and this tool will make you choose: are these two separate requirements or one compound requirement? This discomfort is the point. The struggle reveals imprecision.
 
-   tractatus_think({operation: "add", session_id: "sess-123", parent_number: "1", content: "Clear contracts specify inputs and outputs precisely"})
-   → Assigned number "1.1"
+🚨 COMMON LLM BUNDLING ERRORS (Watch For These)
+- "X involves Y and Z" → Force choice: are Y and Z at same level?
+- "X is fast and reliable" → Question: could X be fast but unreliable?  
+- "X requires Y with Z" → Decompose: X requires Y, Y requires Z, or X requires both?
+- "X leads to Y through Z" → Separate: X leads to Y, Y involves Z
 
-   tractatus_think({operation: "add", session_id: "sess-123", content: "Well-designed APIs are consistent in naming and behavior"})
-   → Assigned number "2" (independent from 1)
-
-3. ANALYZE the structure you've built:
+🔄 COMPLETE WORKFLOW
+1. START your analysis:
+   tractatus_think({operation: "start", concept: "What makes code maintainable?"})
+   
+2. ADD your insights (the tool doesn't think FOR you, it organizes your thinking):
+   tractatus_think({operation: "add", session_id: "sess-123", content: "Maintainable code has clear structure"})
+   → Returns: "1" with decomposition suggestions
+   
+3. DECOMPOSE when you find compounds:
+   tractatus_think({operation: "add", session_id: "sess-123", parent_number: "1", content: "Clear structure means organized modules"})
+   → Returns: "1.1" 
+   
+4. ADD independent aspects:
+   tractatus_think({operation: "add", session_id: "sess-123", content: "Maintainable code has comprehensive tests"})
+   → Returns: "2" (independent from 1)
+   
+5. ANALYZE your structure:
    tractatus_think({operation: "analyze", session_id: "sess-123"})
-   → Shows completeness, suggests gaps, reveals patterns
-
-4. NAVIGATE to review and refine:
+   → Shows gaps, completeness, suggests next steps
+   
+6. NAVIGATE to review relationships:
    tractatus_think({operation: "navigate", session_id: "sess-123", target: "1.1"})
-   → Shows context and relationships
-
-5. EXPORT when complete:
+   
+7. EXPORT your analysis:
    tractatus_think({operation: "export", session_id: "sess-123", format: "markdown"})
-   → Clean documentation of your analysis
 
-Operations explained:
-- start: Initialize analysis of a concept - YOU decide what to analyze
-- add: Add YOUR propositions to build the logical structure  
-- navigate: Move through the structure to review and understand relationships
-- export: Get formatted output of your completed analysis
-- analyze: Check structural completeness and get insights for next steps
+🎨 THE DISCOVERY PROCESS
+This isn't about following logical rules - it's about discovering the hidden architecture of your ideas. When you're forced to separate "clean and maintainable", you discover: are these dependent (clean enables maintainable) or independent (both required separately)?
 
-Practical examples:
-- tractatus_think({operation: "start", concept: "What is a microservice?"})
-- tractatus_think({operation: "start", concept: "What makes code maintainable?"})  
-- tractatus_think({operation: "start", concept: "What is our product strategy?"})
-- tractatus_think({operation: "start", concept: "What constitutes good user experience?"})
+The numbered structure (1→1.1→1.11, never 1.1.1) isn't arbitrary - it reveals logical relationships your intuitive thinking missed. Each level shows what depends on what.
 
-Perfect complement to sequential_thinking:
-- Use tractatus_think first to understand WHAT (structure, definition, components)
-- Then use sequential_thinking to figure out HOW (implementation, process, steps)
-- Example: tractatus_think("What is authentication?") reveals security models, then sequential_thinking("How to implement OAuth2") plans the implementation
+💡 PERFECT COMPLEMENT TO SEQUENTIAL_THINKING
+First understand WHAT (structure, components, relationships):
+tractatus_think({operation: "start", concept: "What is authentication?"})
 
-The structure itself shows relationships and dependencies that aren't obvious from linear thinking. Each numbered proposition is independent at its level, but together they reveal the complete logical structure of the concept.
+Then plan HOW (implementation, process, steps):
+sequential_thinking("How to implement OAuth2 based on my understanding")
 
-Remember: YOU are the thinker - this tool organizes your thoughts into revealing logical structures.`;
+The structure reveals dependencies that change how you plan implementation.
+
+🛠️ OPERATIONS EXPLAINED
+- start: Begin analyzing any concept - YOU decide what to explore
+- add: Contribute YOUR propositions - the tool provides structure, you provide insights  
+- navigate: Move through your analysis to understand relationships
+- export: Get clean documentation of your discoveries
+- analyze: Check structural completeness and get guidance
+
+🚀 START HERE
+The best way to understand is to try it:
+tractatus_think({operation: "start", concept: "What is [something you use daily]?"})
+
+Remember: YOU are the thinker. This tool reveals the logical structure your natural language conceals. The constraint forces precision you wouldn't naturally achieve - and that precision is where the insights hide.
+
+Your bundled, compound thoughts contain discoveries waiting to be uncovered. This tool helps you find them.`;
 
 // Helper function to create start operation properties
 function createStartProperties(): Record<string, unknown> {

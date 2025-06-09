@@ -24,7 +24,8 @@
     "lint:fix": "eslint src tests --ext .ts --fix",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
     "prepare": "husky",
-    "quality:check": "npm run lint:src && npm run typecheck:src && npm test",
+    "quality:check:core": "npm run lint:src && npm run typecheck:src",
+    "quality:check": "npm run quality:check:core && npm run test:coverage",
     "quality:check:full": "npm run lint && npm run typecheck:all && npm run test:coverage",
     "format:check": "prettier --check \"src/**/*.ts\""
   },

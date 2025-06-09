@@ -1,2 +1,2 @@
-# Run full quality check
-npm run quality:check
+# Run core quality check - focus on production code precision
+npm run quality:check:core

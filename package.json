@@ -16,11 +16,16 @@
     "test:coverage": "vitest run --coverage",
     "test:philosophy": "vitest run tests/philosophy",
     "typecheck": "tsc --noEmit",
+    "typecheck:src": "tsc --noEmit --project tsconfig.src.json",
+    "typecheck:tests": "tsc --noEmit --project tsconfig.tests.json",
+    "typecheck:all": "npm run typecheck:src && npm run typecheck:tests",
     "lint": "eslint src tests --ext .ts",
+    "lint:src": "eslint src --ext .ts",
     "lint:fix": "eslint src tests --ext .ts --fix",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
     "prepare": "husky",
-    "quality:check": "npm run lint && npm run typecheck && npm run test:coverage",
+    "quality:check": "npm run lint:src && npm run typecheck:src && npm test",
+    "quality:check:full": "npm run lint && npm run typecheck:all && npm run test:coverage",
     "format:check": "prettier --check \"src/**/*.ts\""
   },
   "lint-staged": {

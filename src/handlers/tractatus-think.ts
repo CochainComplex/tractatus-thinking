@@ -101,14 +101,25 @@ export class TractusThinkHandler {
       );
     }
 
-    return this.addInsightHandler.handle({
+    // Build params object with only defined optional properties for exactOptionalPropertyTypes
+    const addParams: any = {
       session_id: params.session_id,
       content: params.content,
       parent_number: params.parent_number ? String(params.parent_number) : null,
-      decomposition_type: params.decomposition_type,
-      is_atomic: params.is_atomic,
-      confidence: params.confidence,
-    });
+    };
+
+    // Only include optional properties if they're defined
+    if (params.decomposition_type !== undefined) {
+      addParams.decomposition_type = params.decomposition_type;
+    }
+    if (params.is_atomic !== undefined) {
+      addParams.is_atomic = params.is_atomic;
+    }
+    if (params.confidence !== undefined) {
+      addParams.confidence = params.confidence;
+    }
+
+    return this.addInsightHandler.handle(addParams);
   }
 
   /**

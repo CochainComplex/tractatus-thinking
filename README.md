@@ -572,6 +572,7 @@ The Tractatus Think tool has undergone rigorous testing and achieved full produc
 - Ludwig Wittgenstein for the Tractatus Logico-Philosophicus
 - The Model Context Protocol team
 - Contributors to this implementation
+- Inspired by the discovery of [structured thinking's power with AI](https://www.reddit.com/r/ChatGPTPro/comments/1k35mdb/i_accidentally_invented_a_new_kind_of_ai_prompt/)
 
 ---
 

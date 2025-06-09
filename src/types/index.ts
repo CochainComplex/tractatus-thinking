@@ -73,23 +73,11 @@ export interface TractusTree {
   };
 }
 
-export interface TractSession {
-  id: string;
-  concept: string;
-  propositions: Proposition[];
-  rootProposition: Proposition;
-  timestamp: Date;
-  finished: boolean;
-  tree: TractusTree;
-}
-
 export interface NavigationResult {
   proposition: Proposition;
   path: string[];
   siblings: Proposition[];
 }
-
-export type ThinkingStatus = 'active' | 'complete' | 'limited';
 
 // Error Types
 export class WittgensteinError extends Error {

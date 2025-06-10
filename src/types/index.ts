@@ -114,20 +114,6 @@ export class SilenceBoundaryError extends WittgensteinError {
   }
 }
 
-// Truth Function Types
-export interface TruthFunction {
-  type: 'conjunction' | 'disjunction' | 'implication' | 'negation' | 'atomic';
-  operator: string | null;
-  truthTable: ((inputs: boolean[]) => boolean) | null;
-  decompose: () => string[];
-}
-
-export interface ValidationResult {
-  valid: boolean;
-  issues: string[];
-  suggestions?: string[];
-}
-
 // NEW: Thinking Assistant Types for the transformed architecture
 
 /**
@@ -288,30 +274,3 @@ export interface SilenceDetectionResult {
 }
 
 // Navigation and Tree Utilities
-export interface TreeNavigator {
-  getCurrentPosition(): Proposition | null;
-  navigateToParent(): Proposition | null;
-  navigateToChild(index: number): Proposition | null;
-  navigateToSibling(direction: 'next' | 'prev'): Proposition | null;
-  navigateToRoot(): Proposition;
-  getPath(): string[];
-}
-
-// Logical Analysis Types
-export interface LogicalAnalysis {
-  isIndependent: boolean;
-  hasCircularReferences: boolean;
-  coversLogicalSpace: boolean;
-  truthFunctionalRelation?: TruthFunction;
-  atomicComponents: string[];
-}
-
-// Generation Context
-export interface GenerationContext {
-  depth: number;
-  parentProposition?: Proposition;
-  siblingCount: number;
-  totalPropositions: number;
-  silenceBoundariesEncountered: SilenceBoundary[];
-  confidenceLevel: number;
-}

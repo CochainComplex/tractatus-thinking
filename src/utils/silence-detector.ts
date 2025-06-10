@@ -233,20 +233,4 @@ export class SilenceDetector {
 
     return Math.min(matches / 3, 1.0); // Normalize to 0-1
   }
-
-  getSilenceQuote(reason: string): string {
-    const quotes: Record<string, string> = {
-      ethical: 'Ethics are transcendental. (Tractatus 6.421)',
-      metaphysical: 'Not how the world is, but that it is, is the mystical. (Tractatus 6.44)',
-      aesthetic: 'Ethics and aesthetics are one and the same. (Tractatus 6.421)',
-      mystical: 'Whereof one cannot speak, thereof one must be silent. (Tractatus 7)',
-      circular: 'What can be said at all can be said clearly. (Tractatus 4.116)',
-      depth:
-        'Philosophy sets limits to the much disputed sphere of natural science. (Tractatus 4.112)',
-      abstraction:
-        'Only propositions have sense; only in the nexus of a proposition does a name have meaning. (Tractatus 3.3)',
-    };
-
-    return quotes[reason] ?? 'Whereof one cannot speak, thereof one must be silent. (Tractatus 7)';
-  }
 }

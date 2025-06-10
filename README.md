@@ -220,7 +220,7 @@ Based on extensive testing, users consistently discover:
 
 ### Practical Tooling  
 - **Session Management**: Persistent thinking sessions allow you to build complex analyses over time
-- **Multiple Export Formats**: Markdown for docs, JSON for processing, GraphViz for visualization
+- **Multiple Export Formats**: Markdown for documentation, JSON for data processing
 - **Clear Error Messages**: Validation tells you exactly why a proposition needs refinement
 - **Confidence Thresholds**: Set quality standards for your analysis
 
@@ -354,7 +354,7 @@ Export your completed analysis in various formats.
 {
   operation: "export",
   session_id: string,           // Session to export
-  format?: 'markdown' | 'json' | 'graphviz',  // Export format
+  format?: 'markdown' | 'json',  // Export format
   include_metadata?: boolean    // Include analysis metadata
 }
 // Returns: Formatted export of your analysis
@@ -412,15 +412,11 @@ wittgenstein-thinking/
 │   │   ├── silence-detector.ts     # Boundary detection
 │   │   ├── formatter.ts            # Export formatting
 │   │   └── index.ts                # Utility exports
-│   ├── schemas/                     # Zod validation schemas
 │   └── index.ts                     # MCP server entry point
 ├── tests/                           # ✅ Comprehensive test suite (160 tests, 100% coverage)
 │   ├── unit/                        # Unit tests for all components
 │   ├── integration/                 # Full workflow integration tests
-│   ├── philosophy/                  # Wittgenstein principle tests
-│   └── fixtures/                    # Test data and utilities
-├── docs/                            # Documentation (see docs/README.md)
-├── examples/                        # Usage examples
+│   └── philosophy/                  # Wittgenstein principle tests
 ├── dist/                            # Built JavaScript output
 └── project-tasks/                   # Development task system
 ```
@@ -494,18 +490,9 @@ npm run test:coverage
 }
 ```
 
-## 📚 Documentation
-
-- **[API Reference](./docs/API.md)** - Complete MCP tool documentation
-- **[Philosophy Guide](./docs/PHILOSOPHY.md)** - Wittgenstein's Tractatus principles  
-- **[Examples](./docs/EXAMPLES.md)** - Usage scenarios and patterns
-- **[Architecture](./docs/ARCHITECTURE.md)** - System design and components
-- **[Development Guide](./docs/DEVELOPMENT.md)** - Contributing guidelines
-- **[FAQ](./docs/FAQ.md)** - Common questions and troubleshooting
-
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Development Guide](./docs/DEVELOPMENT.md) for details.
+We welcome contributions!
 
 ### Quick Contributing Steps
 1. Fork the repository
@@ -616,7 +603,7 @@ Each requires different strategies - bundling them leads to confused execution.
 - **Logic Detection**: Automatic contradiction and tautology identification
 - **Input Validation**: Comprehensive validation with confidence thresholds and depth limits
 - **Session Management**: Isolated, persistent sessions with rich navigation
-- **Export Formats**: Markdown, JSON, GraphViz with complete metadata
+- **Export Formats**: Markdown and JSON with complete metadata
 - **Clear UI Guidance**: Proper feedback for all proposition types including atomic
 - **Error Recovery**: Graceful handling of all invalid inputs
 

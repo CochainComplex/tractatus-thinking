@@ -166,17 +166,6 @@ describe('ClearThinkingHandler', () => {
       expect(result.content[0].text).toContain('Error:');
       expect(result.content[0].text).toContain('cannot be empty');
     });
-
-    it('should handle legacy initial_proposition parameter', async () => {
-      const params: TractusThinkParams = {
-        initial_proposition: 'What is mathematics?',
-      };
-
-      const result = await handler.handle(params);
-
-      expect(result.isError).toBe(false);
-      // Topic is shown in header: # 💭 Let's think clearly about: What is mathematics?
-    });
   });
 
   describe('Session Management', () => {

@@ -399,8 +399,7 @@ wittgenstein-thinking/
 ├── src/                             # Source code
 │   ├── types/                       # ✅ TypeScript definitions
 │   ├── tractatus/                   # ✅ Core thinking engine
-│   │   ├── engine.ts               # Main TractusEngine implementation
-│   │   └── index.ts                # Public exports
+│   │   └── engine.ts               # Main TractusEngine implementation
 │   ├── handlers/                    # ✅ MCP tool handlers
 │   │   ├── tractatus_think.ts      # Primary thinking handler
 │   │   ├── navigate.ts             # Navigation handler
@@ -411,7 +410,7 @@ wittgenstein-thinking/
 │   │   ├── numbering-system.ts     # Tractatus numbering logic
 │   │   ├── silence-detector.ts     # Boundary detection
 │   │   ├── formatter.ts            # Export formatting
-│   │   └── index.ts                # Utility exports
+│   │   └── validation.ts           # Input validation utilities
 │   └── index.ts                     # MCP server entry point
 ├── tests/                           # ✅ Comprehensive test suite (160 tests, 100% coverage)
 │   ├── unit/                        # Unit tests for all components

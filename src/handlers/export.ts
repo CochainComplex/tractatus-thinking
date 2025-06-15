@@ -106,16 +106,16 @@ export class ExportHandler {
     if (options.format !== 'markdown') {
       return null;
     }
-    
+
     return `
 
 ## 📊 Structure Visualization
 
 ${visualizeTree(tree, {
-      showContent: true,
-      maxContentLength: 60,
-      showConfidence: options.includeMetadata,
-      useUnicode: true
-    })}`;
+  showContent: true,
+  maxContentLength: 60,
+  showConfidence: options.includeMetadata ?? false,
+  useUnicode: true,
+})}`;
   }
 }

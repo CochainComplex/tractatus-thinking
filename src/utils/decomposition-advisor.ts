@@ -4,7 +4,7 @@ import { detectBundling, BundlingType } from './bundling-detector.js';
 /**
  * Decomposition advisor utilities for helping LLMs determine when and how
  * to decompose propositions further, following Wittgenstein's principles.
- * 
+ *
  * This tool provides guidance on decomposition opportunities without
  * generating content - it helps LLMs structure their own thinking.
  */
@@ -38,25 +38,25 @@ export enum DecompositionReason {
   /** Already atomic - no decomposition needed */
   ALREADY_ATOMIC = 'already_atomic',
   /** Approaching appropriate atomic level */
-  NEAR_ATOMIC = 'near_atomic'
+  NEAR_ATOMIC = 'near_atomic',
 }
 
 /**
  * Analyzes a proposition and provides decomposition guidance.
- * 
- * 
+ *
+ *
  * @param content - The proposition content to analyze
  * @param currentDepth - Current depth in the tree (for context)
  * @param maxDepth - Maximum allowed depth
  * @param isMarkedAtomic - Whether proposition is marked as atomic
  * @returns Decomposition suggestion
- * 
+ *
  * @example
  * ```typescript
  * const suggestion = analyzeDecomposition(
- *   "APIs are fast and reliable", 
- *   2, 
- *   5, 
+ *   "APIs are fast and reliable",
+ *   2,
+ *   5,
  *   false
  * );
  * // Returns recommendation to decompose bundled concepts
@@ -69,7 +69,6 @@ export function analyzeDecomposition(
   maxDepth: number,
   isMarkedAtomic: boolean = false
 ): DecompositionSuggestion {
-  
   // If marked as atomic, respect that decision
   if (isMarkedAtomic) {
     return {
@@ -77,7 +76,7 @@ export function analyzeDecomposition(
       reason: DecompositionReason.ALREADY_ATOMIC,
       suggestedType: DecompositionType.ANALYSIS,
       guidance: 'Proposition is marked as atomic - no further decomposition needed',
-      confidence: 0.95
+      confidence: 0.95,
     };
   }
 
@@ -88,21 +87,21 @@ export function analyzeDecomposition(
       reason: DecompositionReason.NEAR_ATOMIC,
       suggestedType: DecompositionType.ANALYSIS,
       guidance: 'Maximum depth reached - consider marking as atomic',
-      confidence: 0.9
+      confidence: 0.9,
     };
   }
 
   // Analyze for bundling patterns
   const bundlingAlerts = detectBundling(content);
-  
+
   if (bundlingAlerts.length > 0) {
-    const primaryAlert = bundlingAlerts[0];
-    return createBundlingBasedSuggestion(primaryAlert, content);
+    const primaryAlert = bundlingAlerts[0]!;
+    return createBundlingBasedSuggestion(primaryAlert);
   }
 
   // Analyze complexity indicators
   const complexityAnalysis = analyzeComplexity(content);
-  
+
   if (complexityAnalysis.shouldDecompose) {
     return complexityAnalysis.suggestion;
   }
@@ -113,8 +112,9 @@ export function analyzeDecomposition(
       recommended: false,
       reason: DecompositionReason.NEAR_ATOMIC,
       suggestedType: DecompositionType.ANALYSIS,
-      guidance: 'Proposition appears atomic - consider marking as atomic if no further analysis needed',
-      confidence: 0.7
+      guidance:
+        'Proposition appears atomic - consider marking as atomic if no further analysis needed',
+      confidence: 0.7,
     };
   }
 
@@ -128,8 +128,8 @@ export function analyzeDecomposition(
     examples: [
       'Define key terms more precisely',
       'Specify the relationship between components',
-      'Clarify the scope or boundaries'
-    ]
+      'Clarify the scope or boundaries',
+    ],
   };
 }
 
@@ -137,24 +137,28 @@ export function analyzeDecomposition(
  * Creates decomposition suggestion based on bundling detection.
  */
 // eslint-disable-next-line max-lines-per-function, @typescript-eslint/no-unused-vars
-function createBundlingBasedSuggestion(
-  alert: { type: BundlingType; pattern: string; suggestion: string; confidence: number },
-  _content: string
-): DecompositionSuggestion {
-  
-  const suggestionMap: Record<BundlingType, {
-    type: DecompositionType;
-    guidance: string;
-    examples: string[];
-  }> = {
+function createBundlingBasedSuggestion(alert: {
+  type: BundlingType;
+  pattern: string;
+  suggestion: string;
+  confidence: number;
+}): DecompositionSuggestion {
+  const suggestionMap: Record<
+    BundlingType,
+    {
+      type: DecompositionType;
+      guidance: string;
+      examples: string[];
+    }
+  > = {
     [BundlingType.CONJUNCTION]: {
       type: DecompositionType.ANALYSIS,
       guidance: 'Separate conjunctive elements into independent propositions',
       examples: [
         'Create separate propositions for each component',
         'Ensure each proposition can stand alone logically',
-        'Consider the relationship between separated parts'
-      ]
+        'Consider the relationship between separated parts',
+      ],
     },
     [BundlingType.LEVEL_CONFUSION]: {
       type: DecompositionType.CLARIFICATION,
@@ -162,8 +166,8 @@ function createBundlingBasedSuggestion(
       examples: [
         'Place abstract principles at higher levels',
         'Move implementation details to sub-propositions',
-        'Clarify the conceptual hierarchy'
-      ]
+        'Clarify the conceptual hierarchy',
+      ],
     },
     [BundlingType.CIRCULAR]: {
       type: DecompositionType.CLARIFICATION,
@@ -171,8 +175,8 @@ function createBundlingBasedSuggestion(
       examples: [
         'Define in terms of other established concepts',
         'Break down into observable properties',
-        'Identify the essential characteristics'
-      ]
+        'Identify the essential characteristics',
+      ],
     },
     [BundlingType.COMPOUND]: {
       type: DecompositionType.ANALYSIS,
@@ -180,8 +184,8 @@ function createBundlingBasedSuggestion(
       examples: [
         'Create separate propositions for cause and effect',
         'Separate conditions from conclusions',
-        'Break complex reasoning into steps'
-      ]
+        'Break complex reasoning into steps',
+      ],
     },
     [BundlingType.MULTIPLE_CLAIMS]: {
       type: DecompositionType.ANALYSIS,
@@ -189,20 +193,20 @@ function createBundlingBasedSuggestion(
       examples: [
         'One proposition per logical claim',
         'Ensure each proposition makes a single assertion',
-        'Organize claims hierarchically if related'
-      ]
-    }
+        'Organize claims hierarchically if related',
+      ],
+    },
   };
 
   const config = suggestionMap[alert.type];
-  
+
   return {
     recommended: true,
     reason: DecompositionReason.BUNDLED_CONCEPTS,
     suggestedType: config.type,
     guidance: `${alert.suggestion}. ${config.guidance}`,
     confidence: alert.confidence,
-    examples: config.examples
+    examples: config.examples,
   };
 }
 
@@ -217,7 +221,7 @@ function analyzeComplexity(content: string): {
   const wordCount = content.split(/\s+/).length;
   const sentenceCount = content.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
   const hasSubclauses = /[;:,]/.test(content);
-  
+
   // Very long propositions usually need decomposition
   if (wordCount > 20) {
     return {
@@ -231,9 +235,9 @@ function analyzeComplexity(content: string): {
         examples: [
           'Identify the main claim and supporting details',
           'Separate different aspects into sub-propositions',
-          'Ensure each part can be evaluated independently'
-        ]
-      }
+          'Ensure each part can be evaluated independently',
+        ],
+      },
     };
   }
 
@@ -250,9 +254,9 @@ function analyzeComplexity(content: string): {
         examples: [
           'Create one proposition per sentence/claim',
           'Organize claims in logical hierarchy',
-          'Ensure independence between claims'
-        ]
-      }
+          'Ensure independence between claims',
+        ],
+      },
     };
   }
 
@@ -269,9 +273,9 @@ function analyzeComplexity(content: string): {
         examples: [
           'Separate main clause from subclauses',
           'Turn dependent clauses into independent propositions',
-          'Clarify relationships between parts'
-        ]
-      }
+          'Clarify relationships between parts',
+        ],
+      },
     };
   }
 
@@ -282,8 +286,8 @@ function analyzeComplexity(content: string): {
       reason: DecompositionReason.NEAR_ATOMIC,
       suggestedType: DecompositionType.ANALYSIS,
       guidance: 'Proposition appears appropriately sized',
-      confidence: 0.6
-    }
+      confidence: 0.6,
+    },
   };
 }
 
@@ -292,30 +296,30 @@ function analyzeComplexity(content: string): {
  */
 function isLikelyAtomic(content: string, depth: number): boolean {
   const wordCount = content.split(/\s+/).length;
-  
+
   // Very short propositions are often atomic
   if (wordCount <= 4 && depth >= 3) {
     return true;
   }
-  
+
   // Simple definitional statements
   const isDefinition = /^[\w\s]+ is [\w\s]+$/.test(content.trim());
   if (isDefinition && wordCount <= 6) {
     return true;
   }
-  
+
   // Basic existence or property statements
   const isBasicStatement = /^[\w\s]+ (has|contains|includes|exists|occurs)/.test(content.trim());
   if (isBasicStatement && wordCount <= 7) {
     return true;
   }
-  
+
   return false;
 }
 
 /**
  * Provides decomposition guidance for a complete proposition tree branch.
- * 
+ *
  * @param proposition - The proposition to analyze
  * @param tree - The complete tree for context
  * @returns Decomposition suggestion with tree-level insights
@@ -326,7 +330,7 @@ export function analyzePropositionInContext(
 ): DecompositionSuggestion {
   const depth = proposition.level;
   const maxDepth = tree.options.maxDepth;
-  
+
   // Get basic decomposition analysis
   const baseSuggestion = analyzeDecomposition(
     proposition.content,
@@ -334,15 +338,16 @@ export function analyzePropositionInContext(
     maxDepth,
     proposition.metadata.isAtomic
   );
-  
+
   // Enhance with tree context
   const siblings = getSiblings(proposition, tree);
   const hasManySiblings = siblings.length > 4;
-  
+
   if (hasManySiblings && baseSuggestion.recommended) {
-    baseSuggestion.guidance += '. Note: This branch already has many siblings - ensure new decomposition maintains logical independence.';
+    baseSuggestion.guidance +=
+      '. Note: This branch already has many siblings - ensure new decomposition maintains logical independence.';
   }
-  
+
   return baseSuggestion;
 }
 
@@ -350,17 +355,18 @@ export function analyzePropositionInContext(
  * Gets sibling propositions for context analysis.
  */
 function getSiblings(proposition: Proposition, tree: TractusTree): Proposition[] {
-  if (!proposition.parent) {
+  if (proposition.parent === null) {
     // Root propositions - get other roots
-    return Array.from(tree.propositions.values())
-      .filter(p => Boolean(!p.parent) && p.number !== proposition.number);
+    return Array.from(tree.propositions.values()).filter(
+      p => p.parent === null && p.number !== proposition.number
+    );
   }
-  
+
   const parent = tree.propositions.get(proposition.parent);
   if (!parent) {
     return [];
   }
-  
+
   return parent.children
     .map(childNum => tree.propositions.get(childNum))
     .filter(Boolean)

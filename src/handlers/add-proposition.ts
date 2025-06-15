@@ -89,7 +89,7 @@ export class AddInsightHandler {
   private processInsight(params: AddPropositionParams, tree: TractusTree): MCPToolResponse {
     // Enhanced pre-validation with new utilities
     const preValidationAnalysis = this.performPreValidationAnalysis(params, tree);
-    
+
     // Validate insight before adding (provides warnings)
     const validation = this.engine.validateProposition(
       tree,
@@ -170,39 +170,6 @@ export class AddInsightHandler {
   }
 
   /**
-   * Builds feedback response for added insight.
-   */
-  private buildFeedbackResponse(
-    number: string,
-    content: string,
-    _validationWarnings: string[],
-    _additionWarnings: string[],
-    suggestions: {
-      suggestions: string[];
-      canDecompose: boolean;
-      shouldStop: boolean;
-    }
-  ): string {
-    // Generate numbering guidance based on current position
-    const numberingGuide = this.generateNumberingGuidance(number, suggestions.canDecompose);
-
-    let response = `✅ **${number}**: ${content}
-
-${numberingGuide.nextOptions.split('\n')[0]}
-`;
-
-    // Add essential guidance only
-    if (suggestions.canDecompose && !suggestions.shouldStop) {
-      const mainNumber = number.split('.')[0];
-      if (mainNumber) {
-        response += `\nBreak this down further or add idea **${parseInt(mainNumber) + 1}**`;
-      }
-    }
-
-    return response;
-  }
-
-  /**
    * Generates clear numbering guidance based on current position.
    * Helps LLMs understand the organization system in everyday terms.
    */
@@ -248,14 +215,17 @@ ${numberingGuide.nextOptions.split('\n')[0]}
   /**
    * Performs enhanced pre-validation analysis using new utilities.
    */
-  private performPreValidationAnalysis(params: AddPropositionParams, tree: TractusTree): {
+  private performPreValidationAnalysis(
+    params: AddPropositionParams,
+    tree: TractusTree
+  ): {
     bundlingAlert: any;
     independenceIssues: any[];
     atomicityValidation: any;
   } {
     // Check for bundling patterns
     const bundlingAlert = getPrimaryBundlingAlert(params.content);
-    
+
     // Check independence with potential siblings
     let independenceIssues: any[] = [];
     if (params.parent_number) {
@@ -264,30 +234,36 @@ ${numberingGuide.nextOptions.split('\n')[0]}
         const siblings = parent.children
           .map(childNum => tree.propositions.get(childNum))
           .filter(Boolean);
-        independenceIssues = validateIndependence(params.content, siblings as any[], parent.content);
+        independenceIssues = validateIndependence(
+          params.content,
+          siblings as any[],
+          parent.content
+        );
       }
     } else {
       // Check against root propositions
-      const rootSiblings = Array.from(tree.propositions.values())
-        .filter(p => !p.parent);
+      const rootSiblings = Array.from(tree.propositions.values()).filter(p => !p.parent);
       independenceIssues = validateIndependence(params.content, rootSiblings as any[]);
     }
-    
+
     // Validate atomicity if specified
     const isAtomic = params.is_atomic ?? false;
     const atomicityValidation = validateAtomicity(params.content, isAtomic);
-    
+
     return {
       bundlingAlert,
       independenceIssues,
-      atomicityValidation
+      atomicityValidation,
     };
   }
 
   /**
    * Performs enhanced post-validation analysis after proposition is added.
    */
-  private performPostValidationAnalysis(propositionNumber: string, tree: TractusTree): {
+  private performPostValidationAnalysis(
+    propositionNumber: string,
+    tree: TractusTree
+  ): {
     decompositionSuggestion: any;
     structuralInsights: string[];
   } {
@@ -295,7 +271,7 @@ ${numberingGuide.nextOptions.split('\n')[0]}
     if (!proposition) {
       return {
         decompositionSuggestion: null,
-        structuralInsights: []
+        structuralInsights: [],
       };
     }
 
@@ -309,13 +285,13 @@ ${numberingGuide.nextOptions.split('\n')[0]}
 
     // Generate structural insights
     const structuralInsights: string[] = [];
-    
+
     // Check tree balance
     const siblings = this.getSiblings(proposition, tree);
     if (siblings.length > 4) {
       structuralInsights.push('This branch has many siblings - ensure logical independence');
     }
-    
+
     // Check depth appropriateness
     if (proposition.level >= 4 && !proposition.metadata.isAtomic) {
       structuralInsights.push('Deep level reached - consider if this should be marked atomic');
@@ -323,7 +299,7 @@ ${numberingGuide.nextOptions.split('\n')[0]}
 
     return {
       decompositionSuggestion,
-      structuralInsights
+      structuralInsights,
     };
   }
 
@@ -359,7 +335,10 @@ ${numberingGuide.nextOptions.split('\n')[0]}
     }
 
     // Add decomposition guidance
-    if (postValidation.decompositionSuggestion && postValidation.decompositionSuggestion.recommended) {
+    if (
+      postValidation.decompositionSuggestion &&
+      postValidation.decompositionSuggestion.recommended
+    ) {
       const suggestion = postValidation.decompositionSuggestion;
       response += `🌱 **Decomposition Opportunity**: ${suggestion.guidance}\n`;
       if (suggestion.examples && suggestion.examples.length > 0) {
@@ -399,8 +378,9 @@ ${numberingGuide.nextOptions.split('\n')[0]}
    */
   private getSiblings(proposition: any, tree: TractusTree): any[] {
     if (!proposition.parent) {
-      return Array.from(tree.propositions.values())
-        .filter(p => !p.parent && p.number !== proposition.number);
+      return Array.from(tree.propositions.values()).filter(
+        p => !p.parent && p.number !== proposition.number
+      );
     }
 
     const parent = tree.propositions.get(proposition.parent);

@@ -495,6 +495,10 @@ export class TractusEngine {
         confidenceThreshold: options.confidenceThreshold ?? 0.3,
         silenceBoundaryStrict: options.silenceBoundaryStrict ?? false,
       },
+      // Initialize new fields for enhanced operations
+      revisionHistory: new Map(),
+      undoStack: [],
+      parseHistory: [],
     };
   }
 

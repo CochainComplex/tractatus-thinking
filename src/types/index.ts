@@ -71,6 +71,19 @@ export interface TractusTree {
     confidenceThreshold: number;
     silenceBoundaryStrict: boolean;
   };
+
+  // New fields for enhanced operations (Phase 1 Task 1.4)
+  revisionHistory: Map<string, RevisionRecord[]>;
+  undoStack: UndoAction[];
+  parseHistory: ParsedStructure[];
+
+  // Enhanced hybrid guidance
+  hybridContext?: {
+    sequentialSessionRef?: string;
+    lastSequentialThought?: Date;
+    suggestedNextHybridAction?: 'continue_tractatus' | 'switch_to_sequential' | 'synthesize';
+    hybridWorkflowStage?: 'analysis' | 'implementation' | 'synthesis';
+  };
 }
 
 export interface NavigationResult {
@@ -244,6 +257,110 @@ export interface TractusThinkParams {
   include_metadata?: boolean;
 
   // For 'analyze' operation - no additional params needed
+
+  // For 'revise' operation (Phase 1 Task 1.5)
+  proposition_number?: string;
+  new_content?: string;
+  preserve_children?: boolean;
+  validate_coherence?: boolean;
+
+  // For 'undo' operation
+  confirm_orphaning?: boolean;
+
+  // For 'move' operation
+  new_parent_number?: string | null;
+  new_position?: number;
+
+  // For 'quickparse' operation
+  natural_text?: string;
+  preview_only?: boolean;
+  auto_add?: boolean;
+  parsing_strategy?: 'auto' | 'conjunction' | 'causal' | 'definition' | 'enumeration';
+}
+
+// New parameter interfaces for enhanced operations (Phase 1 Task 1.2)
+
+// Revise operation parameters
+export interface ReviseParams {
+  session_id: string;
+  proposition_number: string;
+  new_content: string;
+  preserve_children?: boolean; // Default true
+  validate_coherence?: boolean; // Default true
+}
+
+// Undo operation parameters
+export interface UndoParams {
+  session_id: string;
+  confirm_orphaning?: boolean; // Required if undo would orphan children
+}
+
+// Move operation parameters
+export interface MoveParams {
+  session_id: string;
+  proposition_number: string;
+  new_parent_number?: string | null; // null = move to root
+  new_position?: number; // Position among siblings
+}
+
+// QuickParse operation parameters
+export interface QuickParseParams {
+  session_id?: string; // Optional for preview mode
+  natural_text: string;
+  preview_only?: boolean; // Default true - show parsed structure
+  auto_add?: boolean; // If false, just return parsed structure
+  parent_number?: string | null;
+  parsing_strategy?: 'auto' | 'conjunction' | 'causal' | 'definition' | 'enumeration';
+}
+
+// New supporting types for enhanced operations (Phase 1 Task 1.3)
+
+// Revision tracking
+export interface RevisionRecord {
+  timestamp: Date;
+  oldContent: string;
+  newContent: string;
+  reason?: string;
+  revisionNumber: number;
+}
+
+// Undo action tracking
+export interface UndoAction {
+  type: 'add' | 'revise' | 'move';
+  timestamp: Date;
+  affectedPropositions: string[];
+  reversalData: Record<string, unknown>; // Data needed to reverse the action
+  description: string;
+}
+
+// Natural language parsing results
+export interface ParsedStructure {
+  originalText: string;
+  propositions: Array<{
+    content: string;
+    level: number;
+    parentRelation?: string;
+    confidence: number;
+    reasonsForSplit?: string[];
+  }>;
+  parseMethod:
+    | 'conjunction_split'
+    | 'causal_hierarchy'
+    | 'definition_expansion'
+    | 'list_enumeration';
+  ambiguityWarnings: string[];
+  atomicityScore: number; // 0-1, how atomic the parsed propositions are
+}
+
+// Enhanced coherence validation
+export interface CoherenceValidation {
+  isCoherent: boolean;
+  conflicts: Array<{
+    childNumber: string;
+    childContent: string;
+    conflictReason: string;
+    severity: 'warning' | 'error';
+  }>;
 }
 
 // Legacy interfaces - kept for backward compatibility in existing handlers

@@ -110,7 +110,7 @@ describe('Full Philosophical Analysis Workflow - Legacy Compatibility', () => {
 
       const analyzeResult = await handler.handle(analyzeParams);
       expect(analyzeResult.isError).toBe(false);
-      expect(analyzeResult.content[0].text).toContain('## Structure Analysis');
+      expect(analyzeResult.content[0].text).toContain('## 🔍 Enhanced Structure Analysis');
       expect(analyzeResult.content[0].text).toContain('**Total Propositions**: 3');
     });
 

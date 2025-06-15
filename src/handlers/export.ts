@@ -3,11 +3,13 @@ import {
   ExportParams,
   ExportResult,
   ExportOptions,
+  TractusTree,
   WittgensteinError,
   ErrorCode,
 } from '../types/index.js';
 import { SessionManager } from './session-manager.js';
 import { Formatter } from '../utils/formatter.js';
+import { visualizeTree } from '../utils/structure-visualizer.js';
 
 export class ExportHandler {
   private sessionManager: SessionManager;
@@ -39,6 +41,9 @@ export class ExportHandler {
       // Generate export using the formatter's export method
       const exportResult: ExportResult = this.formatter.export(tree, exportOptions);
 
+      // Generate enhanced visualization
+      const treeVisualization = this.generateEnhancedVisualization(tree, exportOptions);
+
       // Format response based on export format
       let responseText: string;
 
@@ -50,6 +55,11 @@ export class ExportHandler {
         case 'markdown':
           responseText = exportResult.content;
           break;
+      }
+
+      // Add enhanced structure visualization
+      if (treeVisualization) {
+        responseText += `\n\n${treeVisualization}`;
       }
 
       // Add export metadata
@@ -86,5 +96,26 @@ export class ExportHandler {
         isError: true,
       };
     }
+  }
+
+  /**
+   * Generates enhanced structure visualization for export.
+   */
+  private generateEnhancedVisualization(tree: TractusTree, options: ExportOptions): string | null {
+    // Only add visualization for markdown format
+    if (options.format !== 'markdown') {
+      return null;
+    }
+    
+    return `
+
+## 📊 Structure Visualization
+
+${visualizeTree(tree, {
+      showContent: true,
+      maxContentLength: 60,
+      showConfidence: options.includeMetadata,
+      useUnicode: true
+    })}`;
   }
 }

@@ -11,6 +11,10 @@ import { ClearThinkingHandler } from './clear_thinking.js';
 import { AddInsightHandler } from './add-proposition.js';
 import { NavigationHandler } from './navigate.js';
 import { ExportHandler } from './export.js';
+import { detectBundling } from '../utils/bundling-detector.js';
+import { analyzeDecomposition } from '../utils/decomposition-advisor.js';
+import { validateTreeBranchIndependence } from '../utils/independence-validator.js';
+import { visualizeTreeSummary } from '../utils/structure-visualizer.js';
 
 /**
  * Unified handler for the tractatus_think tool.
@@ -170,7 +174,7 @@ export class TractusThinkHandler {
   }
 
   /**
-   * Analyze the structure of the current analysis.
+   * Analyze the structure of the current analysis with enhanced LLM guidance.
    */
   private async handleAnalyze(params: TractusThinkParams): Promise<MCPToolResponse> {
     if (!params.session_id) {
@@ -190,15 +194,33 @@ export class TractusThinkHandler {
 
     const analysis = this.engine.analyzeStructure(tree);
 
-    // Format the analysis
-    const response = `## Structure Analysis
+    // Enhanced analysis with new utilities
+    const bundlingAnalysis = this.analyzeBundlingPatterns(tree);
+    const decompositionSuggestions = this.analyzeDecompositionOpportunities(tree);
+    const independenceIssues = this.analyzeIndependenceViolations(tree);
+    const structureVisualization = visualizeTreeSummary(tree);
 
+    // Format the comprehensive analysis
+    const response = `## 🔍 Enhanced Structure Analysis
+
+### Core Metrics
 **Total Propositions**: ${analysis.totalPropositions}
 **Maximum Depth**: ${analysis.maxDepth}
 **Average Branching**: ${analysis.averageBranching.toFixed(2)}
 **Logical Completeness**: ${(analysis.logicalCompleteness * 100).toFixed(1)}%
 
-${analysis.structuralIssues.length > 0 ? `### Issues Found:\n${analysis.structuralIssues.map(issue => `- ${issue}`).join('\n')}` : '✅ No structural issues found.'}
+### 🧠 LLM Structuring Guidance
+
+${bundlingAnalysis}
+
+${decompositionSuggestions}
+
+${independenceIssues}
+
+### 📊 Structure Visualization
+${structureVisualization}
+
+${analysis.structuralIssues.length > 0 ? `### ⚠️ Issues Found:\n${analysis.structuralIssues.map(issue => `- ${issue}`).join('\n')}` : '✅ No structural issues found.'}
 
 ${this.generateAnalysisInsights(tree, analysis)}`;
 
@@ -256,6 +278,133 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     return insights.length > 0 ? `\n### Insights:\n${insights.map(i => `- ${i}`).join('\n')}` : '';
+  }
+
+  /**
+   * Analyzes bundling patterns across all propositions in the tree.
+   */
+  private analyzeBundlingPatterns(tree: TractusTree): string {
+    const bundlingIssues: Array<{
+      proposition: string;
+      content: string;
+      alerts: Array<{ type: string; pattern: string; suggestion: string; confidence: number }>;
+    }> = [];
+
+    for (const [propNum, prop] of tree.propositions) {
+      const alerts = detectBundling(prop.content);
+      if (alerts.length > 0) {
+        bundlingIssues.push({
+          proposition: propNum,
+          content: prop.content.substring(0, 50) + (prop.content.length > 50 ? '...' : ''),
+          alerts
+        });
+      }
+    }
+
+    if (bundlingIssues.length === 0) {
+      return '#### 🎯 Bundling Analysis: ✅ No bundling patterns detected - propositions appear well-separated';
+    }
+
+    let result = `#### 🎯 Bundling Analysis: Found ${bundlingIssues.length} proposition(s) with potential bundling\n\n`;
+    
+    bundlingIssues.forEach(issue => {
+      result += `**${issue.proposition}**: "${issue.content}"\n`;
+      issue.alerts.forEach(alert => {
+        result += `   - ${alert.type}: ${alert.pattern} (confidence: ${(alert.confidence * 100).toFixed(0)}%)\n`;
+        result += `     💡 ${alert.suggestion}\n`;
+      });
+      result += '\n';
+    });
+
+    return result;
+  }
+
+  /**
+   * Analyzes decomposition opportunities across the tree.
+   */
+  private analyzeDecompositionOpportunities(tree: TractusTree): string {
+    const opportunities: Array<{
+      proposition: string;
+      content: string;
+      suggestion: any;
+    }> = [];
+
+    for (const [propNum, prop] of tree.propositions) {
+      const suggestion = analyzeDecomposition(
+        prop.content,
+        prop.level,
+        tree.options.maxDepth,
+        prop.metadata.isAtomic
+      );
+
+      if (suggestion.recommended && suggestion.confidence > 0.6) {
+        opportunities.push({
+          proposition: propNum,
+          content: prop.content.substring(0, 50) + (prop.content.length > 50 ? '...' : ''),
+          suggestion
+        });
+      }
+    }
+
+    if (opportunities.length === 0) {
+      return '#### 🌱 Decomposition Analysis: ✅ No clear decomposition opportunities identified';
+    }
+
+    let result = `#### 🌱 Decomposition Analysis: Found ${opportunities.length} decomposition opportunity(ies)\n\n`;
+    
+    opportunities.forEach(opp => {
+      result += `**${opp.proposition}**: "${opp.content}"\n`;
+      result += `   - Reason: ${opp.suggestion.reason}\n`;
+      result += `   - Suggested type: ${opp.suggestion.suggestedType}\n`;
+      result += `   - 💡 ${opp.suggestion.guidance}\n`;
+      if (opp.suggestion.examples && opp.suggestion.examples.length > 0) {
+        result += `   - Examples: ${opp.suggestion.examples[0]}\n`;
+      }
+      result += '\n';
+    });
+
+    return result;
+  }
+
+  /**
+   * Analyzes logical independence violations across the tree.
+   */
+  private analyzeIndependenceViolations(tree: TractusTree): string {
+    const violations: Array<{
+      branch: string;
+      issues: Array<{ type: string; description: string; severity: string; suggestion: string }>;
+    }> = [];
+
+    // Check independence for each branch
+    for (const [propNum, prop] of tree.propositions) {
+      if (prop.children.length > 1) {
+        const issues = validateTreeBranchIndependence(tree, propNum);
+        if (issues.length > 0) {
+          violations.push({
+            branch: propNum,
+            issues
+          });
+        }
+      }
+    }
+
+    if (violations.length === 0) {
+      return '#### 🔗 Independence Analysis: ✅ No logical independence violations detected';
+    }
+
+    let result = `#### 🔗 Independence Analysis: Found ${violations.length} independence violation(s)\n\n`;
+    
+    violations.forEach(violation => {
+      result += `**Branch ${violation.branch}**: Independence issues between children\n`;
+      violation.issues.forEach(issue => {
+        const severity = issue.severity === 'error' ? '❌' : '⚠️';
+        result += `   ${severity} ${issue.type}: ${issue.description}\n`;
+        result += `     💡 ${issue.suggestion}\n`;
+      });
+      result += '\n';
+    });
+
+    return result;
   }
 
   private handleError(error: unknown): MCPToolResponse {

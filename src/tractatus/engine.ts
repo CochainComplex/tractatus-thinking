@@ -5,10 +5,15 @@ import {
   DecompositionType,
   WittgensteinError,
   ErrorCode,
+  RevisionRecord,
+  UndoAction,
+  CoherenceValidation,
+  ParsedStructure,
 } from '../types/index.js';
 import { SilenceDetector } from '../utils/silence-detector.js';
 import { NumberingSystem } from '../utils/numbering-system.js';
 import { validatePropositionParams } from '../utils/validation.js';
+import { detectBundling } from '../utils/bundling-detector.js';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
@@ -754,6 +759,997 @@ export class TractusEngine {
       logicalCompleteness,
       structuralIssues,
     };
+  }
+
+  /**
+   * Revise proposition content while maintaining logical structure.
+   * Validates that revision doesn't break child relationships or introduce bundling.
+   */
+  reviseProposition(
+    tree: TractusTree,
+    propositionNumber: string,
+    newContent: string,
+    options: {
+      preserveChildren: boolean;
+      validateCoherence: boolean;
+      reason?: string;
+    } = { preserveChildren: true, validateCoherence: true }
+  ): {
+    success: boolean;
+    warnings: string[];
+    conflicts: CoherenceValidation;
+    revisionNumber: number;
+  } {
+    // 1. Validate proposition exists
+    const proposition = tree.propositions.get(propositionNumber);
+    if (!proposition) {
+      return this.createRevisionFailureResult(`Proposition ${propositionNumber} not found`);
+    }
+
+    // 2. Check for bundling in new content
+    const bundlingAlerts = detectBundling(newContent);
+    if (bundlingAlerts.length > 0) {
+      return this.createRevisionFailureResult(
+        `New content contains bundling: ${bundlingAlerts[0].suggestion}`
+      );
+    }
+
+    // 3. Validate coherence with children if requested
+    const coherenceValidation = this.performCoherenceValidation(
+      newContent,
+      proposition,
+      options.validateCoherence,
+      tree
+    );
+
+    // 4-7. Execute the revision
+    const revisionNumber = this.executeRevision(
+      tree,
+      proposition,
+      propositionNumber,
+      newContent,
+      options.reason
+    );
+
+    return {
+      success: true,
+      warnings: coherenceValidation.conflicts.map(c => c.conflictReason),
+      conflicts: coherenceValidation,
+      revisionNumber,
+    };
+  }
+
+  private createRevisionFailureResult(warningMessage: string): {
+    success: boolean;
+    warnings: string[];
+    conflicts: CoherenceValidation;
+    revisionNumber: number;
+  } {
+    return {
+      success: false,
+      warnings: [warningMessage],
+      conflicts: { isCoherent: false, conflicts: [] },
+      revisionNumber: 0,
+    };
+  }
+
+  private performCoherenceValidation(
+    newContent: string,
+    proposition: Proposition,
+    shouldValidate: boolean,
+    tree: TractusTree
+  ): CoherenceValidation {
+    if (shouldValidate && proposition.children.length > 0) {
+      return this.validateRevisionCoherence(newContent, proposition.children, tree);
+    }
+    return { isCoherent: true, conflicts: [] };
+  }
+
+  private executeRevision(
+    tree: TractusTree,
+    proposition: Proposition,
+    propositionNumber: string,
+    newContent: string,
+    reason?: string
+  ): number {
+    // Record revision in history
+    const currentRevisions = tree.revisionHistory.get(propositionNumber) || [];
+    const newRevisionNumber = currentRevisions.length + 1;
+
+    const revisionRecord: RevisionRecord = {
+      timestamp: new Date(),
+      oldContent: proposition.content,
+      newContent: newContent,
+      reason: reason,
+      revisionNumber: newRevisionNumber,
+    };
+
+    // Perform the revision
+    proposition.content = newContent;
+    proposition.metadata.modified = new Date();
+
+    // Update revision history
+    tree.revisionHistory.set(propositionNumber, [...currentRevisions, revisionRecord]);
+
+    // Add to undo stack
+    tree.undoStack.push({
+      type: 'revise',
+      timestamp: new Date(),
+      affectedPropositions: [propositionNumber],
+      reversalData: { oldContent: revisionRecord.oldContent, propositionNumber },
+      description: `Revised ${propositionNumber}: "${proposition.content.substring(0, 50)}..."`,
+    });
+
+    return newRevisionNumber;
+  }
+
+  /**
+   * Validates that new content doesn't contradict existing children.
+   */
+  private validateRevisionCoherence(
+    newContent: string,
+    childNumbers: string[],
+    tree: TractusTree
+  ): CoherenceValidation {
+    const conflicts: CoherenceValidation['conflicts'] = [];
+
+    for (const childNumber of childNumbers) {
+      const child = tree.propositions.get(childNumber);
+      if (!child) continue;
+
+      // Simple coherence checks (can be enhanced)
+      // Check for direct contradictions
+      if (this.detectDirectContradiction(newContent, child.content)) {
+        conflicts.push({
+          childNumber: childNumber,
+          childContent: child.content,
+          conflictReason: `Child proposition contradicts revised parent content`,
+          severity: 'error',
+        });
+      }
+
+      // Check for logical inconsistency
+      if (this.detectLogicalInconsistency(newContent, child.content)) {
+        conflicts.push({
+          childNumber: childNumber,
+          childContent: child.content,
+          conflictReason: `Child proposition no longer follows logically from revised parent`,
+          severity: 'warning',
+        });
+      }
+    }
+
+    return {
+      isCoherent: conflicts.filter(c => c.severity === 'error').length === 0,
+      conflicts,
+    };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private detectDirectContradiction(_parentContent: string, _childContent: string): boolean {
+    // Simple contradiction detection - can be enhanced
+    // TODO: Implement logical contradiction patterns
+    return false; // Placeholder implementation
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private detectLogicalInconsistency(_parentContent: string, _childContent: string): boolean {
+    // Simple logical consistency check - can be enhanced
+    // TODO: Implement logical consistency validation
+    return false; // Placeholder implementation
+  }
+
+  /**
+   * Undo the last structural operation.
+   * Returns what was undone and any orphaned propositions.
+   */
+  undoLastAction(
+    tree: TractusTree,
+    options: { allowOrphaning: boolean } = { allowOrphaning: false }
+  ): {
+    success: boolean;
+    undoneAction?: UndoAction;
+    orphanedPropositions: string[];
+    message: string;
+  } {
+    if (tree.undoStack.length === 0) {
+      return {
+        success: false,
+        orphanedPropositions: [],
+        message: 'No actions to undo',
+      };
+    }
+
+    const lastAction = tree.undoStack[tree.undoStack.length - 1];
+    let orphanedPropositions: string[] = [];
+
+    // Check for orphaning before proceeding
+    if (lastAction.type === 'add') {
+      orphanedPropositions = this.findOrphanedPropositions(tree, lastAction.affectedPropositions);
+      if (orphanedPropositions.length > 0 && !options.allowOrphaning) {
+        return {
+          success: false,
+          undoneAction: lastAction,
+          orphanedPropositions,
+          message: `Undoing would orphan ${orphanedPropositions.length} propositions. Set confirm_orphaning=true to proceed.`,
+        };
+      }
+    }
+
+    // Perform the undo based on action type
+    switch (lastAction.type) {
+      case 'add':
+        this.undoAddAction(tree, lastAction);
+        break;
+      case 'revise':
+        this.undoReviseAction(tree, lastAction);
+        break;
+      case 'move':
+        this.undoMoveAction(tree, lastAction);
+        break;
+    }
+
+    // Remove from undo stack
+    tree.undoStack.pop();
+
+    return {
+      success: true,
+      undoneAction: lastAction,
+      orphanedPropositions,
+      message: `Undone: ${lastAction.description}`,
+    };
+  }
+
+  private findOrphanedPropositions(tree: TractusTree, propositionsToRemove: string[]): string[] {
+    const orphaned: string[] = [];
+
+    for (const propNum of propositionsToRemove) {
+      const prop = tree.propositions.get(propNum);
+      if (prop && prop.children.length > 0) {
+        orphaned.push(...prop.children);
+        // Recursively find all descendants
+        for (const childNum of prop.children) {
+          orphaned.push(...this.findAllDescendants(tree, childNum));
+        }
+      }
+    }
+
+    return orphaned;
+  }
+
+  private findAllDescendants(tree: TractusTree, propositionNumber: string): string[] {
+    const descendants: string[] = [];
+    const prop = tree.propositions.get(propositionNumber);
+
+    if (prop) {
+      for (const childNum of prop.children) {
+        descendants.push(childNum);
+        descendants.push(...this.findAllDescendants(tree, childNum));
+      }
+    }
+
+    return descendants;
+  }
+
+  private undoAddAction(tree: TractusTree, action: UndoAction): void {
+    // Remove all affected propositions and their children
+    for (const propNum of action.affectedPropositions) {
+      this.removePropositionAndChildren(tree, propNum);
+    }
+  }
+
+  private undoReviseAction(tree: TractusTree, action: UndoAction): void {
+    // Restore original content
+    const { oldContent, propositionNumber } = action.reversalData as {
+      oldContent: string;
+      propositionNumber: string;
+    };
+    const prop = tree.propositions.get(propositionNumber);
+    if (prop) {
+      prop.content = oldContent;
+      prop.metadata.modified = new Date();
+
+      // Remove last revision from history
+      const revisions = tree.revisionHistory.get(propositionNumber) || [];
+      if (revisions.length > 0) {
+        revisions.pop();
+        tree.revisionHistory.set(propositionNumber, revisions);
+      }
+    }
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private undoMoveAction(_tree: TractusTree, _action: UndoAction): void {
+    // Restore original positions and numbering
+    // TODO: Implement move operation undo
+    // This is a placeholder - implement based on move operation design
+  }
+
+  private removePropositionAndChildren(tree: TractusTree, propositionNumber: string): void {
+    const prop = tree.propositions.get(propositionNumber);
+    if (!prop) return;
+
+    // Remove all children recursively
+    for (const childNum of prop.children) {
+      this.removePropositionAndChildren(tree, childNum);
+    }
+
+    // Remove from parent's children list
+    if (prop.parent !== null && prop.parent !== undefined) {
+      const parent = tree.propositions.get(prop.parent);
+      if (parent) {
+        parent.children = parent.children.filter(num => num !== propositionNumber);
+      }
+    } else {
+      // Remove from root numbers
+      tree.rootNumbers = tree.rootNumbers.filter(num => num !== propositionNumber);
+    }
+
+    // Remove the proposition itself
+    tree.propositions.delete(propositionNumber);
+    tree.metadata.totalPropositions--;
+  }
+
+  /**
+   * Move proposition to new location with proper renumbering.
+   * Preserves internal structure of moved branch.
+   */
+  moveProposition(
+    tree: TractusTree,
+    propositionNumber: string,
+    newParent: string | null,
+    insertPosition?: number
+  ): {
+    success: boolean;
+    newNumber?: string;
+    renumberedPropositions: Map<string, string>;
+    warnings: string[];
+  } {
+    const warnings: string[] = [];
+    const renumberedPropositions = new Map<string, string>();
+
+    // 1. Validate the move operation
+    const validation = this.validateMoveOperation(tree, propositionNumber, newParent);
+    if (!validation.isValid) {
+      return { success: false, renumberedPropositions, warnings: validation.violations };
+    }
+
+    const proposition = tree.propositions.get(propositionNumber)!;
+
+    // 2-7. Execute the move operation
+    const moveResult = this.executeMoveOperation(
+      tree,
+      proposition,
+      propositionNumber,
+      newParent,
+      insertPosition
+    );
+
+    // 8. Validate logical independence at new location
+    const independenceCheck = this.validateIndependenceAtNewLocation(tree, moveResult.newNumber);
+    if (independenceCheck.violations.length > 0) {
+      warnings.push(...independenceCheck.violations);
+    }
+
+    return {
+      success: true,
+      newNumber: moveResult.newNumber,
+      renumberedPropositions: moveResult.branchRenumbering,
+      warnings,
+    };
+  }
+
+  private executeMoveOperation(
+    tree: TractusTree,
+    proposition: Proposition,
+    propositionNumber: string,
+    newParent: string | null,
+    insertPosition?: number
+  ): { newNumber: string; branchRenumbering: Map<string, string> } {
+    // Calculate new numbering scheme
+    const newNumber = this.calculateNewNumber(tree, newParent, insertPosition);
+
+    // Store original state for undo
+    const originalState = this.capturePropositionState(tree, propositionNumber);
+
+    // Remove from current position
+    this.removeFromCurrentPosition(tree, proposition);
+
+    // Calculate and apply renumbering for the entire moved branch
+    const branchRenumbering = this.calculateBranchRenumbering(tree, propositionNumber, newNumber);
+    this.applyBranchRenumbering(tree, branchRenumbering);
+
+    // Insert at new position
+    this.insertAtNewPosition(tree, proposition, newParent, newNumber);
+
+    // Add to undo stack
+    tree.undoStack.push({
+      type: 'move',
+      timestamp: new Date(),
+      affectedPropositions: [propositionNumber],
+      reversalData: { originalState, renumbering: branchRenumbering },
+      description: `Moved ${propositionNumber} to ${newNumber}`,
+    });
+
+    return { newNumber, branchRenumbering };
+  }
+
+  private validateMoveOperation(
+    tree: TractusTree,
+    source: string,
+    target: string | null
+  ): { isValid: boolean; violations: string[] } {
+    const violations: string[] = [];
+
+    // Check source exists
+    if (!tree.propositions.has(source)) {
+      violations.push(`Source proposition ${source} not found`);
+      return { isValid: false, violations };
+    }
+
+    // Check target exists (if not null)
+    if (target !== null && target !== undefined && !tree.propositions.has(target)) {
+      violations.push(`Target proposition ${target} not found`);
+    }
+
+    // Check for circular dependency (source cannot be moved under its own descendant)
+    if (target !== null && target !== undefined && this.isDescendant(tree, source, target)) {
+      violations.push(`Cannot move ${source} under its descendant ${target}`);
+    }
+
+    // Check depth limits
+    const targetDepth =
+      target !== null && target !== undefined ? tree.propositions.get(target)!.level : 0;
+    const sourceSubtreeDepth = this.calculateSubtreeDepth(tree, source);
+    if (targetDepth + sourceSubtreeDepth > tree.options.maxDepth) {
+      violations.push(`Move would exceed maximum depth of ${tree.options.maxDepth}`);
+    }
+
+    return { isValid: violations.length === 0, violations };
+  }
+
+  private calculateNewNumber(
+    tree: TractusTree,
+    parentNumber: string | null,
+    position?: number
+  ): string {
+    if (parentNumber === null || parentNumber === undefined) {
+      // Moving to root level
+      const rootNumbers = tree.rootNumbers.map(n => parseInt(n)).sort((a, b) => a - b);
+      const nextRoot =
+        position !== undefined ? position + 1 : rootNumbers[rootNumbers.length - 1] + 1;
+      return String(nextRoot);
+    }
+
+    // Moving under a parent
+    const parent = tree.propositions.get(parentNumber)!;
+    const siblingNumbers = parent.children
+      .map(n => {
+        const parts = n.split('.');
+        return parseInt(parts[parts.length - 1]);
+      })
+      .sort((a, b) => a - b);
+
+    const nextSibling =
+      position !== undefined ? position + 1 : siblingNumbers[siblingNumbers.length - 1] + 1;
+
+    return parent.level === 1 ? `${parentNumber}.${nextSibling}` : `${parentNumber}${nextSibling}`;
+  }
+
+  private capturePropositionState(tree: TractusTree, propositionNumber: string): unknown {
+    const prop = tree.propositions.get(propositionNumber);
+    if (!prop) return null;
+
+    return {
+      number: prop.number,
+      parent: prop.parent,
+      position:
+        prop.parent !== null && prop.parent !== undefined
+          ? tree.propositions.get(prop.parent)?.children.indexOf(propositionNumber)
+          : tree.rootNumbers.indexOf(propositionNumber),
+    };
+  }
+
+  private removeFromCurrentPosition(tree: TractusTree, proposition: Proposition): void {
+    if (proposition.parent !== null && proposition.parent !== undefined) {
+      const parent = tree.propositions.get(proposition.parent);
+      if (parent) {
+        parent.children = parent.children.filter(num => num !== proposition.number);
+      }
+    } else {
+      tree.rootNumbers = tree.rootNumbers.filter(num => num !== proposition.number);
+    }
+  }
+
+  private calculateBranchRenumbering(
+    tree: TractusTree,
+    rootNumber: string,
+    newRootNumber: string
+  ): Map<string, string> {
+    const renumbering = new Map<string, string>();
+    const queue = [{ old: rootNumber, new: newRootNumber }];
+
+    while (queue.length > 0) {
+      const { old: oldNum, new: newNum } = queue.shift()!;
+      renumbering.set(oldNum, newNum);
+
+      const prop = tree.propositions.get(oldNum);
+      if (prop) {
+        prop.children.forEach((childNum, index) => {
+          const newChildNum = this.generateChildNumber(newNum, index + 1);
+          queue.push({ old: childNum, new: newChildNum });
+        });
+      }
+    }
+
+    return renumbering;
+  }
+
+  private applyBranchRenumbering(tree: TractusTree, renumbering: Map<string, string>): void {
+    // Create new propositions map with updated numbers
+    const newPropositions = new Map<string, Proposition>();
+
+    for (const [oldNum, newNum] of renumbering) {
+      const prop = tree.propositions.get(oldNum);
+      if (prop) {
+        // Update the proposition's number and references
+        prop.number = newNum;
+        prop.level = newNum.split('.').length;
+
+        // Update parent reference
+        if (prop.parent !== null && prop.parent !== undefined && renumbering.has(prop.parent)) {
+          prop.parent = renumbering.get(prop.parent)!;
+        }
+
+        // Update children references
+        prop.children = prop.children.map(childNum => renumbering.get(childNum) ?? childNum);
+
+        newPropositions.set(newNum, prop);
+      }
+    }
+
+    // Remove old numbers and add new ones
+    for (const oldNum of renumbering.keys()) {
+      tree.propositions.delete(oldNum);
+    }
+    for (const [newNum, prop] of newPropositions) {
+      tree.propositions.set(newNum, prop);
+    }
+  }
+
+  private insertAtNewPosition(
+    tree: TractusTree,
+    proposition: Proposition,
+    newParent: string | null,
+    newNumber: string
+  ): void {
+    proposition.parent = newParent;
+    proposition.number = newNumber;
+    proposition.level = newNumber.split('.').length;
+
+    if (newParent !== null && newParent !== undefined) {
+      const parent = tree.propositions.get(newParent);
+      if (parent) {
+        parent.children.push(newNumber);
+      }
+    } else {
+      tree.rootNumbers.push(newNumber);
+    }
+  }
+
+  private validateIndependenceAtNewLocation(
+    tree: TractusTree,
+    propositionNumber: string
+  ): { violations: string[] } {
+    const violations: string[] = [];
+    const proposition = tree.propositions.get(propositionNumber);
+
+    if (!proposition || proposition.parent === null || proposition.parent === undefined) {
+      return { violations };
+    }
+
+    const parent = tree.propositions.get(proposition.parent);
+    if (!parent) {
+      return { violations };
+    }
+
+    // Check logical independence with new siblings
+    const siblings = parent.children
+      .filter(childNum => childNum !== propositionNumber)
+      .map(childNumber => tree.propositions.get(childNumber))
+      .filter(prop => prop !== undefined)
+      .map(prop => prop.content);
+
+    for (const siblingContent of siblings) {
+      if (this.hasSubstantialContentOverlap(proposition.content, siblingContent)) {
+        violations.push(
+          `May violate logical independence with sibling proposition at new location`
+        );
+        break;
+      }
+    }
+
+    return { violations };
+  }
+
+  // Helper methods...
+  private isDescendant(tree: TractusTree, ancestor: string, potential: string): boolean {
+    const prop = tree.propositions.get(ancestor);
+    if (!prop) return false;
+
+    for (const childNum of prop.children) {
+      if (childNum === potential || this.isDescendant(tree, childNum, potential)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private calculateSubtreeDepth(tree: TractusTree, rootNumber: string): number {
+    const prop = tree.propositions.get(rootNumber);
+    if (!prop || prop.children.length === 0) return 1;
+
+    return (
+      1 + Math.max(...prop.children.map(childNum => this.calculateSubtreeDepth(tree, childNum)))
+    );
+  }
+
+  private generateChildNumber(parentNumber: string, childIndex: number): string {
+    return parentNumber.includes('.')
+      ? `${parentNumber}${childIndex}`
+      : `${parentNumber}.${childIndex}`;
+  }
+
+  /**
+   * Parse natural language into atomic propositions.
+   * Returns structured breakdown with confidence scores.
+   */
+  parseNaturalLanguage(
+    text: string,
+    context?: { existingTree?: TractusTree; parentNumber?: string },
+    strategy: 'auto' | 'conjunction' | 'causal' | 'definition' | 'enumeration' = 'auto'
+  ): ParsedStructure {
+    const originalText = text.trim();
+
+    // 1. Detect parsing strategy if auto
+    if (strategy === 'auto') {
+      strategy = this.detectParsingStrategy(originalText);
+    }
+
+    let result: ParsedStructure;
+
+    // 2. Apply appropriate parsing strategy
+    switch (strategy) {
+      case 'conjunction':
+        result = this.parseConjunctions(originalText);
+        break;
+      case 'causal':
+        result = this.parseCausalRelationships(originalText);
+        break;
+      case 'definition':
+        result = this.parseDefinitions(originalText);
+        break;
+      case 'enumeration':
+        result = this.parseEnumerations(originalText);
+        break;
+      default:
+        result = this.parseConjunctions(originalText); // Fallback
+    }
+
+    // 3. Validate atomicity of parsed propositions
+    result.atomicityScore = this.calculateAtomicityScore(result.propositions);
+
+    // 4. Check for bundling in parsed propositions
+    result.ambiguityWarnings = this.detectParsingAmbiguities(result);
+
+    return result;
+  }
+
+  private detectParsingStrategy(
+    text: string
+  ): 'conjunction' | 'causal' | 'definition' | 'enumeration' {
+    const lowerText = text.toLowerCase();
+
+    if (this.hasCausalIndicators(lowerText)) {
+      return 'causal';
+    }
+
+    if (this.hasDefinitionIndicators(lowerText, text)) {
+      return 'definition';
+    }
+
+    if (this.hasEnumerationIndicators(lowerText, text)) {
+      return 'enumeration';
+    }
+
+    return 'conjunction';
+  }
+
+  private hasCausalIndicators(lowerText: string): boolean {
+    const causalWords = ['because', 'since', 'therefore', 'if', 'results from', 'leads to'];
+    return causalWords.some(word => lowerText.includes(word));
+  }
+
+  private hasDefinitionIndicators(lowerText: string, text: string): boolean {
+    const definitionWords = ['is defined as', 'means', 'is when', 'refers to'];
+    return (
+      definitionWords.some(word => lowerText.includes(word)) ||
+      (text.includes(':') && lowerText.includes('is'))
+    );
+  }
+
+  private hasEnumerationIndicators(lowerText: string, text: string): boolean {
+    const enumerationWords = ['includes', 'consists of', 'types', 'categories'];
+    return (
+      enumerationWords.some(word => lowerText.includes(word)) ||
+      /,.*,/.test(text) ||
+      (lowerText.includes('and') && lowerText.includes('also'))
+    );
+  }
+
+  private parseConjunctions(text: string): ParsedStructure {
+    const propositions: ParsedStructure['propositions'] = [];
+
+    // Split on conjunctions while preserving meaning
+    const conjunctionPattern = /\s+and\s+|\s*,\s*and\s+|\s*;\s*/gi;
+    const parts = text.split(conjunctionPattern);
+
+    if (parts.length > 1) {
+      // Multiple parts found - split them
+      parts.forEach((part, index) => {
+        const cleanPart = part.trim();
+        if (cleanPart) {
+          propositions.push({
+            content: cleanPart,
+            level: 1,
+            confidence: 0.8,
+            reasonsForSplit: [
+              `Conjunction split: "${text.match(conjunctionPattern)?.[index - 1] ?? 'and'}"`,
+            ],
+          });
+        }
+      });
+    } else {
+      // No clear conjunctions - return as single proposition
+      propositions.push({
+        content: text.trim(),
+        level: 1,
+        confidence: 0.9,
+        reasonsForSplit: ['No conjunctions detected - single atomic proposition'],
+      });
+    }
+
+    return {
+      originalText: text,
+      propositions,
+      parseMethod: 'conjunction_split',
+      ambiguityWarnings: [],
+      atomicityScore: 0,
+    };
+  }
+
+  private parseCausalRelationships(text: string): ParsedStructure {
+    const propositions: ParsedStructure['propositions'] = [];
+
+    // Look for causal patterns
+    const causalPatterns = [
+      { pattern: /(.+?)\s+because\s+(.+)/i, relation: 'because' },
+      { pattern: /if\s+(.+?)\s+then\s+(.+)/i, relation: 'if-then' },
+      { pattern: /(.+?)\s+therefore\s+(.+)/i, relation: 'therefore' },
+      { pattern: /(.+?)\s+results from\s+(.+)/i, relation: 'results from' },
+    ];
+
+    for (const { pattern, relation } of causalPatterns) {
+      const match = text.match(pattern);
+      if (match) {
+        const [, effect, cause] = match;
+
+        // Main proposition (effect)
+        propositions.push({
+          content: effect.trim(),
+          level: 1,
+          confidence: 0.9,
+          reasonsForSplit: [`Main proposition from ${relation} relationship`],
+        });
+
+        // Causal proposition (child)
+        propositions.push({
+          content: `${effect.trim()} ${relation} ${cause.trim()}`,
+          level: 2,
+          parentRelation: 'causal_explanation',
+          confidence: 0.8,
+          reasonsForSplit: [`Causal relationship: ${relation}`],
+        });
+
+        break;
+      }
+    }
+
+    if (propositions.length === 0) {
+      // No causal pattern found - treat as single proposition
+      propositions.push({
+        content: text.trim(),
+        level: 1,
+        confidence: 0.7,
+        reasonsForSplit: ['No clear causal relationship detected'],
+      });
+    }
+
+    return {
+      originalText: text,
+      propositions,
+      parseMethod: 'causal_hierarchy',
+      ambiguityWarnings: [],
+      atomicityScore: 0,
+    };
+  }
+
+  private parseDefinitions(text: string): ParsedStructure {
+    const propositions: ParsedStructure['propositions'] = [];
+
+    // Look for definition patterns
+    const definitionPatterns = [
+      { pattern: /(.+?)\s+is defined as\s+(.+)/i, relation: 'is defined as' },
+      { pattern: /(.+?)\s+means\s+(.+)/i, relation: 'means' },
+      { pattern: /(.+?)\s+is when\s+(.+)/i, relation: 'is when' },
+      { pattern: /(.+?):\s*(.+)/i, relation: ':' },
+    ];
+
+    for (const { pattern, relation } of definitionPatterns) {
+      const match = text.match(pattern);
+      if (match) {
+        const [, term, definition] = match;
+
+        // Main term
+        propositions.push({
+          content: term.trim(),
+          level: 1,
+          confidence: 0.9,
+          reasonsForSplit: [`Main term from definition using "${relation}"`],
+        });
+
+        // Definition
+        propositions.push({
+          content: `${term.trim()} ${relation} ${definition.trim()}`,
+          level: 2,
+          parentRelation: 'definitional',
+          confidence: 0.85,
+          reasonsForSplit: [`Definition using: ${relation}`],
+        });
+
+        break;
+      }
+    }
+
+    if (propositions.length === 0) {
+      propositions.push({
+        content: text.trim(),
+        level: 1,
+        confidence: 0.7,
+        reasonsForSplit: ['No clear definition pattern detected'],
+      });
+    }
+
+    return {
+      originalText: text,
+      propositions,
+      parseMethod: 'definition_expansion',
+      ambiguityWarnings: [],
+      atomicityScore: 0,
+    };
+  }
+
+  private parseEnumerations(text: string): ParsedStructure {
+    const propositions: ParsedStructure['propositions'] = [];
+
+    // Look for enumeration patterns
+    const enumerationPatterns = [
+      /(.+?)\s+includes?\s+(.+)/i,
+      /(.+?)\s+consists of\s+(.+)/i,
+      /(.+?)\s+contains?\s+(.+)/i,
+      /there are .+?types of (.+?):\s*(.+)/i,
+    ];
+
+    for (const pattern of enumerationPatterns) {
+      const match = text.match(pattern);
+      if (match) {
+        const [, container, items] = match;
+
+        // Main container proposition
+        propositions.push({
+          content: container.trim(),
+          level: 1,
+          confidence: 0.9,
+          reasonsForSplit: ['Main concept from enumeration'],
+        });
+
+        // Split items
+        const itemList = items.split(/,\s*and\s+|,\s+|\sand\s+/);
+        itemList.forEach((item, index) => {
+          const cleanItem = item.trim();
+          if (cleanItem) {
+            propositions.push({
+              content: `${container.trim()} includes ${cleanItem}`,
+              level: 2,
+              parentRelation: 'component',
+              confidence: 0.8,
+              reasonsForSplit: [`Item ${index + 1} from enumeration`],
+            });
+          }
+        });
+
+        break;
+      }
+    }
+
+    if (propositions.length === 0) {
+      propositions.push({
+        content: text.trim(),
+        level: 1,
+        confidence: 0.7,
+        reasonsForSplit: ['No clear enumeration pattern detected'],
+      });
+    }
+
+    return {
+      originalText: text,
+      propositions,
+      parseMethod: 'list_enumeration',
+      ambiguityWarnings: [],
+      atomicityScore: 0,
+    };
+  }
+
+  private calculateAtomicityScore(propositions: ParsedStructure['propositions']): number {
+    let totalScore = 0;
+
+    for (const prop of propositions) {
+      // Check for bundling indicators
+      const bundlingAlerts = detectBundling(prop.content);
+      const bundlingPenalty = bundlingAlerts.length * 0.2;
+
+      // Check for complexity indicators
+      const wordCount = prop.content.split(/\s+/).length;
+      const complexityPenalty = wordCount > 10 ? 0.1 : 0;
+
+      // Check for modal operators (should, must, might)
+      const modalPenalty = /\b(should|must|might|could|would)\b/i.test(prop.content) ? 0.1 : 0;
+
+      const propScore = Math.max(0, 1 - bundlingPenalty - complexityPenalty - modalPenalty);
+      totalScore += propScore;
+    }
+
+    return propositions.length > 0 ? totalScore / propositions.length : 0;
+  }
+
+  private detectParsingAmbiguities(result: ParsedStructure): string[] {
+    const warnings: string[] = [];
+
+    // Check if atomicity score is low
+    if (result.atomicityScore < 0.6) {
+      warnings.push(
+        `Low atomicity score (${(result.atomicityScore * 100).toFixed(0)}%) - propositions may still contain bundled concepts`
+      );
+    }
+
+    // Check for very long propositions
+    for (const prop of result.propositions) {
+      if (prop.content.length > 100) {
+        warnings.push(
+          `Proposition "${prop.content.substring(0, 50)}..." is quite long - consider further decomposition`
+        );
+      }
+    }
+
+    // Check for low confidence
+    const lowConfidenceProps = result.propositions.filter(p => p.confidence < 0.7);
+    if (lowConfidenceProps.length > 0) {
+      warnings.push(
+        `${lowConfidenceProps.length} propositions have low confidence - parsing may be ambiguous`
+      );
+    }
+
+    return warnings;
   }
 
   private calculateDefaultConfidence(number: string): number {

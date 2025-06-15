@@ -115,6 +115,10 @@ The structure reveals dependencies that change how you plan implementation.
 - navigate: Move through your analysis to understand relationships
 - export: Get clean documentation of your discoveries
 - analyze: Check structural completeness and get guidance
+- revise: Update proposition content while preserving logical structure
+- undo: Single-step rollback for when you make structural mistakes
+- move: Restructure propositions as your understanding evolves
+- quickparse: Convert natural language into atomic propositions automatically
 
 🚀 START HERE
 The best way to understand is to try it:
@@ -130,7 +134,17 @@ function createCoreProperties(): Record<string, unknown> {
     operation: {
       type: 'string',
       description: 'Operation to perform',
-      enum: ['start', 'add', 'navigate', 'export', 'analyze'],
+      enum: [
+        'start',
+        'add',
+        'navigate',
+        'export',
+        'analyze',
+        'revise',
+        'undo',
+        'move',
+        'quickparse',
+      ],
     },
   };
 }
@@ -202,6 +216,67 @@ function createAddProperties(): Record<string, unknown> {
   };
 }
 
+function createEnhancedOperationProperties(): Record<string, unknown> {
+  return {
+    // For 'revise' operation
+    proposition_number: {
+      type: 'string',
+      description: 'The proposition number to revise (required for revise operation)',
+    },
+    new_content: {
+      type: 'string',
+      description: 'New content for the proposition (required for revise operation)',
+    },
+    preserve_children: {
+      type: 'boolean',
+      description:
+        'Whether to preserve child propositions during revision (optional, default true)',
+    },
+    validate_coherence: {
+      type: 'boolean',
+      description: 'Whether to validate coherence with children (optional, default true)',
+    },
+
+    // For 'undo' operation
+    confirm_orphaning: {
+      type: 'boolean',
+      description: 'Confirm that orphaning propositions is acceptable (optional)',
+    },
+
+    // For 'move' operation
+    new_parent_number: {
+      type: ['string', 'null'],
+      description:
+        'New parent proposition number, or null for root level (optional for move operation)',
+    },
+    new_position: {
+      type: 'number',
+      description: 'Position among siblings at new location (optional)',
+    },
+
+    // For 'quickparse' operation
+    natural_text: {
+      type: 'string',
+      description:
+        'Natural language text to parse into propositions (required for quickparse operation)',
+    },
+    preview_only: {
+      type: 'boolean',
+      description: 'Whether to only preview parsing without adding (optional, default true)',
+    },
+    auto_add: {
+      type: 'boolean',
+      description:
+        'Whether to automatically add parsed propositions (optional, requires session_id)',
+    },
+    parsing_strategy: {
+      type: 'string',
+      enum: ['auto', 'conjunction', 'causal', 'definition', 'enumeration'],
+      description: 'Strategy for parsing natural language (optional, default auto)',
+    },
+  };
+}
+
 function createNavigateAndExportProperties(): Record<string, unknown> {
   return {
     target: {
@@ -233,6 +308,7 @@ function createSchemaProperties(): Record<string, unknown> {
     ...createCoreProperties(),
     ...createStartProperties(),
     ...createAddProperties(),
+    ...createEnhancedOperationProperties(),
     ...createNavigateAndExportProperties(),
   };
 }

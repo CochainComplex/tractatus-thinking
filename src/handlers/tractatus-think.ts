@@ -4,6 +4,10 @@ import {
   TractusTree,
   WittgensteinError,
   ErrorCode,
+  ReviseParams,
+  UndoParams,
+  MoveParams,
+  QuickParseParams,
 } from '../types/index.js';
 import { TractusEngine } from '../tractatus/engine.js';
 import { SessionManager } from './session-manager.js';
@@ -11,6 +15,10 @@ import { ClearThinkingHandler } from './clear_thinking.js';
 import { AddInsightHandler } from './add-proposition.js';
 import { NavigationHandler } from './navigate.js';
 import { ExportHandler } from './export.js';
+import { ReviseHandler } from './revise.js';
+import { UndoHandler } from './undo.js';
+import { MoveHandler } from './move.js';
+import { QuickParseHandler } from './quickparse.js';
 import { detectBundling } from '../utils/bundling-detector.js';
 import { analyzeDecomposition } from '../utils/decomposition-advisor.js';
 import { validateTreeBranchIndependence } from '../utils/independence-validator.js';
@@ -25,6 +33,10 @@ export class TractusThinkHandler {
   private addInsightHandler: AddInsightHandler;
   private navigationHandler: NavigationHandler;
   private exportHandler: ExportHandler;
+  private reviseHandler: ReviseHandler;
+  private undoHandler: UndoHandler;
+  private moveHandler: MoveHandler;
+  private quickParseHandler: QuickParseHandler;
   private sessionManager: SessionManager;
   private engine: TractusEngine;
 
@@ -34,6 +46,13 @@ export class TractusThinkHandler {
     this.addInsightHandler = new AddInsightHandler(this.sessionManager);
     this.navigationHandler = new NavigationHandler(this.sessionManager);
     this.exportHandler = new ExportHandler(this.sessionManager);
+
+    // NEW HANDLERS
+    this.reviseHandler = new ReviseHandler(this.sessionManager);
+    this.undoHandler = new UndoHandler(this.sessionManager);
+    this.moveHandler = new MoveHandler(this.sessionManager);
+    this.quickParseHandler = new QuickParseHandler(this.sessionManager);
+
     this.engine = new TractusEngine();
   }
 
@@ -56,6 +75,17 @@ export class TractusThinkHandler {
           return await this.handleExport(params);
         case 'analyze':
           return await this.handleAnalyze(params);
+
+        // NEW OPERATIONS
+        case 'revise':
+          return await this.handleRevise(params);
+        case 'undo':
+          return await this.handleUndo(params);
+        case 'move':
+          return await this.handleMove(params);
+        case 'quickparse':
+          return await this.handleQuickParse(params);
+
         default:
           throw new WittgensteinError(
             `Unknown operation: ${params.operation}`,
@@ -296,7 +326,7 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
         bundlingIssues.push({
           proposition: propNum,
           content: prop.content.substring(0, 50) + (prop.content.length > 50 ? '...' : ''),
-          alerts
+          alerts,
         });
       }
     }
@@ -306,7 +336,7 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     let result = `#### 🎯 Bundling Analysis: Found ${bundlingIssues.length} proposition(s) with potential bundling\n\n`;
-    
+
     bundlingIssues.forEach(issue => {
       result += `**${issue.proposition}**: "${issue.content}"\n`;
       issue.alerts.forEach(alert => {
@@ -341,7 +371,7 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
         opportunities.push({
           proposition: propNum,
           content: prop.content.substring(0, 50) + (prop.content.length > 50 ? '...' : ''),
-          suggestion
+          suggestion,
         });
       }
     }
@@ -351,7 +381,7 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     let result = `#### 🌱 Decomposition Analysis: Found ${opportunities.length} decomposition opportunity(ies)\n\n`;
-    
+
     opportunities.forEach(opp => {
       result += `**${opp.proposition}**: "${opp.content}"\n`;
       result += `   - Reason: ${opp.suggestion.reason}\n`;
@@ -382,7 +412,7 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
         if (issues.length > 0) {
           violations.push({
             branch: propNum,
-            issues
+            issues,
           });
         }
       }
@@ -393,7 +423,7 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     let result = `#### 🔗 Independence Analysis: Found ${violations.length} independence violation(s)\n\n`;
-    
+
     violations.forEach(violation => {
       result += `**Branch ${violation.branch}**: Independence issues between children\n`;
       violation.issues.forEach(issue => {
@@ -405,6 +435,91 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     });
 
     return result;
+  }
+
+  /**
+   * Handle revise operation.
+   */
+  private async handleRevise(params: TractusThinkParams): Promise<MCPToolResponse> {
+    if (!params.session_id || !params.proposition_number || !params.new_content) {
+      throw new WittgensteinError(
+        'session_id, proposition_number, and new_content are required for revise operation',
+        ErrorCode.INVALID_INPUT
+      );
+    }
+
+    const reviseParams: ReviseParams = {
+      session_id: params.session_id,
+      proposition_number: params.proposition_number,
+      new_content: params.new_content,
+      preserve_children: params.preserve_children,
+      validate_coherence: params.validate_coherence,
+    };
+
+    return this.reviseHandler.handle(reviseParams);
+  }
+
+  /**
+   * Handle undo operation.
+   */
+  private async handleUndo(params: TractusThinkParams): Promise<MCPToolResponse> {
+    if (!params.session_id) {
+      throw new WittgensteinError(
+        'session_id is required for undo operation',
+        ErrorCode.INVALID_INPUT
+      );
+    }
+
+    const undoParams: UndoParams = {
+      session_id: params.session_id,
+      confirm_orphaning: params.confirm_orphaning,
+    };
+
+    return this.undoHandler.handle(undoParams);
+  }
+
+  /**
+   * Handle move operation.
+   */
+  private async handleMove(params: TractusThinkParams): Promise<MCPToolResponse> {
+    if (!params.session_id || !params.proposition_number) {
+      throw new WittgensteinError(
+        'session_id and proposition_number are required for move operation',
+        ErrorCode.INVALID_INPUT
+      );
+    }
+
+    const moveParams: MoveParams = {
+      session_id: params.session_id,
+      proposition_number: params.proposition_number,
+      new_parent_number: params.new_parent_number,
+      new_position: params.new_position,
+    };
+
+    return this.moveHandler.handle(moveParams);
+  }
+
+  /**
+   * Handle quickparse operation.
+   */
+  private async handleQuickParse(params: TractusThinkParams): Promise<MCPToolResponse> {
+    if (!params.natural_text) {
+      throw new WittgensteinError(
+        'natural_text is required for quickparse operation',
+        ErrorCode.INVALID_INPUT
+      );
+    }
+
+    const quickParseParams: QuickParseParams = {
+      session_id: params.session_id,
+      natural_text: params.natural_text,
+      preview_only: params.preview_only,
+      auto_add: params.auto_add,
+      parent_number: params.parent_number,
+      parsing_strategy: params.parsing_strategy,
+    };
+
+    return this.quickParseHandler.handle(quickParseParams);
   }
 
   private handleError(error: unknown): MCPToolResponse {

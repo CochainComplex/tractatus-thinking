@@ -206,7 +206,16 @@ export interface MCPToolResponse {
 }
 
 // Unified Tractatus Think Parameters
-export type TractusOperation = 'start' | 'add' | 'navigate' | 'export' | 'analyze';
+export type TractusOperation =
+  | 'start'
+  | 'add'
+  | 'navigate'
+  | 'export'
+  | 'analyze'
+  | 'revise'
+  | 'undo'
+  | 'move'
+  | 'quickparse';
 
 export interface TractusThinkParams {
   operation: TractusOperation;

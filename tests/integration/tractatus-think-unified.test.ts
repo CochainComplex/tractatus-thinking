@@ -99,14 +99,12 @@ describe('TractusThink Unified Interface', () => {
       const exportResult = await handler.handle(exportParams);
       expect(exportResult.isError).toBe(false);
       expect(exportResult.content[0].text).toContain('# What is a well-designed API?');
+      expect(exportResult.content[0].text).toContain('1\tWell-designed APIs have clear contracts');
       expect(exportResult.content[0].text).toContain(
-        '1     Well-designed APIs have clear contracts'
+        '1.1\tClear contracts specify inputs and outputs precisely'
       );
       expect(exportResult.content[0].text).toContain(
-        '1.1   Clear contracts specify inputs and outputs precisely'
-      );
-      expect(exportResult.content[0].text).toContain(
-        '2     Well-designed APIs are consistent in naming patterns'
+        '2\tWell-designed APIs are consistent in naming patterns'
       );
     });
 

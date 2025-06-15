@@ -124,12 +124,22 @@ Remember: YOU are the thinker. This tool reveals the logical structure your natu
 
 Your bundled, compound thoughts contain discoveries waiting to be uncovered. This tool helps you find them.`;
 
-// Helper function to create start operation properties
+// Helper functions to create schema properties (split for ESLint compliance)
+function createCoreProperties(): Record<string, unknown> {
+  return {
+    operation: {
+      type: 'string',
+      description: 'Operation to perform',
+      enum: ['start', 'add', 'navigate', 'export', 'analyze'],
+    },
+  };
+}
+
 function createStartProperties(): Record<string, unknown> {
   return {
     concept: {
       type: 'string',
-      description: 'The concept or question to analyze (e.g., "What is consciousness?")',
+      description: 'The concept or question to analyze (required for "start" operation)',
     },
     thoughts: {
       type: 'string',
@@ -137,7 +147,7 @@ function createStartProperties(): Record<string, unknown> {
     },
     depth_limit: {
       type: 'number',
-      description: 'Maximum depth of analysis (default: 5)',
+      description: 'Maximum depth of analysis',
       minimum: 1,
       maximum: 10,
       default: 5,
@@ -150,7 +160,7 @@ function createStartProperties(): Record<string, unknown> {
     },
     confidence_threshold: {
       type: 'number',
-      description: 'Minimum confidence for propositions (default: 0.3)',
+      description: 'Minimum confidence for propositions',
       minimum: 0.1,
       maximum: 1.0,
       default: 0.3,
@@ -158,20 +168,20 @@ function createStartProperties(): Record<string, unknown> {
   };
 }
 
-// Helper function to create add operation properties
 function createAddProperties(): Record<string, unknown> {
   return {
     session_id: {
       type: 'string',
-      description: 'The session ID (required for add, navigate, export, analyze)',
+      description: 'The session ID (required for add, navigate, export, analyze operations)',
     },
     content: {
       type: 'string',
-      description: 'The proposition content (for add operation)',
+      description: 'The proposition content (required for "add" operation)',
     },
     parent_number: {
       type: ['string', 'null'],
-      description: 'Parent proposition number (null for root)',
+      default: null,
+      description: 'Parent proposition number (optional for "add" operation)',
     },
     decomposition_type: {
       type: 'string',
@@ -185,78 +195,58 @@ function createAddProperties(): Record<string, unknown> {
     },
     confidence: {
       type: 'number',
-      description: 'Confidence level (0.1-1.0)',
+      description: 'Confidence level',
       minimum: 0.1,
       maximum: 1.0,
     },
   };
 }
 
-// Create schema validation rules
-function createSchemaValidation(): unknown[] {
-  return [
-    {
-      if: { properties: { operation: { const: 'start' } } },
-      then: { required: ['concept'] },
+function createNavigateAndExportProperties(): Record<string, unknown> {
+  return {
+    target: {
+      type: 'string',
+      description:
+        'Navigation target: proposition number, "parent", "child", "sibling", or "root" (required for "navigate")',
     },
-    {
-      if: { properties: { operation: { const: 'add' } } },
-      then: { required: ['session_id', 'content'] },
+    child_index: {
+      type: 'number',
+      description: 'Index of child to navigate to (when target is "child")',
+      minimum: 0,
     },
-    {
-      if: { properties: { operation: { const: 'navigate' } } },
-      then: { required: ['session_id', 'target'] },
+    format: {
+      type: 'string',
+      description: 'Export format',
+      enum: ['markdown', 'json', 'graphviz'],
+      default: 'markdown',
     },
-    {
-      if: { properties: { operation: { const: 'export' } } },
-      then: { required: ['session_id'] },
+    include_metadata: {
+      type: 'boolean',
+      description: 'Include analysis metadata in export',
+      default: false,
     },
-    {
-      if: { properties: { operation: { const: 'analyze' } } },
-      then: { required: ['session_id'] },
-    },
-  ];
+  };
 }
 
-// Configure MCP tool
+function createSchemaProperties(): Record<string, unknown> {
+  return {
+    ...createCoreProperties(),
+    ...createStartProperties(),
+    ...createAddProperties(),
+    ...createNavigateAndExportProperties(),
+  };
+}
+
+// Configure MCP tool with flat schema (Claude Code compatible)
 function createTractusThinkTool(): unknown {
   return {
     name: 'tractatus_think',
     description: TRACTATUS_THINK_DESCRIPTION,
     inputSchema: {
       type: 'object',
-      properties: {
-        operation: {
-          type: 'string',
-          description: 'Operation to perform',
-          enum: ['start', 'add', 'navigate', 'export', 'analyze'],
-        },
-        ...createStartProperties(),
-        ...createAddProperties(),
-        target: {
-          type: 'string',
-          description:
-            'Navigation target: proposition number, "parent", "child", "sibling", or "root"',
-        },
-        child_index: {
-          type: 'number',
-          description: 'Index of child to navigate to (when target is "child")',
-          minimum: 0,
-        },
-        format: {
-          type: 'string',
-          description: 'Export format',
-          enum: ['markdown', 'json', 'graphviz'],
-          default: 'markdown',
-        },
-        include_metadata: {
-          type: 'boolean',
-          description: 'Include analysis metadata in export',
-          default: false,
-        },
-      },
-      required: ['operation'],
-      allOf: createSchemaValidation(),
+      properties: createSchemaProperties(),
+      required: ['operation'], // Only require operation at schema level
+      additionalProperties: false,
     },
   };
 }

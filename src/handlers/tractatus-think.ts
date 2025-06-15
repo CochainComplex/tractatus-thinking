@@ -43,15 +43,15 @@ export class TractusThinkHandler {
 
       switch (params.operation) {
         case 'start':
-          return this.handleStart(params);
+          return await this.handleStart(params);
         case 'add':
-          return this.handleAdd(params);
+          return await this.handleAdd(params);
         case 'navigate':
-          return this.handleNavigate(params);
+          return await this.handleNavigate(params);
         case 'export':
-          return this.handleExport(params);
+          return await this.handleExport(params);
         case 'analyze':
-          return this.handleAnalyze(params);
+          return await this.handleAnalyze(params);
         default:
           throw new WittgensteinError(
             `Unknown operation: ${params.operation}`,

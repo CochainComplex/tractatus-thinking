@@ -1963,7 +1963,7 @@ export class TractusEngine {
       // Moving to root level
       const rootNumbers = tree.rootNumbers.map(n => parseInt(n)).sort((a, b) => a - b);
       const nextRoot =
-        position !== undefined ? position + 1 : rootNumbers[rootNumbers.length - 1] + 1;
+        position !== undefined ? position + 1 : (rootNumbers[rootNumbers.length - 1] ?? 0) + 1;
       return String(nextRoot);
     }
 
@@ -1972,12 +1972,12 @@ export class TractusEngine {
     const siblingNumbers = parent.children
       .map(n => {
         const parts = n.split('.');
-        return parseInt(parts[parts.length - 1]);
+        return parseInt(parts[parts.length - 1] ?? '1');
       })
       .sort((a, b) => a - b);
 
     const nextSibling =
-      position !== undefined ? position + 1 : siblingNumbers[siblingNumbers.length - 1] + 1;
+      position !== undefined ? position + 1 : (siblingNumbers[siblingNumbers.length - 1] ?? 0) + 1;
 
     return parent.level === 1 ? `${parentNumber}.${nextSibling}` : `${parentNumber}${nextSibling}`;
   }
@@ -2152,7 +2152,7 @@ export class TractusEngine {
    */
   parseNaturalLanguage(
     text: string,
-    context?: { existingTree?: TractusTree; parentNumber?: string },
+    _context?: { existingTree?: TractusTree; parentNumber?: string },
     strategy: 'auto' | 'conjunction' | 'causal' | 'definition' | 'enumeration' = 'auto'
   ): ParsedStructure {
     const originalText = text.trim();
@@ -2287,7 +2287,7 @@ export class TractusEngine {
 
     for (const { pattern, relation } of causalPatterns) {
       const match = text.match(pattern);
-      if (match) {
+      if (match && match[1] != null && match[2] != null) {
         const [, effect, cause] = match;
 
         // Main proposition (effect)
@@ -2343,7 +2343,7 @@ export class TractusEngine {
 
     for (const { pattern, relation } of definitionPatterns) {
       const match = text.match(pattern);
-      if (match) {
+      if (match && match[1] != null && match[2] != null) {
         const [, term, definition] = match;
 
         // Main term
@@ -2398,7 +2398,7 @@ export class TractusEngine {
 
     for (const pattern of enumerationPatterns) {
       const match = text.match(pattern);
-      if (match) {
+      if (match && match[1] != null && match[2] != null) {
         const [, container, items] = match;
 
         // Main container proposition

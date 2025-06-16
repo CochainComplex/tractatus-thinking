@@ -799,7 +799,7 @@ export class TractusEngine {
     const bundlingAlerts = detectBundling(newContent);
     if (bundlingAlerts.length > 0) {
       return this.createRevisionFailureResult(
-        `New content contains bundling: ${bundlingAlerts[0].suggestion}`
+        `New content contains bundling: ${bundlingAlerts[0]?.suggestion ?? 'content is bundled'}`
       );
     }
 
@@ -869,7 +869,7 @@ export class TractusEngine {
       timestamp: new Date(),
       oldContent: proposition.content,
       newContent: newContent,
-      reason: reason,
+      reason: reason ?? 'Content revision',
       revisionNumber: newRevisionNumber,
     };
 
@@ -1057,8 +1057,9 @@ export class TractusEngine {
     const match2Always = content2.match(alwaysPattern);
 
     return (
-      (match1Always && match2Never && this.isSameLogicalSubject(match1Always, match2Never)) ||
-      (match1Never && match2Always && this.isSameLogicalSubject(match1Never, match2Always))
+      ((match1Always && match2Never && this.isSameLogicalSubject(match1Always, match2Never)) ||
+        (match1Never && match2Always && this.isSameLogicalSubject(match1Never, match2Always))) ??
+      false
     );
   }
 
@@ -1072,10 +1073,13 @@ export class TractusEngine {
     const match2Constantly = content2.match(constantlyPattern);
 
     return (
-      (match1Constantly &&
+      ((match1Constantly &&
         match2Never &&
         this.isSameLogicalSubject(match1Constantly, match2Never)) ||
-      (match1Never && match2Constantly && this.isSameLogicalSubject(match1Never, match2Constantly))
+        (match1Never &&
+          match2Constantly &&
+          this.isSameLogicalSubject(match1Never, match2Constantly))) ??
+      false
     );
   }
 
@@ -1089,8 +1093,13 @@ export class TractusEngine {
     const match2Sometimes = content2.match(sometimesPattern);
 
     return (
-      (match1Sometimes && match2Never && this.isSameLogicalSubject(match1Sometimes, match2Never)) ||
-      (match1Never && match2Sometimes && this.isSameLogicalSubject(match1Never, match2Sometimes))
+      ((match1Sometimes &&
+        match2Never &&
+        this.isSameLogicalSubject(match1Sometimes, match2Never)) ||
+        (match1Never &&
+          match2Sometimes &&
+          this.isSameLogicalSubject(match1Never, match2Sometimes))) ??
+      false
     );
   }
 
@@ -1142,8 +1151,9 @@ export class TractusEngine {
     const match2Has = content2.match(hasPattern);
 
     return (
-      (match1Has && match2Lacks && this.isSameLogicalSubject(match1Has, match2Lacks)) ||
-      (match1Lacks && match2Has && this.isSameLogicalSubject(match1Lacks, match2Has))
+      ((match1Has && match2Lacks && this.isSameLogicalSubject(match1Has, match2Lacks)) ||
+        (match1Lacks && match2Has && this.isSameLogicalSubject(match1Lacks, match2Has))) ??
+      false
     );
   }
 
@@ -1157,12 +1167,13 @@ export class TractusEngine {
     const match2Contains = content2.match(containsPattern);
 
     return (
-      (match1Contains &&
+      ((match1Contains &&
         match2Excludes &&
         this.isSameLogicalSubject(match1Contains, match2Excludes)) ||
-      (match1Excludes &&
-        match2Contains &&
-        this.isSameLogicalSubject(match1Excludes, match2Contains))
+        (match1Excludes &&
+          match2Contains &&
+          this.isSameLogicalSubject(match1Excludes, match2Contains))) ??
+      false
     );
   }
 
@@ -1176,8 +1187,11 @@ export class TractusEngine {
     const match2Includes = content2.match(includesPattern);
 
     return (
-      (match1Includes && match2Omits && this.isSameLogicalSubject(match1Includes, match2Omits)) ||
-      (match1Omits && match2Includes && this.isSameLogicalSubject(match1Omits, match2Includes))
+      ((match1Includes && match2Omits && this.isSameLogicalSubject(match1Includes, match2Omits)) ||
+        (match1Omits &&
+          match2Includes &&
+          this.isSameLogicalSubject(match1Omits, match2Includes))) ??
+      false
     );
   }
 

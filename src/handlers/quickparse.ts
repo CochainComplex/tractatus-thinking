@@ -34,7 +34,7 @@ export class QuickParseHandler {
         params.natural_text,
         params.session_id
           ? {
-              existingTree: this.sessionManager.getSession(params.session_id),
+              existingTree: this.sessionManager.getSession(params.session_id) || undefined,
               parentNumber: params.parent_number || undefined,
             }
           : undefined,
@@ -225,7 +225,9 @@ export class QuickParseHandler {
 
     addResult.addedNumbers.forEach((number: string, index: number) => {
       const prop = parseResult.propositions[index];
-      response += `${number}: "${prop.content}"\n`;
+      if (prop) {
+        response += `${number}: "${prop.content}"\n`;
+      }
     });
 
     if (addResult.warnings.length > 0) {

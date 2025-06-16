@@ -99,6 +99,9 @@ export class UndoHandler {
     description: string;
   } {
     const lastAction = tree.undoStack[tree.undoStack.length - 1];
+    if (!lastAction) {
+      throw new Error('No action to analyze for orphaning');
+    }
 
     return {
       actionType: lastAction.type,

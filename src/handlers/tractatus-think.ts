@@ -452,8 +452,12 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
       session_id: params.session_id,
       proposition_number: params.proposition_number,
       new_content: params.new_content,
-      preserve_children: params.preserve_children,
-      validate_coherence: params.validate_coherence,
+      ...(params.preserve_children !== undefined && {
+        preserve_children: params.preserve_children,
+      }),
+      ...(params.validate_coherence !== undefined && {
+        validate_coherence: params.validate_coherence,
+      }),
     };
 
     return this.reviseHandler.handle(reviseParams);
@@ -472,7 +476,9 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
 
     const undoParams: UndoParams = {
       session_id: params.session_id,
-      confirm_orphaning: params.confirm_orphaning,
+      ...(params.confirm_orphaning !== undefined && {
+        confirm_orphaning: params.confirm_orphaning,
+      }),
     };
 
     return this.undoHandler.handle(undoParams);
@@ -492,8 +498,10 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     const moveParams: MoveParams = {
       session_id: params.session_id,
       proposition_number: params.proposition_number,
-      new_parent_number: params.new_parent_number,
-      new_position: params.new_position,
+      ...(params.new_parent_number !== undefined && {
+        new_parent_number: params.new_parent_number,
+      }),
+      ...(params.new_position !== undefined && { new_position: params.new_position }),
     };
 
     return this.moveHandler.handle(moveParams);
@@ -511,12 +519,12 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     const quickParseParams: QuickParseParams = {
-      session_id: params.session_id,
       natural_text: params.natural_text,
-      preview_only: params.preview_only,
-      auto_add: params.auto_add,
-      parent_number: params.parent_number,
-      parsing_strategy: params.parsing_strategy,
+      ...(params.session_id !== undefined && { session_id: params.session_id }),
+      ...(params.preview_only !== undefined && { preview_only: params.preview_only }),
+      ...(params.auto_add !== undefined && { auto_add: params.auto_add }),
+      ...(params.parent_number !== undefined && { parent_number: params.parent_number }),
+      ...(params.parsing_strategy !== undefined && { parsing_strategy: params.parsing_strategy }),
     };
 
     return this.quickParseHandler.handle(quickParseParams);

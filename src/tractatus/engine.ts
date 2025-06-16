@@ -1266,7 +1266,7 @@ export class TractusEngine {
     const parentMatch = parent.match(parentUniversal);
     const childMatch = child.match(childUniversal);
 
-    if (parentMatch && childMatch) {
+    if (parentMatch && childMatch && parentMatch[1] != null && childMatch[1] != null) {
       const parentSubject = this.normalizeLogicalSubject(parentMatch[1]);
       const childSubject = this.normalizeLogicalSubject(childMatch[1]);
 
@@ -1283,7 +1283,12 @@ export class TractusEngine {
     const parentSpecificMatch = parent.match(parentSpecific);
     const childGeneralMatch = child.match(childGeneral);
 
-    if (parentSpecificMatch && childGeneralMatch) {
+    if (
+      parentSpecificMatch &&
+      childGeneralMatch &&
+      parentSpecificMatch[1] != null &&
+      childGeneralMatch[1] != null
+    ) {
       const parentAction = parentSpecificMatch[1];
       const childAction = childGeneralMatch[1];
 
@@ -1304,7 +1309,14 @@ export class TractusEngine {
     const parentMatch = parent.match(parentDefinition);
     const childMatch = child.match(childDefinition);
 
-    if (parentMatch && childMatch) {
+    if (
+      parentMatch &&
+      childMatch &&
+      parentMatch[1] != null &&
+      childMatch[1] != null &&
+      parentMatch[2] != null &&
+      childMatch[2] != null
+    ) {
       const parentTerm = this.normalizeLogicalSubject(parentMatch[1]);
       const childTerm = this.normalizeLogicalSubject(childMatch[1]);
 
@@ -1544,31 +1556,94 @@ export class TractusEngine {
     orphanedPropositions: string[];
     message: string;
   } {
+    // Validate undo stack has actions
+    const validationResult = this.validateUndoStack(tree);
+    if (!validationResult.isValid) {
+      return validationResult.result;
+    }
+
+    const lastAction = validationResult.lastAction;
+
+    // Check for orphaning implications
+    const orphaningCheck = this.checkOrphaningImplications(tree, lastAction, options);
+    if (!orphaningCheck.canProceed) {
+      return orphaningCheck.result;
+    }
+
+    // Execute the undo operation
+    this.executeUndoOperation(tree, lastAction);
+
+    // Clean up and return success
+    tree.undoStack.pop();
+    return {
+      success: true,
+      undoneAction: lastAction,
+      orphanedPropositions: orphaningCheck.orphanedPropositions,
+      message: `Undone: ${lastAction.description}`,
+    };
+  }
+
+  private validateUndoStack(tree: TractusTree): {
+    isValid: boolean;
+    lastAction?: UndoAction;
+    result?: { success: false; orphanedPropositions: string[]; message: string };
+  } {
     if (tree.undoStack.length === 0) {
       return {
-        success: false,
-        orphanedPropositions: [],
-        message: 'No actions to undo',
+        isValid: false,
+        result: {
+          success: false,
+          orphanedPropositions: [],
+          message: 'No actions to undo',
+        },
       };
     }
 
     const lastAction = tree.undoStack[tree.undoStack.length - 1];
+    if (!lastAction) {
+      return {
+        isValid: false,
+        result: {
+          success: false,
+          orphanedPropositions: [],
+          message: 'No actions to undo.',
+        },
+      };
+    }
+
+    return { isValid: true, lastAction };
+  }
+
+  private checkOrphaningImplications(
+    tree: TractusTree,
+    lastAction: UndoAction,
+    options: { allowOrphaning: boolean }
+  ): {
+    canProceed: boolean;
+    orphanedPropositions: string[];
+    result?: { success: false; orphanedPropositions: string[]; message: string };
+  } {
     let orphanedPropositions: string[] = [];
 
-    // Check for orphaning before proceeding
     if (lastAction.type === 'add') {
       orphanedPropositions = this.findOrphanedPropositions(tree, lastAction.affectedPropositions);
       if (orphanedPropositions.length > 0 && !options.allowOrphaning) {
         return {
-          success: false,
-          undoneAction: lastAction,
+          canProceed: false,
           orphanedPropositions,
-          message: `Undoing would orphan ${orphanedPropositions.length} propositions. Set confirm_orphaning=true to proceed.`,
+          result: {
+            success: false,
+            orphanedPropositions,
+            message: `Undoing would orphan ${orphanedPropositions.length} propositions. Set confirm_orphaning=true to proceed.`,
+          },
         };
       }
     }
 
-    // Perform the undo based on action type
+    return { canProceed: true, orphanedPropositions };
+  }
+
+  private executeUndoOperation(tree: TractusTree, lastAction: UndoAction): void {
     switch (lastAction.type) {
       case 'add':
         this.undoAddAction(tree, lastAction);
@@ -1580,16 +1655,6 @@ export class TractusEngine {
         this.undoMoveAction(tree, lastAction);
         break;
     }
-
-    // Remove from undo stack
-    tree.undoStack.pop();
-
-    return {
-      success: true,
-      undoneAction: lastAction,
-      orphanedPropositions,
-      message: `Undone: ${lastAction.description}`,
-    };
   }
 
   private findOrphanedPropositions(tree: TractusTree, propositionsToRemove: string[]): string[] {
@@ -1668,6 +1733,10 @@ export class TractusEngine {
 
     // 1. Get the current proposition using the new number from renumbering
     const originalPropositionNumber = action.affectedPropositions[0];
+    if (originalPropositionNumber == null) {
+      console.error('No affected propositions found for move undo operation');
+      return;
+    }
     const currentPropositionNumber = renumbering.get(originalPropositionNumber);
 
     if (currentPropositionNumber == null || currentPropositionNumber === '') {

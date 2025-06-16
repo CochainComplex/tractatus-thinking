@@ -30,14 +30,18 @@ export class QuickParseHandler {
       this.validateParameters(params);
 
       // 2. Parse natural language
+      const contextObject = params.session_id
+        ? {
+            ...(this.sessionManager.getSession(params.session_id) && {
+              existingTree: this.sessionManager.getSession(params.session_id)!,
+            }),
+            ...(params.parent_number && { parentNumber: params.parent_number }),
+          }
+        : undefined;
+
       const parseResult = this.engine.parseNaturalLanguage(
         params.natural_text,
-        params.session_id
-          ? {
-              existingTree: this.sessionManager.getSession(params.session_id) || undefined,
-              parentNumber: params.parent_number || undefined,
-            }
-          : undefined,
+        contextObject,
         params.parsing_strategy || 'auto'
       );
 

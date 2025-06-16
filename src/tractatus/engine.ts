@@ -559,6 +559,15 @@ export class TractusEngine {
     // Update tree structure
     this.updateTreeStructure(tree, number, validated.parentNumber);
 
+    // Add to undo stack
+    tree.undoStack.push({
+      type: 'add',
+      timestamp: new Date(),
+      affectedPropositions: [number],
+      reversalData: { propositionNumber: number, parentNumber: validated.parentNumber },
+      description: `Added proposition ${number}: "${validated.content.substring(0, 50)}${validated.content.length > 50 ? '...' : ''}"`,
+    });
+
     return { number, warnings };
   }
 
@@ -925,18 +934,587 @@ export class TractusEngine {
     };
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  private detectDirectContradiction(_parentContent: string, _childContent: string): boolean {
-    // Simple contradiction detection - can be enhanced
-    // TODO: Implement logical contradiction patterns
-    return false; // Placeholder implementation
+  private detectDirectContradiction(parentContent: string, childContent: string): boolean {
+    // Implement logical contradiction patterns based on Wittgenstein's logical principles
+    const parent = parentContent.toLowerCase().trim();
+    const child = childContent.toLowerCase().trim();
+
+    // 1. Direct negation patterns: "X is Y" vs "X is not Y"
+    if (this.hasDirectNegation(parent, child)) {
+      return true;
+    }
+
+    // 2. Universal vs particular contradictions: "All X are Y" vs "Some X are not Y"
+    if (this.isUniversalParticularContradiction(parent, child)) {
+      return true;
+    }
+
+    // 3. Modal contradictions: "X must Y" vs "X cannot Y"
+    if (this.hasModalContradiction(parent, child)) {
+      return true;
+    }
+
+    // 4. Temporal contradictions: "X always Y" vs "X never Y"
+    if (this.hasTemporalContradiction(parent, child)) {
+      return true;
+    }
+
+    // 5. Existential contradictions: "X exists" vs "X does not exist"
+    if (this.hasExistentialContradiction(parent, child)) {
+      return true;
+    }
+
+    // 6. Property contradictions: "X has property P" vs "X lacks property P"
+    if (this.hasPropertyContradiction(parent, child)) {
+      return true;
+    }
+
+    return false;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  private detectLogicalInconsistency(_parentContent: string, _childContent: string): boolean {
-    // Simple logical consistency check - can be enhanced
-    // TODO: Implement logical consistency validation
-    return false; // Placeholder implementation
+  private hasDirectNegation(content1: string, content2: string): boolean {
+    // Check for "X is Y" vs "X is not Y" patterns
+    const patterns = [
+      { positive: /(.+?)\s+is\s+(.+)/, negative: /(.+?)\s+is\s+not\s+(.+)/ },
+      { positive: /(.+?)\s+are\s+(.+)/, negative: /(.+?)\s+are\s+not\s+(.+)/ },
+      { positive: /(.+?)\s+has\s+(.+)/, negative: /(.+?)\s+does\s+not\s+have\s+(.+)/ },
+      { positive: /(.+?)\s+can\s+(.+)/, negative: /(.+?)\s+cannot\s+(.+)/ },
+    ];
+
+    for (const pattern of patterns) {
+      const match1Pos = content1.match(pattern.positive);
+      const match2Neg = content2.match(pattern.negative);
+      const match1Neg = content1.match(pattern.negative);
+      const match2Pos = content2.match(pattern.positive);
+
+      if (
+        (match1Pos && match2Neg && this.isSameLogicalSubject(match1Pos, match2Neg)) ||
+        (match1Neg && match2Pos && this.isSameLogicalSubject(match1Neg, match2Pos))
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private hasModalContradiction(content1: string, content2: string): boolean {
+    // Check for modal operator contradictions
+    const modalPatterns: Array<{ necessity: RegExp; impossibility: RegExp }> = [
+      { necessity: /(.+?)\s+must\s+(.+)/, impossibility: /(.+?)\s+cannot\s+(.+)/ },
+      { necessity: /(.+?)\s+necessarily\s+(.+)/, impossibility: /(.+?)\s+impossibly\s+(.+)/ },
+    ];
+
+    for (const pattern of modalPatterns) {
+      const match1Nec = content1.match(pattern.necessity);
+      const match2Imp = content2.match(pattern.impossibility);
+      const match1Imp = content1.match(pattern.impossibility);
+      const match2Nec = content2.match(pattern.necessity);
+
+      if (
+        (match1Nec && match2Imp && this.isSameLogicalSubject(match1Nec, match2Imp)) ||
+        (match1Imp && match2Nec && this.isSameLogicalSubject(match1Imp, match2Nec))
+      ) {
+        return true;
+      }
+    }
+
+    // Also check possibility vs impossibility
+    const possibilityPattern = /(.+?)\s+can\s+(.+)/;
+    const impossibilityPattern = /(.+?)\s+cannot\s+(.+)/;
+
+    const match1Poss = content1.match(possibilityPattern);
+    const match2Imp = content2.match(impossibilityPattern);
+    const match1Imp = content1.match(impossibilityPattern);
+    const match2Poss = content2.match(possibilityPattern);
+
+    if (
+      (match1Poss && match2Imp && this.isSameLogicalSubject(match1Poss, match2Imp)) ||
+      (match1Imp && match2Poss && this.isSameLogicalSubject(match1Imp, match2Poss))
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private hasTemporalContradiction(content1: string, content2: string): boolean {
+    // Check for temporal contradictions - refactored to reduce complexity
+    return (
+      this.checkAlwaysNeverContradiction(content1, content2) ||
+      this.checkConstantlyNeverContradiction(content1, content2) ||
+      this.checkSometimesNeverContradiction(content1, content2)
+    );
+  }
+
+  private checkAlwaysNeverContradiction(content1: string, content2: string): boolean {
+    const alwaysPattern = /(.+?)\s+always\s+(.+)/;
+    const neverPattern = /(.+?)\s+never\s+(.+)/;
+
+    const match1Always = content1.match(alwaysPattern);
+    const match2Never = content2.match(neverPattern);
+    const match1Never = content1.match(neverPattern);
+    const match2Always = content2.match(alwaysPattern);
+
+    return (
+      (match1Always && match2Never && this.isSameLogicalSubject(match1Always, match2Never)) ||
+      (match1Never && match2Always && this.isSameLogicalSubject(match1Never, match2Always))
+    );
+  }
+
+  private checkConstantlyNeverContradiction(content1: string, content2: string): boolean {
+    const constantlyPattern = /(.+?)\s+constantly\s+(.+)/;
+    const neverPattern = /(.+?)\s+never\s+(.+)/;
+
+    const match1Constantly = content1.match(constantlyPattern);
+    const match2Never = content2.match(neverPattern);
+    const match1Never = content1.match(neverPattern);
+    const match2Constantly = content2.match(constantlyPattern);
+
+    return (
+      (match1Constantly &&
+        match2Never &&
+        this.isSameLogicalSubject(match1Constantly, match2Never)) ||
+      (match1Never && match2Constantly && this.isSameLogicalSubject(match1Never, match2Constantly))
+    );
+  }
+
+  private checkSometimesNeverContradiction(content1: string, content2: string): boolean {
+    const sometimesPattern = /(.+?)\s+sometimes\s+(.+)/;
+    const neverPattern = /(.+?)\s+never\s+(.+)/;
+
+    const match1Sometimes = content1.match(sometimesPattern);
+    const match2Never = content2.match(neverPattern);
+    const match1Never = content1.match(neverPattern);
+    const match2Sometimes = content2.match(sometimesPattern);
+
+    return (
+      (match1Sometimes && match2Never && this.isSameLogicalSubject(match1Sometimes, match2Never)) ||
+      (match1Never && match2Sometimes && this.isSameLogicalSubject(match1Never, match2Sometimes))
+    );
+  }
+
+  private hasExistentialContradiction(content1: string, content2: string): boolean {
+    // Check for existence contradictions
+    const existentialPatterns = [
+      { exists: /(.+?)\s+exists?/, notExists: /(.+?)\s+does\s+not\s+exist/ },
+      { exists: /there\s+is\s+(.+)/, notExists: /there\s+is\s+no\s+(.+)/ },
+      { exists: /(.+?)\s+is\s+real/, notExists: /(.+?)\s+is\s+not\s+real/ },
+    ];
+
+    for (const pattern of existentialPatterns) {
+      const match1Exists = content1.match(pattern.exists);
+      const match2NotExists = content2.match(pattern.notExists);
+      const match1NotExists = content1.match(pattern.notExists);
+      const match2Exists = content2.match(pattern.exists);
+
+      if (
+        (match1Exists &&
+          match2NotExists &&
+          this.isSameLogicalSubject(match1Exists, match2NotExists)) ||
+        (match1NotExists &&
+          match2Exists &&
+          this.isSameLogicalSubject(match1NotExists, match2Exists))
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private hasPropertyContradiction(content1: string, content2: string): boolean {
+    // Check for property-based contradictions - refactored to reduce complexity
+    return (
+      this.checkHasLacksContradiction(content1, content2) ||
+      this.checkContainsExcludesContradiction(content1, content2) ||
+      this.checkIncludesOmitsContradiction(content1, content2)
+    );
+  }
+
+  private checkHasLacksContradiction(content1: string, content2: string): boolean {
+    const hasPattern = /(.+?)\s+has\s+(.+)/;
+    const lacksPattern = /(.+?)\s+lacks\s+(.+)/;
+
+    const match1Has = content1.match(hasPattern);
+    const match2Lacks = content2.match(lacksPattern);
+    const match1Lacks = content1.match(lacksPattern);
+    const match2Has = content2.match(hasPattern);
+
+    return (
+      (match1Has && match2Lacks && this.isSameLogicalSubject(match1Has, match2Lacks)) ||
+      (match1Lacks && match2Has && this.isSameLogicalSubject(match1Lacks, match2Has))
+    );
+  }
+
+  private checkContainsExcludesContradiction(content1: string, content2: string): boolean {
+    const containsPattern = /(.+?)\s+contains\s+(.+)/;
+    const excludesPattern = /(.+?)\s+excludes\s+(.+)/;
+
+    const match1Contains = content1.match(containsPattern);
+    const match2Excludes = content2.match(excludesPattern);
+    const match1Excludes = content1.match(excludesPattern);
+    const match2Contains = content2.match(containsPattern);
+
+    return (
+      (match1Contains &&
+        match2Excludes &&
+        this.isSameLogicalSubject(match1Contains, match2Excludes)) ||
+      (match1Excludes &&
+        match2Contains &&
+        this.isSameLogicalSubject(match1Excludes, match2Contains))
+    );
+  }
+
+  private checkIncludesOmitsContradiction(content1: string, content2: string): boolean {
+    const includesPattern = /(.+?)\s+includes\s+(.+)/;
+    const omitsPattern = /(.+?)\s+omits\s+(.+)/;
+
+    const match1Includes = content1.match(includesPattern);
+    const match2Omits = content2.match(omitsPattern);
+    const match1Omits = content1.match(omitsPattern);
+    const match2Includes = content2.match(includesPattern);
+
+    return (
+      (match1Includes && match2Omits && this.isSameLogicalSubject(match1Includes, match2Omits)) ||
+      (match1Omits && match2Includes && this.isSameLogicalSubject(match1Omits, match2Includes))
+    );
+  }
+
+  private isSameLogicalSubject(match1: RegExpMatchArray, match2: RegExpMatchArray): boolean {
+    if (match1[1] == null || match2[1] == null || match1[1] === '' || match2[1] === '')
+      return false;
+
+    const subject1 = match1[1].trim().toLowerCase();
+    const subject2 = match2[1].trim().toLowerCase();
+
+    // Exact match
+    if (subject1 === subject2) return true;
+
+    // Handle variations (plural/singular, articles)
+    const normalized1 = this.normalizeLogicalSubject(subject1);
+    const normalized2 = this.normalizeLogicalSubject(subject2);
+
+    return normalized1 === normalized2;
+  }
+
+  private normalizeLogicalSubject(subject: string): string {
+    return subject
+      .replace(/^(the|a|an)\s+/, '') // Remove articles
+      .replace(/s$/, '') // Remove plural 's'
+      .replace(/ies$/, 'y') // Handle -ies endings
+      .replace(/es$/, '') // Remove -es endings
+      .trim();
+  }
+
+  private detectLogicalInconsistency(parentContent: string, childContent: string): boolean {
+    // Logical consistency validation based on Wittgenstein's principles
+    // A child is inconsistent if it doesn't logically follow from or elaborate on the parent
+
+    const parent = parentContent.toLowerCase().trim();
+    const child = childContent.toLowerCase().trim();
+
+    // 1. Check if child contradicts parent (using our existing contradiction logic)
+    if (this.detectDirectContradiction(parentContent, childContent)) {
+      return true;
+    }
+
+    // 2. Check for scope violations - child should be narrower than parent
+    if (this.hasScopeViolation(parent, child)) {
+      return true;
+    }
+
+    // 3. Check for definitional inconsistencies
+    if (this.hasDefinitionalInconsistency(parent, child)) {
+      return true;
+    }
+
+    // 4. Check for irrelevant content - child should relate to parent
+    if (this.hasIrrelevantContent(parent, child)) {
+      return true;
+    }
+
+    // 5. Check for modal inconsistencies (weaker/stronger claims than justified)
+    if (this.hasModalInconsistency(parent, child)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private hasScopeViolation(parent: string, child: string): boolean {
+    // Child should be more specific than parent, not broader
+
+    // Universal parent with universal child of different scope
+    const parentUniversal = /(?:all|every|any)\s+(.+?)\s+(are|is|have|has)/;
+    const childUniversal = /(?:all|every|any)\s+(.+?)\s+(are|is|have|has)/;
+
+    const parentMatch = parent.match(parentUniversal);
+    const childMatch = child.match(childUniversal);
+
+    if (parentMatch && childMatch) {
+      const parentSubject = this.normalizeLogicalSubject(parentMatch[1]);
+      const childSubject = this.normalizeLogicalSubject(childMatch[1]);
+
+      // If child subject is broader than parent subject, it's a scope violation
+      if (this.isBroaderSubject(childSubject, parentSubject)) {
+        return true;
+      }
+    }
+
+    // Check for temporal scope violations
+    const parentSpecific = /(?:sometimes|often|usually)\s+(.+)/;
+    const childGeneral = /(?:always|never)\s+(.+)/;
+
+    const parentSpecificMatch = parent.match(parentSpecific);
+    const childGeneralMatch = child.match(childGeneral);
+
+    if (parentSpecificMatch && childGeneralMatch) {
+      const parentAction = parentSpecificMatch[1];
+      const childAction = childGeneralMatch[1];
+
+      if (this.isSimilarAction(parentAction, childAction)) {
+        return true; // Child makes a stronger claim than parent justifies
+      }
+    }
+
+    return false;
+  }
+
+  private hasDefinitionalInconsistency(parent: string, child: string): boolean {
+    // Check if child redefines terms used in parent in incompatible ways
+
+    const parentDefinition = /(.+?)\s+(?:is|means|refers to|denotes)\s+(.+)/;
+    const childDefinition = /(.+?)\s+(?:is|means|refers to|denotes)\s+(.+)/;
+
+    const parentMatch = parent.match(parentDefinition);
+    const childMatch = child.match(childDefinition);
+
+    if (parentMatch && childMatch) {
+      const parentTerm = this.normalizeLogicalSubject(parentMatch[1]);
+      const childTerm = this.normalizeLogicalSubject(childMatch[1]);
+
+      // If child redefines the same term with incompatible definition
+      if (parentTerm === childTerm) {
+        const parentDef = parentMatch[2].trim();
+        const childDef = childMatch[2].trim();
+
+        // Simple check for incompatible definitions
+        if (this.areIncompatibleDefinitions(parentDef, childDef)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  private hasIrrelevantContent(parent: string, child: string): boolean {
+    // Check if child is completely unrelated to parent topic
+
+    // Extract key terms from parent
+    const parentTerms = this.extractKeyTerms(parent);
+    const childTerms = this.extractKeyTerms(child);
+
+    // Check for any semantic overlap
+    const hasOverlap = parentTerms.some(pTerm =>
+      childTerms.some(cTerm => this.areSemanticallySimilar(pTerm, cTerm))
+    );
+
+    // If no overlap and child isn't a meta-comment about the parent, it's irrelevant
+    if (!hasOverlap && !this.isMetaComment(child)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private hasModalInconsistency(parent: string, child: string): boolean {
+    // Check if child makes claims not justified by parent's modal strength
+
+    const parentModal = this.extractModalStrength(parent);
+    const childModal = this.extractModalStrength(child);
+
+    // Child cannot be more certain than parent unless adding new evidence
+    if (childModal.strength > parentModal.strength && !this.addsNewEvidence(child)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private isBroaderSubject(subject1: string, subject2: string): boolean {
+    // Simple heuristic: shorter, more general terms are often broader
+    const hierarchies = [
+      ['thing', 'object', 'entity'],
+      ['animal', 'mammal', 'dog'],
+      ['vehicle', 'car', 'sedan'],
+      ['system', 'software', 'application'],
+      ['concept', 'idea', 'thought'],
+    ];
+
+    for (const hierarchy of hierarchies) {
+      const index1 = hierarchy.indexOf(subject1);
+      const index2 = hierarchy.indexOf(subject2);
+
+      if (index1 >= 0 && index2 >= 0) {
+        return index1 < index2; // Earlier in hierarchy = broader
+      }
+    }
+
+    // Fallback: shorter terms are often more general
+    return subject1.length < subject2.length * 0.7;
+  }
+
+  private isSimilarAction(action1: string, action2: string): boolean {
+    // Simple similarity check for actions
+    const normalized1 = action1.replace(/s$/, '').replace(/ing$/, '').trim();
+    const normalized2 = action2.replace(/s$/, '').replace(/ing$/, '').trim();
+
+    return normalized1 === normalized2 || this.areSemanticallySimilar(normalized1, normalized2);
+  }
+
+  private areIncompatibleDefinitions(def1: string, def2: string): boolean {
+    // Check if two definitions are fundamentally incompatible
+    const negationWords = ['not', 'never', 'without', 'lacks', 'excludes'];
+
+    const def1HasNegation = negationWords.some(neg => def1.includes(neg));
+    const def2HasNegation = negationWords.some(neg => def2.includes(neg));
+
+    // If one has negation and other doesn't for similar content, they're incompatible
+    if (def1HasNegation !== def2HasNegation) {
+      const cleanDef1 = def1.replace(/\b(?:not|never|without|lacks|excludes)\b/g, '').trim();
+      const cleanDef2 = def2.replace(/\b(?:not|never|without|lacks|excludes)\b/g, '').trim();
+
+      if (this.areSemanticallySimilar(cleanDef1, cleanDef2)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private extractKeyTerms(text: string): string[] {
+    // Extract meaningful terms, excluding common words
+    const commonWords = new Set([
+      'the',
+      'a',
+      'an',
+      'is',
+      'are',
+      'was',
+      'were',
+      'has',
+      'have',
+      'had',
+      'do',
+      'does',
+      'did',
+      'will',
+      'would',
+      'could',
+      'should',
+      'may',
+      'might',
+      'and',
+      'or',
+      'but',
+      'if',
+      'then',
+      'when',
+      'where',
+      'why',
+      'how',
+      'this',
+      'that',
+      'these',
+      'those',
+      'it',
+      'they',
+      'them',
+      'their',
+    ]);
+
+    return text
+      .split(/\s+/)
+      .map(word => word.replace(/[^\w]/g, '').toLowerCase())
+      .filter(word => word.length > 2 && !commonWords.has(word));
+  }
+
+  private areSemanticallySimilar(term1: string, term2: string): boolean {
+    // Simple semantic similarity check
+    if (term1 === term2) return true;
+
+    // Check for common synonyms and related terms
+    const semanticGroups = [
+      ['think', 'thought', 'thinking', 'consider', 'contemplate'],
+      ['know', 'knowledge', 'understand', 'comprehend', 'grasp'],
+      ['see', 'observe', 'perceive', 'notice', 'view'],
+      ['create', 'make', 'build', 'construct', 'develop'],
+      ['system', 'structure', 'framework', 'architecture'],
+      ['process', 'procedure', 'method', 'approach', 'technique'],
+    ];
+
+    return semanticGroups.some(group => group.includes(term1) && group.includes(term2));
+  }
+
+  private isMetaComment(text: string): boolean {
+    // Check if text is a meta-comment about the analysis itself
+    const metaIndicators = [
+      'this shows',
+      'this means',
+      'this implies',
+      'therefore',
+      'in other words',
+      'specifically',
+      'for example',
+      'namely',
+      'that is',
+      'i.e.',
+      'e.g.',
+      'because',
+    ];
+
+    return metaIndicators.some(indicator => text.includes(indicator));
+  }
+
+  private extractModalStrength(text: string): { strength: number; type: string } {
+    // Extract modal strength from text (0 = weak, 1 = strong)
+    const strongModals = ['must', 'necessarily', 'always', 'definitely', 'certainly'];
+    const weakModals = ['might', 'possibly', 'sometimes', 'perhaps', 'maybe'];
+    const mediumModals = ['usually', 'often', 'typically', 'generally'];
+
+    if (strongModals.some(modal => text.includes(modal))) {
+      return { strength: 1, type: 'strong' };
+    }
+    if (mediumModals.some(modal => text.includes(modal))) {
+      return { strength: 0.5, type: 'medium' };
+    }
+    if (weakModals.some(modal => text.includes(modal))) {
+      return { strength: 0.2, type: 'weak' };
+    }
+
+    return { strength: 0.7, type: 'neutral' }; // Default strength
+  }
+
+  private addsNewEvidence(text: string): boolean {
+    // Check if text adds new evidence or reasoning
+    const evidenceIndicators = [
+      'evidence',
+      'proof',
+      'data',
+      'research',
+      'study',
+      'experiment',
+      'observation',
+      'fact',
+      'analysis',
+      'because',
+      'since',
+      'given that',
+    ];
+
+    return evidenceIndicators.some(indicator => text.includes(indicator));
   }
 
   /**
@@ -1058,11 +1636,96 @@ export class TractusEngine {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  private undoMoveAction(_tree: TractusTree, _action: UndoAction): void {
-    // Restore original positions and numbering
-    // TODO: Implement move operation undo
-    // This is a placeholder - implement based on move operation design
+  private undoMoveAction(tree: TractusTree, action: UndoAction): void {
+    // Restore original positions and numbering for move operations
+    const { originalState, renumbering } = action.reversalData as {
+      originalState: {
+        number: string;
+        parent: string | null;
+        position: number;
+      };
+      renumbering: Map<string, string>;
+    };
+
+    if (originalState == null) {
+      console.error('No original state found for move undo operation');
+      return;
+    }
+
+    // 1. Get the current proposition using the new number from renumbering
+    const originalPropositionNumber = action.affectedPropositions[0];
+    const currentPropositionNumber = renumbering.get(originalPropositionNumber);
+
+    if (currentPropositionNumber == null || currentPropositionNumber === '') {
+      console.error(`Could not find current number for proposition ${originalPropositionNumber}`);
+      return;
+    }
+
+    const proposition = tree.propositions.get(currentPropositionNumber);
+    if (!proposition) {
+      console.error(`Proposition ${currentPropositionNumber} not found`);
+      return;
+    }
+
+    // 2. Remove proposition from current position
+    this.removeFromCurrentPosition(tree, proposition);
+
+    // 3. Reverse the entire branch renumbering
+    const reverseRenumbering = this.createReverseRenumbering(renumbering);
+
+    // 4. Apply reverse renumbering to restore original numbers
+    this.applyBranchRenumbering(tree, reverseRenumbering);
+
+    // 5. Restore proposition to original position
+    this.restoreToOriginalPosition(tree, originalState, originalPropositionNumber);
+
+    // 6. Update tree metadata
+    this.updateTreeMetadata(tree);
+  }
+
+  private createReverseRenumbering(renumbering: Map<string, string>): Map<string, string> {
+    // Create reverse mapping: new number -> old number
+    const reverse = new Map<string, string>();
+    for (const [oldNum, newNum] of renumbering) {
+      reverse.set(newNum, oldNum);
+    }
+    return reverse;
+  }
+
+  private restoreToOriginalPosition(
+    tree: TractusTree,
+    originalState: { number: string; parent: string | null; position: number },
+    propositionNumber: string
+  ): void {
+    const proposition = tree.propositions.get(propositionNumber);
+    if (!proposition) return;
+
+    // Restore proposition properties
+    proposition.number = originalState.number;
+    proposition.parent = originalState.parent;
+    proposition.level = originalState.number.split('.').length;
+
+    // Restore to original position in parent or root
+    if (originalState.parent !== null && originalState.parent !== undefined) {
+      const parent = tree.propositions.get(originalState.parent);
+      if (parent) {
+        // Insert at original position in parent's children array
+        if (originalState.position >= 0 && originalState.position <= parent.children.length) {
+          parent.children.splice(originalState.position, 0, originalState.number);
+        } else {
+          // Fallback: add at end if position is invalid
+          parent.children.push(originalState.number);
+        }
+      }
+    } else {
+      // Restore to root position
+      if (originalState.position >= 0 && originalState.position <= tree.rootNumbers.length) {
+        tree.rootNumbers.splice(originalState.position, 0, originalState.number);
+      } else {
+        // Fallback: add at end if position is invalid
+        tree.rootNumbers.push(originalState.number);
+      }
+    }
   }
 
   private removePropositionAndChildren(tree: TractusTree, propositionNumber: string): void {

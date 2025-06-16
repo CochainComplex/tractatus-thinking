@@ -1559,15 +1559,15 @@ export class TractusEngine {
     // Validate undo stack has actions
     const validationResult = this.validateUndoStack(tree);
     if (!validationResult.isValid) {
-      return validationResult.result;
+      return validationResult.result!;
     }
 
-    const lastAction = validationResult.lastAction;
+    const lastAction = validationResult.lastAction!;
 
     // Check for orphaning implications
     const orphaningCheck = this.checkOrphaningImplications(tree, lastAction, options);
     if (!orphaningCheck.canProceed) {
-      return orphaningCheck.result;
+      return orphaningCheck.result!;
     }
 
     // Execute the undo operation

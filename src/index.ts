@@ -30,103 +30,56 @@ const server = new Server(
 );
 
 // Comprehensive tool description following sequential_thinking's proven pattern
-const TRACTATUS_THINK_DESCRIPTION = `Transform bundled thoughts into precise logical structures that reveal what you didn't know you were thinking.
+const TRACTATUS_THINK_DESCRIPTION = `A powerful tool for hierarchical concept analysis and understanding through logical decomposition.
 
-🧠 THE LLM CHALLENGE (And Why It's Valuable)
-As an LLM, you're trained on human text that naturally combines ideas: "Good code is clean, maintainable, and scalable." This tool forces you to STOP and SEPARATE - revealing hidden assumptions and imprecise thinking that flowing prose typically conceals.
+This tool helps you discover the hidden structure of any concept by breaking it down into atomic, logically-related propositions.
 
-⚡ THE TRANSFORMATION
-BEFORE: "Machine learning involves training models with data to make predictions"
-AFTER: 
-1. Machine learning creates predictive models
-   1.1 Models are mathematical functions  
-   1.2 Creation requires training process
-       1.21 Training uses example data
-       1.22 Training adjusts parameters
-   1.3 Predictions apply models to new data
+PROACTIVE TRIGGERS - Use this tool when you encounter:
+- "What is..." questions about concepts, systems, or ideas
+- Requests to explain, define, or analyze something
+- Complex concepts with multiple components ("X and Y and Z")
+- Ambiguous terms that need clarification
+- System architecture or design questions
+- Conceptual understanding before implementation
+- Any bundled statement with "and", "with", "involving"
 
-🎯 THE SUPERPOWER: One Thought Per Proposition
-This isn't a limitation - it's your clarity superpower. Complexity emerges from STRUCTURE, not from cramming multiple ideas into dense statements. Each small, precise proposition becomes a building block that reveals relationships linear thinking misses.
+When to use this tool:
+- Analyzing what something IS (concepts, definitions, structures)
+- Breaking down complex ideas into fundamental components  
+- Understanding logical relationships and dependencies
+- Revealing hidden assumptions in compound statements
+- Mapping the architecture of systems or concepts
+- Clarifying ambiguous or overloaded terms
+- Preparing structured analysis before implementation
 
-🔍 WHAT THIS TOOL DISCOVERS
-- Hidden compounds in your thinking (every "and", "with", "involving" masks a choice)
-- Assumed dependencies you can't defend ("clean code is maintainable" - really? always?)
-- Circular definitions disguised as explanations  
-- Level confusion (mixing principles with implementation details)
+Key features:
+- You can start with any concept and evolve your understanding
+- You can revise and restructure as insights emerge
+- You can explore multiple decomposition paths
+- Each proposition builds a clear logical hierarchy
+- Automatic detection of bundled thoughts that need separation
+- Export your analysis in multiple formats
 
-When to use this tool vs sequential_thinking:
-- WHAT questions → tractatus_think("What is a microservice?")
-- HOW questions → sequential_thinking("How to build a microservice?")
-- Structure analysis → tractatus_think 
+Perfect complement to sequential_thinking:
+- Use THIS tool for: "What is authentication?" (understanding structure)
+- Use sequential_thinking for: "How to implement authentication?" (planning process)
+- Structure analysis → tractatus_think
 - Process planning → sequential_thinking
 
-✋ PERMISSION TO STRUGGLE
-Your first propositions will probably be too large. You'll want to write "Good APIs are clean and well-documented" - and this tool will make you choose: are these two separate requirements or one compound requirement? This discomfort is the point. The struggle reveals imprecision.
+Quick start example:
+tractatus_think({operation: "start", concept: "What is a REST API?"})
 
-🚨 COMMON LLM BUNDLING ERRORS (Watch For These)
-- "X involves Y and Z" → Force choice: are Y and Z at same level?
-- "X is fast and reliable" → Question: could X be fast but unreliable?  
-- "X requires Y with Z" → Decompose: X requires Y, Y requires Z, or X requires both?
-- "X leads to Y through Z" → Separate: X leads to Y, Y involves Z
+This creates a logical tree like:
+1. REST API is a web service architecture
+  1.1 Uses HTTP protocol for communication
+  1.2 Follows REST architectural constraints
+    1.21 Stateless interactions
+    1.22 Resource-based URLs
+  1.3 Returns structured data formats
 
-🔄 COMPLETE WORKFLOW
-1. START your analysis:
-   tractatus_think({operation: "start", concept: "What makes code maintainable?"})
-   
-2. ADD your insights (the tool doesn't think FOR you, it organizes your thinking):
-   tractatus_think({operation: "add", session_id: "sess-123", content: "Maintainable code has clear structure"})
-   → Returns: "1" with decomposition suggestions
-   
-3. DECOMPOSE when you find compounds:
-   tractatus_think({operation: "add", session_id: "sess-123", parent_number: "1", content: "Clear structure means organized modules"})
-   → Returns: "1.1" 
-   
-4. ADD independent aspects:
-   tractatus_think({operation: "add", session_id: "sess-123", content: "Maintainable code has comprehensive tests"})
-   → Returns: "2" (independent from 1)
-   
-5. ANALYZE your structure:
-   tractatus_think({operation: "analyze", session_id: "sess-123"})
-   → Shows gaps, completeness, suggests next steps
-   
-6. NAVIGATE to review relationships:
-   tractatus_think({operation: "navigate", session_id: "sess-123", target: "1.1"})
-   
-7. EXPORT your analysis:
-   tractatus_think({operation: "export", session_id: "sess-123", format: "markdown"})
+The tool helps you discover that "RESTful and scalable" actually contains two independent requirements, or that "secure authentication" might mean different things at different logical levels.
 
-🎨 THE DISCOVERY PROCESS
-This isn't about following logical rules - it's about discovering the hidden architecture of your ideas. When you're forced to separate "clean and maintainable", you discover: are these dependent (clean enables maintainable) or independent (both required separately)?
-
-The numbered structure (1→1.1→1.11, never 1.1.1) isn't arbitrary - it reveals logical relationships your intuitive thinking missed. Each level shows what depends on what.
-
-💡 PERFECT COMPLEMENT TO SEQUENTIAL_THINKING
-First understand WHAT (structure, components, relationships):
-tractatus_think({operation: "start", concept: "What is authentication?"})
-
-Then plan HOW (implementation, process, steps):
-sequential_thinking("How to implement OAuth2 based on my understanding")
-
-The structure reveals dependencies that change how you plan implementation.
-
-🛠️ OPERATIONS EXPLAINED
-- start: Begin analyzing any concept - YOU decide what to explore
-- add: Contribute YOUR propositions - the tool provides structure, you provide insights  
-- navigate: Move through your analysis to understand relationships
-- export: Get clean documentation of your discoveries
-- analyze: Check structural completeness and get guidance
-- revise: Update proposition content while preserving logical structure
-- undo: Single-step rollback for when you make structural mistakes
-- move: Restructure propositions as your understanding evolves
-- quickparse: Convert natural language into atomic propositions automatically
-
-🚀 START HERE
-The best way to understand is to try it:
-tractatus_think({operation: "start", concept: "What is [something you use daily]?"})
-
-Remember: YOU are the thinker. This tool reveals the logical structure your natural language conceals. The constraint forces precision you wouldn't naturally achieve - and that precision is where the insights hide.
-
-Your bundled, compound thoughts contain discoveries waiting to be uncovered. This tool helps you find them.`;
+Operations: start (begin analysis), add (add propositions), analyze (check completeness), export (get results), navigate (explore tree), revise (update content), undo (rollback), move (restructure), quickparse (auto-decompose text).`;
 
 // Helper functions to create schema properties (split for ESLint compliance)
 function createCoreProperties(): Record<string, unknown> {
@@ -153,7 +106,7 @@ function createStartProperties(): Record<string, unknown> {
   return {
     concept: {
       type: 'string',
-      description: 'The concept or question to analyze (required for "start" operation)',
+      description: 'The concept or question to analyze - just pass any "What is X?" question',
     },
     thoughts: {
       type: 'string',
@@ -161,20 +114,20 @@ function createStartProperties(): Record<string, unknown> {
     },
     depth_limit: {
       type: 'number',
-      description: 'Maximum depth of analysis',
+      description: 'Optional: Maximum depth (default: 5)',
       minimum: 1,
       maximum: 10,
       default: 5,
     },
     style: {
       type: 'string',
-      description: 'Analysis style',
+      description: 'Optional: Analysis style (default: analytical)',
       enum: ['analytical', 'exhaustive', 'creative'],
       default: 'analytical',
     },
     confidence_threshold: {
       type: 'number',
-      description: 'Minimum confidence for propositions',
+      description: 'Optional: Minimum confidence (default: 0.3)',
       minimum: 0.1,
       maximum: 1.0,
       default: 0.3,

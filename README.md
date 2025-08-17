@@ -5,8 +5,11 @@
 [![Production Ready](https://img.shields.io/badge/status-production--ready-success)](./tests)
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
+[![LLM Optimized](https://img.shields.io/badge/LLM-optimized-orange)](./src/index.ts)
 
 A **production-ready collaborative philosophical thinking tool** that implements Ludwig Wittgenstein's Tractatus Logico-Philosophicus method for hierarchical logical analysis. This MCP (Model Context Protocol) server provides robust structure management for building logical decompositions together with AI systems.
+
+**🚀 NEW: Enhanced LLM Integration** - Tool description optimized for proactive usage with clear triggers, concise documentation, and simplified parameters. LLMs now automatically recognize when to use this tool for conceptual analysis.
 
 **Thinking Assistant Pattern**: You provide the philosophical content, the tool provides Tractatus numbering, validation, and navigation. Together you build hierarchical logical analysis that reveals the structure of ideas.
 

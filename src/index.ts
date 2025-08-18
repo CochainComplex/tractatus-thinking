@@ -55,18 +55,31 @@ Key features:
 - Shows the logical architecture beneath surface complexity
 - Provides structural clarity
 
+Benchmark insights - This tool excels at:
+- Revealing multiplicative failures (why ALL factors must align for success)
+- Creating precise definitions that eliminate team confusion
+- Finding the ONE missing element preventing success
+- Understanding logical necessity vs mere correlation
+- Decomposing fuzzy concepts into measurable components
+- Showing WHY things work, not just HOW they work
+
+Strategic sequencing (proven in benchmarks):
+- Use THIS FIRST to understand WHAT you're dealing with
+- Then apply process thinking for HOW to proceed
+- Return here to formalize and verify your solution structure
+
 You should:
-1. Start with any complex concept, ready to decompose
-2. Feel free to restructure as logical patterns emerge  
-3. Don't hesitate to separate bundled ideas when found
-4. Express relationships between propositions clearly
-5. Mark propositions that are truly atomic
-6. Identify multiplicative vs additive relationships
-7. Generate the logical structure progressively
-8. Verify completeness of decomposition
-9. Refine the hierarchy as understanding deepens
-10. Provide clear structural insight as the final output
-11. Only finish when the logical architecture is fully revealed
+1. Start here when concepts feel fuzzy or bundled - structure guides process
+2. Use this BEFORE planning implementation - understanding WHAT enables HOW
+3. Look for multiplicative relationships (A × B × C) that explain persistent failures
+4. Separate what MUST be true from what HAPPENS to be true
+5. Mark propositions that are truly atomic and cannot decompose further
+6. Identify which factors must ALL be present vs which are additive
+7. Generate the logical structure progressively as patterns emerge
+8. Verify you've found the real dependencies, not just correlations
+9. Refine the hierarchy when you discover hidden relationships
+10. Provide structural insight that explains WHY, not just WHAT
+11. Switch to process thinking once structure is clear, return here to verify
 
 Operations: start (reveal structure), add (build understanding), analyze (check completeness), export (capture insights), navigate (explore relationships), revise (refine), undo (reconsider), move (restructure), quickparse (decompose naturally).`;
 

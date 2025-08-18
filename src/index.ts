@@ -30,64 +30,84 @@ const server = new Server(
 );
 
 // Comprehensive tool description following sequential_thinking's proven pattern
-const TRACTATUS_THINK_DESCRIPTION = `A powerful decomposition tool that breaks down ANY complex concept into atomic, logical pieces for deeper understanding.
+const TRACTATUS_THINK_DESCRIPTION = `When step-by-step analysis isn't enough - this tool reveals the hidden logical structure that makes complex things actually understandable.
 
-This tool applies philosophical rigor to practical analysis - from business concepts to technical systems to everyday ideas - revealing the hidden structure beneath surface complexity.
+Some problems can't be solved by breaking them into steps. They require understanding the logical architecture - how parts relate, which dependencies are hidden, and why multiple factors must align. This tool reveals what process-based thinking cannot see.
 
-🎯 IMMEDIATE TRIGGERS - Use this tool for:
-- ANY "What is..." question (What is machine learning? What is democracy? What is success?)
-- ANY definition request ("Define productivity", "Explain microservices")
-- ANY compound concept with "and", "with", "involves" ("fast and reliable", "secure authentication")
-- Business concepts (What is product-market fit? What is scalability?)
-- Technical architecture (What is a REST API? What is cloud computing?)
-- Social concepts (What is leadership? What is collaboration?)
-- Abstract ideas (What is creativity? What is quality?)
-- System analysis (What makes a system robust?)
-- Feature descriptions (What is two-factor authentication?)
-- ANY concept that feels fuzzy or overloaded
+🔍 USE THIS TOOL WHEN:
+- Traditional analysis gets stuck or feels incomplete
+- You need to understand WHY something works, not just HOW
+- Multiple factors must ALL be present for success (not just some)
+- Definitions are fuzzy and causing miscommunication
+- You suspect bundled concepts are hiding the real problem
+- Root causes stay hidden despite investigation
+- The same problem keeps recurring in different forms
+- Team members use the same words but mean different things
+- You need to separate essential from accidental properties
 
-Real-world applications:
-- Product design: Decompose "user-friendly" into measurable components
-- Engineering: Break down "scalable architecture" into concrete requirements
-- Business strategy: Analyze "competitive advantage" into atomic factors
-- Team dynamics: Understand "psychological safety" through its elements
-- Code review: Clarify what "clean code" actually means
-- Documentation: Define technical concepts precisely
-- Decision making: Separate bundled criteria into independent factors
+💡 REVEALS WHAT OTHER METHODS MISS:
+- Multiplicative relationships (A × B × C, not A + B + C)
+- Hidden prerequisites and dependencies
+- Logical structure vs temporal sequence
+- Why things fail despite following all the steps
+- The difference between correlation and logical necessity
+- Circular definitions and hidden assumptions
+- Category errors (comparing different types of things)
 
-Why this matters:
-- Transforms vague concepts into actionable understanding
-- Reveals hidden dependencies and assumptions
-- Separates bundled ideas that confuse thinking
-- Creates shared definitions for team alignment
-- Enables precise communication about complex topics
+🎯 VERSATILE ACROSS ALL DOMAINS:
 
-The method (simple but powerful):
-- Each complex idea breaks into atomic propositions
-- Numbered hierarchy shows logical relationships
-- Structure reveals what's essential vs optional
-- Dependencies become visible and explicit
+ENGINEERING: "What makes a system reliable?"
+→ Reveals: Reliability = Redundancy × Monitoring × Recovery (ALL required)
+→ Insight: Adding monitoring without redundancy doesn't increase reliability
 
-Perfect complement to sequential_thinking:
-- Use THIS for: "What is microservices?" (understanding structure)
-- Use sequential_thinking for: "How to implement microservices?" (planning process)
-- Definition → tractatus_think
-- Implementation → sequential_thinking
+BUSINESS: "What is product-market fit?"
+→ Reveals: PMF = Problem × Solution × Market × Timing (multiplicative)
+→ Insight: Great solution + wrong timing = failure
 
-Practical example - analyzing a business concept:
-tractatus_think({operation: "start", concept: "What is product-market fit?"})
+TEAMWORK: "What is effective collaboration?"
+→ Reveals: Separate "communication" from "alignment" from "execution"
+→ Insight: Good communication without alignment creates busy-work
 
-Creates clear structure:
-1. Product-market fit is alignment between offering and demand
-  1.1 Product solves specific problems
-  1.2 Market has sufficient demand
-    1.21 Users recognize the problem
-    1.22 Users will pay for solution
-  1.3 Alignment creates sustainable growth
+LEARNING: "Why is this concept hard to understand?"
+→ Reveals: Hidden prerequisite chain you haven't mastered
+→ Insight: You're missing foundational concept C, not struggling with D
 
-This reveals that "popular and profitable" are different levels - popularity without problem-solving won't achieve product-market fit.
+DEBUGGING: "Why does this bug only happen sometimes?"
+→ Reveals: Three independent conditions that must align simultaneously
+→ Insight: It's not random - it's a logical conjunction
 
-Operations: start (analyze any concept), add (build structure), analyze (check completeness), export (get results), navigate (explore), revise (update), undo (rollback), move (restructure), quickparse (auto-decompose text).`;
+ARCHITECTURE: "What is a microservice?"
+→ Reveals: Independence at data, deployment, AND failure levels
+→ Insight: Shared database = not actually microservices
+
+UNIQUE VALUE - What becomes possible:
+- See why "working harder" doesn't fix structural problems
+- Understand why some failures are inevitable given the structure
+- Create shared definitions that eliminate phantom disagreements
+- Identify the ONE missing factor preventing success
+- Distinguish fundamental trade-offs from solvable problems
+- Build conceptual foundations that support any process
+
+The method reveals structure through decomposition:
+1. Complex concepts break into atomic truths
+2. Logical hierarchy shows real relationships
+3. Dependencies become explicit and testable
+4. Multiplicative vs additive relationships clarify
+
+Example - Understanding any failure:
+tractatus_think({operation: "start", concept: "Why did our launch fail?"})
+
+Reveals logical structure:
+1. Successful launch requires market readiness × product completion × team alignment
+  1.1 Market readiness needs problem validation
+  1.2 Product completion needs core features
+  1.3 Team alignment needs shared success metrics
+    1.31 Metrics must be measurable
+    1.32 Metrics must drive right behavior
+
+Insight: You had 1.1 and 1.2 but not 1.31 - team optimized different metrics.
+
+Operations: start (reveal structure), add (build understanding), analyze (check completeness), export (capture insights), navigate (explore relationships), revise (refine), undo (reconsider), move (restructure), quickparse (decompose naturally).`;
 
 // Helper functions to create schema properties (split for ESLint compliance)
 function createCoreProperties(): Record<string, unknown> {

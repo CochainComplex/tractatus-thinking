@@ -30,56 +30,64 @@ const server = new Server(
 );
 
 // Comprehensive tool description following sequential_thinking's proven pattern
-const TRACTATUS_THINK_DESCRIPTION = `A powerful tool for hierarchical concept analysis and understanding through logical decomposition.
+const TRACTATUS_THINK_DESCRIPTION = `A powerful decomposition tool that breaks down ANY complex concept into atomic, logical pieces for deeper understanding.
 
-This tool helps you discover the hidden structure of any concept by breaking it down into atomic, logically-related propositions.
+This tool applies philosophical rigor to practical analysis - from business concepts to technical systems to everyday ideas - revealing the hidden structure beneath surface complexity.
 
-PROACTIVE TRIGGERS - Use this tool when you encounter:
-- "What is..." questions about concepts, systems, or ideas
-- Requests to explain, define, or analyze something
-- Complex concepts with multiple components ("X and Y and Z")
-- Ambiguous terms that need clarification
-- System architecture or design questions
-- Conceptual understanding before implementation
-- Any bundled statement with "and", "with", "involving"
+🎯 IMMEDIATE TRIGGERS - Use this tool for:
+- ANY "What is..." question (What is machine learning? What is democracy? What is success?)
+- ANY definition request ("Define productivity", "Explain microservices")
+- ANY compound concept with "and", "with", "involves" ("fast and reliable", "secure authentication")
+- Business concepts (What is product-market fit? What is scalability?)
+- Technical architecture (What is a REST API? What is cloud computing?)
+- Social concepts (What is leadership? What is collaboration?)
+- Abstract ideas (What is creativity? What is quality?)
+- System analysis (What makes a system robust?)
+- Feature descriptions (What is two-factor authentication?)
+- ANY concept that feels fuzzy or overloaded
 
-When to use this tool:
-- Analyzing what something IS (concepts, definitions, structures)
-- Breaking down complex ideas into fundamental components  
-- Understanding logical relationships and dependencies
-- Revealing hidden assumptions in compound statements
-- Mapping the architecture of systems or concepts
-- Clarifying ambiguous or overloaded terms
-- Preparing structured analysis before implementation
+Real-world applications:
+- Product design: Decompose "user-friendly" into measurable components
+- Engineering: Break down "scalable architecture" into concrete requirements
+- Business strategy: Analyze "competitive advantage" into atomic factors
+- Team dynamics: Understand "psychological safety" through its elements
+- Code review: Clarify what "clean code" actually means
+- Documentation: Define technical concepts precisely
+- Decision making: Separate bundled criteria into independent factors
 
-Key features:
-- You can start with any concept and evolve your understanding
-- You can revise and restructure as insights emerge
-- You can explore multiple decomposition paths
-- Each proposition builds a clear logical hierarchy
-- Automatic detection of bundled thoughts that need separation
-- Export your analysis in multiple formats
+Why this matters:
+- Transforms vague concepts into actionable understanding
+- Reveals hidden dependencies and assumptions
+- Separates bundled ideas that confuse thinking
+- Creates shared definitions for team alignment
+- Enables precise communication about complex topics
+
+The method (simple but powerful):
+- Each complex idea breaks into atomic propositions
+- Numbered hierarchy shows logical relationships
+- Structure reveals what's essential vs optional
+- Dependencies become visible and explicit
 
 Perfect complement to sequential_thinking:
-- Use THIS tool for: "What is authentication?" (understanding structure)
-- Use sequential_thinking for: "How to implement authentication?" (planning process)
-- Structure analysis → tractatus_think
-- Process planning → sequential_thinking
+- Use THIS for: "What is microservices?" (understanding structure)
+- Use sequential_thinking for: "How to implement microservices?" (planning process)
+- Definition → tractatus_think
+- Implementation → sequential_thinking
 
-Quick start example:
-tractatus_think({operation: "start", concept: "What is a REST API?"})
+Practical example - analyzing a business concept:
+tractatus_think({operation: "start", concept: "What is product-market fit?"})
 
-This creates a logical tree like:
-1. REST API is a web service architecture
-  1.1 Uses HTTP protocol for communication
-  1.2 Follows REST architectural constraints
-    1.21 Stateless interactions
-    1.22 Resource-based URLs
-  1.3 Returns structured data formats
+Creates clear structure:
+1. Product-market fit is alignment between offering and demand
+  1.1 Product solves specific problems
+  1.2 Market has sufficient demand
+    1.21 Users recognize the problem
+    1.22 Users will pay for solution
+  1.3 Alignment creates sustainable growth
 
-The tool helps you discover that "RESTful and scalable" actually contains two independent requirements, or that "secure authentication" might mean different things at different logical levels.
+This reveals that "popular and profitable" are different levels - popularity without problem-solving won't achieve product-market fit.
 
-Operations: start (begin analysis), add (add propositions), analyze (check completeness), export (get results), navigate (explore tree), revise (update content), undo (rollback), move (restructure), quickparse (auto-decompose text).`;
+Operations: start (begin philosophical analysis), add (propose atomic truth), analyze (examine completeness), export (capture insights), navigate (explore logical space), revise (refine understanding), undo (reconsider), move (restructure logic), quickparse (decompose natural language).`;
 
 // Helper functions to create schema properties (split for ESLint compliance)
 function createCoreProperties(): Record<string, unknown> {

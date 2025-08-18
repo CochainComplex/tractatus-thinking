@@ -87,7 +87,7 @@ Creates clear structure:
 
 This reveals that "popular and profitable" are different levels - popularity without problem-solving won't achieve product-market fit.
 
-Operations: start (begin philosophical analysis), add (propose atomic truth), analyze (examine completeness), export (capture insights), navigate (explore logical space), revise (refine understanding), undo (reconsider), move (restructure logic), quickparse (decompose natural language).`;
+Operations: start (analyze any concept), add (build structure), analyze (check completeness), export (get results), navigate (explore), revise (update), undo (rollback), move (restructure), quickparse (auto-decompose text).`;
 
 // Helper functions to create schema properties (split for ESLint compliance)
 function createCoreProperties(): Record<string, unknown> {

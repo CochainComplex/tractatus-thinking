@@ -173,8 +173,12 @@ export class NavigationHandler {
     response += `**Proposition:** ${result.proposition.content}\n\n`;
 
     // Show confidence and warning indicators
-    if (result.proposition.metadata.confidence < 0.5) {
-      response += `⚠️ *Low confidence (${result.proposition.metadata.confidence.toFixed(2)})*\n\n`;
+    const confidenceValue =
+      typeof result.proposition.metadata.confidence === 'number'
+        ? result.proposition.metadata.confidence
+        : result.proposition.metadata.confidence.value;
+    if (confidenceValue < 0.5) {
+      response += `⚠️ *Low confidence (${confidenceValue.toFixed(2)})*\n\n`;
     }
 
     if (result.proposition.metadata.approachesSilence) {

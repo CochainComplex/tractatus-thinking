@@ -231,7 +231,7 @@ export class NumberingSystem {
       case NumberingMode.TRACTATUS: {
         // Convert to Tractatus format
         if (pathSegments.length === 1) {
-          return pathSegments[0];
+          return pathSegments[0] ?? null;
         }
         let result = pathSegments[0] + '.';
         for (let i = 1; i < pathSegments.length; i++) {
@@ -267,7 +267,7 @@ export class NumberingSystem {
         }
         if (/^\d+\.\d+$/.test(number)) {
           const [root, rest] = number.split('.');
-          return [root, ...rest.split('')];
+          return [root ?? '', ...(rest !== undefined && rest !== '' ? rest.split('') : [])];
         }
         return null;
 

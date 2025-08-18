@@ -155,7 +155,7 @@ Use the 'run_test' operation to execute this test.`,
     let propNumber: string | undefined;
 
     for (const [prop, tests] of tree.hypothesisTests ?? new Map()) {
-      const found = tests.find(t => t.id === params.test_id);
+      const found = tests.find((t: HypothesisTest) => t.id === params.test_id);
       if (found) {
         test = found;
         propNumber = prop;
@@ -209,7 +209,7 @@ Use the 'run_test' operation to execute this test.`,
       proposition.metadata.hypothesisData.testResults = params.evidence.map(e => ({
         condition: e.condition,
         result: e.outcome,
-        evidence: e.evidence,
+        evidence: e.evidence !== undefined ? e.evidence : undefined,
       }));
     }
 
@@ -290,7 +290,7 @@ ${this.getStatusGuidance(proposition.metadata.status as PropositionStatus)}`,
     const groupedByStatus = allTests.reduce(
       (acc, { prop, test }) => {
         if (!acc[test.status]) acc[test.status] = [];
-        acc[test.status].push({ prop, test });
+        acc[test.status]!.push({ prop, test });
         return acc;
       },
       {} as Record<string, Array<{ prop: string; test: HypothesisTest }>>

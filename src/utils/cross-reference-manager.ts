@@ -125,7 +125,9 @@ export class CrossReferenceManager {
       if (refs) {
         for (const ref of refs) {
           const [, target] = ref.split(':');
-          dfs(target, [...path]);
+          if (target !== undefined && target !== '') {
+            dfs(target, [...path]);
+          }
         }
       }
 

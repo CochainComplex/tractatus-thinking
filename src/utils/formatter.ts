@@ -133,7 +133,11 @@ export class Formatter {
     let output = `${prop.number}\t${prop.content}\n`;
 
     if (includeMetadata) {
-      output += `\t*Confidence: ${prop.metadata.confidence.toFixed(2)}, `;
+      const confidenceValue =
+        typeof prop.metadata.confidence === 'number'
+          ? prop.metadata.confidence
+          : prop.metadata.confidence.value;
+      output += `\t*Confidence: ${confidenceValue.toFixed(2)}, `;
       output += `Type: ${prop.metadata.decompositionType}*\n`;
     }
 
@@ -194,7 +198,11 @@ export class Formatter {
   }
 
   private isComplete(prop: Proposition): boolean {
-    return prop.metadata.confidence > 0.5;
+    const confidenceValue =
+      typeof prop.metadata.confidence === 'number'
+        ? prop.metadata.confidence
+        : prop.metadata.confidence.value;
+    return confidenceValue > 0.5;
   }
 
   export(tree: TractusTree, options: ExportOptions): ExportResult {

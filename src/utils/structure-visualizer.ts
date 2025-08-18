@@ -178,7 +178,11 @@ function renderProposition(
   // Add metadata if requested
   const metadata: string[] = [];
   if (options.showConfidence) {
-    metadata.push(`conf: ${proposition.metadata.confidence.toFixed(2)}`);
+    const confidenceValue =
+      typeof proposition.metadata.confidence === 'number'
+        ? proposition.metadata.confidence
+        : proposition.metadata.confidence.value;
+    metadata.push(`conf: ${confidenceValue.toFixed(2)}`);
   }
   if (options.showTypes) {
     metadata.push(`type: ${proposition.metadata.decompositionType}`);

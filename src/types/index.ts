@@ -1,18 +1,49 @@
+// Enhanced confidence modeling with uncertainty
+export interface ConfidenceModel {
+  value: number; // Core confidence value (0-1)
+  uncertainty?: number; // ±uncertainty band
+  basis?: 'logical' | 'empirical' | 'intuitive' | 'hybrid'; // Source of confidence
+  evidence?: string[]; // Supporting evidence
+}
+
+// Thinking stage tracking for complex thought evolution
+export type PropositionStatus =
+  | 'hypothesis' // Initial unverified proposition
+  | 'exploring' // Being actively explored
+  | 'testing' // Under validation
+  | 'provisional' // Tentatively accepted
+  | 'established' // Fully validated
+  | 'rejected' // Found invalid
+  | 'revised'; // Superseded by new version
+
+// Non-hierarchical relationships between propositions
+export interface PropositionRelationships {
+  supports?: string[]; // Propositions this supports
+  contradicts?: string[]; // Propositions this contradicts
+  elaborates?: string[]; // Propositions this elaborates
+  questions?: string[]; // Propositions this questions
+  requires?: string[]; // Prerequisites for this proposition
+  enables?: string[]; // Propositions enabled by this
+  alternativeTo?: string[]; // Alternative formulations
+}
+
 export interface Proposition {
   number: string;
   content: string;
   level: number;
 
-  // Relationships
+  // Relationships - Enhanced
   parent: string | null;
   children: string[];
+  relationships?: PropositionRelationships; // NEW: Non-hierarchical connections
 
   // Logical Properties
   metadata: {
-    // Core properties
+    // Core properties - Enhanced
     isAtomic: boolean;
-    confidence: number;
+    confidence: number | ConfidenceModel; // Enhanced: Can be simple or complex
     decompositionType: DecompositionType;
+    status?: PropositionStatus; // NEW: Thinking stage
 
     // Wittgensteinian properties
     truthValue?: boolean;
@@ -27,9 +58,24 @@ export interface Proposition {
       limitOfLanguage?: boolean;
     };
 
-    // Metadata
+    // Enhanced metadata
     created: Date;
     modified: Date;
+    alternativeFormulations?: string[]; // NEW: Other ways to express this
+    contexts?: string[]; // NEW: Applicable contexts
+    tags?: string[]; // NEW: Categorical tags
+
+    // Hypothesis tracking
+    hypothesisData?: {
+      originalFormulation: string;
+      testConditions?: string[];
+      validationCriteria?: string[];
+      testResults?: Array<{
+        condition: string;
+        result: 'passed' | 'failed' | 'inconclusive';
+        evidence?: string;
+      }>;
+    };
   };
 }
 
@@ -39,6 +85,32 @@ export enum DecompositionType {
   CASES = 'cases',
   IMPLICATION = 'implication',
   NEGATION = 'negation',
+}
+
+// NEW: Thinking mode for different analytical styles
+export enum ThinkingMode {
+  STRICT = 'strict', // Original Wittgenstein: rigid hierarchy, independence
+  EXPLORATORY = 'exploratory', // Allow hypothesis, testing, revision
+  CREATIVE = 'creative', // Allow cycles, cross-refs, multiple perspectives
+  HYBRID = 'hybrid', // Adaptive mode switching based on context
+}
+
+// NEW: Hypothesis testing support
+export interface HypothesisTest {
+  id: string;
+  propositionNumber: string;
+  hypothesis: string;
+  testConditions: string[];
+  validationCriteria: string[];
+  status: 'pending' | 'testing' | 'passed' | 'failed' | 'inconclusive';
+  results?: Array<{
+    condition: string;
+    outcome: 'passed' | 'failed' | 'inconclusive';
+    evidence?: string;
+    timestamp: Date;
+  }>;
+  created: Date;
+  completed?: Date;
 }
 
 export interface TractusTree {
@@ -65,11 +137,25 @@ export interface TractusTree {
     lastModified: Date;
   };
 
-  // Session Options
+  // Session Options - Enhanced with flexible constraints
   options: {
     maxDepth: number;
     confidenceThreshold: number;
     silenceBoundaryStrict: boolean;
+
+    // NEW: Flexible constraint configuration
+    constraints?: {
+      requireIndependence?: boolean; // Default true (Wittgenstein strict)
+      allowCycles?: boolean; // Default false (prevent circular refs)
+      allowCrossReferences?: boolean; // Default false (pure hierarchy)
+      allowMultipleParents?: boolean; // Default false (tree structure)
+      enforceAtomicity?: boolean; // Default true (must reach atoms)
+      allowRevisions?: boolean; // Default true (can revise content)
+      allowHypothetical?: boolean; // Default false (only established)
+    };
+
+    // NEW: Thinking mode configuration
+    thinkingMode?: ThinkingMode;
   };
 
   // New fields for enhanced operations (Phase 1 Task 1.4)
@@ -84,6 +170,10 @@ export interface TractusTree {
     suggestedNextHybridAction?: 'continue_tractatus' | 'switch_to_sequential' | 'synthesize';
     hybridWorkflowStage?: 'analysis' | 'implementation' | 'synthesis';
   };
+
+  // NEW: Cross-reference tracking for flexible relationships
+  crossReferences?: Map<string, Set<string>>; // prop -> referenced props
+  hypothesisTests?: Map<string, HypothesisTest[]>; // prop -> tests
 }
 
 export interface NavigationResult {

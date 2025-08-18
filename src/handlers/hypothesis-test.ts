@@ -206,11 +206,20 @@ Use the 'run_test' operation to execute this test.`,
 
     // Update proposition's hypothesis data
     if (proposition.metadata.hypothesisData) {
-      proposition.metadata.hypothesisData.testResults = params.evidence.map(e => ({
-        condition: e.condition,
-        result: e.outcome,
-        evidence: e.evidence !== undefined ? e.evidence : undefined,
-      }));
+      proposition.metadata.hypothesisData.testResults = params.evidence.map(e => {
+        const result: {
+          condition: string;
+          result: 'passed' | 'failed' | 'inconclusive';
+          evidence?: string;
+        } = {
+          condition: e.condition,
+          result: e.outcome,
+        };
+        if (e.evidence !== undefined) {
+          result.evidence = e.evidence;
+        }
+        return result;
+      });
     }
 
     return {

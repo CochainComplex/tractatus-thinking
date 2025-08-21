@@ -1,4 +1,6 @@
-# Wittgenstein Thinking MCP Server
+# Tractatus Thinking
+
+**Logical concept analysis through structured decomposition**
 
 [![Test Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](./coverage)
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](./tests)
@@ -7,13 +9,15 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 [![LLM Optimized](https://img.shields.io/badge/LLM-optimized-orange)](./src/index.ts)
 
-A **production-ready collaborative philosophical thinking tool** that implements Ludwig Wittgenstein's Tractatus Logico-Philosophicus method for hierarchical logical analysis. This MCP (Model Context Protocol) server provides robust structure management for building logical decompositions together with AI systems.
+A **production-ready structured thinking tool** that breaks down complex ideas into their fundamental components. This MCP (Model Context Protocol) server provides powerful analysis capabilities for understanding the logical structure of any concept, helping you and AI systems collaborate to build clear, hierarchical decompositions.
 
-**🚀 NEW: Enhanced LLM Integration** - Tool description optimized for proactive usage with clear triggers, concise documentation, and simplified parameters. LLMs now automatically recognize when to use this tool for conceptual analysis.
+## 🎯 What Makes Tractatus Powerful?
 
-**Thinking Assistant Pattern**: You provide the philosophical content, the tool provides Tractatus numbering, validation, and navigation. Together you build hierarchical logical analysis that reveals the structure of ideas.
+**Break through confused thinking** - When ideas feel tangled or definitions seem circular, Tractatus reveals the hidden structure beneath, showing you exactly how concepts relate to each other.
 
-## 🎯 Why Use Tractatus Thinking?
+**Find what's really required** - Discover the difference between what must be true (multiplicative requirements) and what just happens to be common (additive features). This clarity transforms decision-making.
+
+**Build precise understanding** - Move beyond vague intuitions to exact definitions. Perfect for technical documentation, system design, and anywhere precision matters.
 
 ### The Problem with Natural Language
 When we think in natural language, we unconsciously bundle multiple ideas together: "Good code is clean, maintainable, and scalable." But what exactly makes code "clean"? How does cleanliness relate to maintainability? Are they always connected?
@@ -254,9 +258,9 @@ npm run build
 ```json
 {
   "mcpServers": {
-    "wittgenstein-thinking": {
+    "tractatus_thinking": {
       "command": "node",
-      "args": ["/absolute/path/to/wittgenstein-thinking/dist/index.js"],
+      "args": ["/absolute/path/to/tractatus_thinking/dist/index.js"],
       "env": { "NODE_ENV": "production" }
     }
   }
@@ -523,9 +527,9 @@ We welcome contributions!
 3. Run the test suite: `npm test`
 4. Open an issue with reproduction steps
 
-## 📜 About Wittgenstein's Tractatus
+## 📜 About the Method
 
-This project implements the logical structure from Ludwig Wittgenstein's "Tractatus Logico-Philosophicus" (1921), which presents philosophy through numbered propositions forming a hierarchical logical system.
+Tractatus uses the logical structure from Ludwig Wittgenstein's "Tractatus Logico-Philosophicus" (1921), which presents philosophy through numbered propositions forming a hierarchical logical system. This proven method has been used for over a century to analyze complex philosophical and logical problems.
 
 ### Key Quote
 > "Whereof one cannot speak, thereof one must be silent." (7)

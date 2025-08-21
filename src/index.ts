@@ -18,9 +18,10 @@ const tractusHandler = new TractusThinkHandler();
 
 const server = new Server(
   {
-    name: 'wittgenstein-thinking',
+    name: 'tractatus_thinking',
     version: '3.0.0', // Major version bump for unified interface
-    description: 'Hierarchical concept analysis - decompose ANY idea to understand WHAT it is',
+    description:
+      'Logical concept analysis through structured decomposition - break down ANY idea to understand WHAT it is',
   },
   {
     capabilities: {
@@ -30,10 +31,10 @@ const server = new Server(
 );
 
 // Comprehensive tool description following sequential_thinking's proven pattern
-const TRACTATUS_THINK_DESCRIPTION = `A detailed tool for revealing hidden logical structure through atomic decomposition.
+const TRACTATUS_THINK_DESCRIPTION = `A powerful tool for logical concept analysis and structured thinking.
 
-This tool helps discover the architecture of any concept through flexible proposition building.
-Each proposition can separate, clarify, or restructure previous understanding as patterns emerge.
+This tool helps you break down complex ideas into their fundamental components, revealing the logical structure beneath.
+Each component can be analyzed, refined, and reorganized as your understanding deepens.
 
 When to use this tool:
 - Breaking down complex concepts into atomic truths

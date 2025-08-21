@@ -1,11 +1,27 @@
 {
-  "name": "wittgenstein-thinking",
+  "name": "tractatus_thinking",
   "version": "3.0.0",
-  "description": "Hierarchical concept analysis - decompose ANY idea to understand WHAT it is",
+  "description": "Logical concept analysis through structured decomposition - decompose ANY idea to understand WHAT it is",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "thinking",
+    "analysis",
+    "concept",
+    "tractatus",
+    "wittgenstein",
+    "philosophy",
+    "logic",
+    "decomposition",
+    "structured-thinking",
+    "reasoning",
+    "proposition",
+    "logical-analysis"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "wittgenstein-thinking": "dist/index.js"
+    "tractatus_thinking": "dist/index.js"
   },
   "scripts": {
     "start": "tsx src/index.ts",

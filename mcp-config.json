@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "wittgenstein-thinking": {
+    "tractatus_thinking": {
       "command": "node",
-      "args": ["/absolute/path/to/wittgenstein-thinking/dist/index.js"],
+      "args": ["/absolute/path/to/tractatus_thinking/dist/index.js"],
       "env": {
         "NODE_ENV": "production"
       }

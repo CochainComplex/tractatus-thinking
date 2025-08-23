@@ -393,16 +393,6 @@ export interface MoveParams {
   new_position?: number; // Position among siblings
 }
 
-// QuickParse operation parameters
-export interface QuickParseParams {
-  session_id?: string; // Optional for preview mode
-  natural_text: string;
-  preview_only?: boolean; // Default true - show parsed structure
-  auto_add?: boolean; // If false, just return parsed structure
-  parent_number?: string | null;
-  parsing_strategy?: 'auto' | 'conjunction' | 'causal' | 'definition' | 'enumeration';
-}
-
 // New supporting types for enhanced operations (Phase 1 Task 1.3)
 
 // Revision tracking

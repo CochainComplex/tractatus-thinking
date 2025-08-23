@@ -296,80 +296,7 @@ describe('Enhanced Tractatus Operations', () => {
     });
   });
 
-  describe('QuickParse Operation', () => {
-    it('should parse natural language into propositions (preview mode)', async () => {
-      const parseResult = await handler.handle({
-        operation: 'quickparse',
-        natural_text: 'Truth involves correspondence and coherence with reality',
-        preview_only: true,
-      });
-
-      expect(parseResult.isError).toBe(false);
-      expect(parseResult.content[0].text).toContain('Natural Language Parse Preview');
-      expect(parseResult.content[0].text).toContain('correspondence');
-      expect(parseResult.content[0].text).toContain('coherence');
-    });
-
-    it('should auto-add parsed propositions when requested', async () => {
-      const parseResult = await handler.handle({
-        operation: 'quickparse',
-        session_id: sessionId,
-        natural_text: 'Knowledge requires justification because beliefs need support',
-        preview_only: false,
-        auto_add: true,
-      });
-
-      expect(parseResult.isError).toBe(false);
-      expect(parseResult.content[0].text).toContain('Added');
-      expect(parseResult.content[0].text).toContain('propositions');
-    });
-
-    it('should handle different parsing strategies', async () => {
-      const parseResult = await handler.handle({
-        operation: 'quickparse',
-        natural_text: 'If logic is valid then conclusions follow',
-        parsing_strategy: 'causal',
-        preview_only: true,
-      });
-
-      expect(parseResult.isError).toBe(false);
-      expect(parseResult.content[0].text).toContain('Causal');
-    });
-
-    it('should validate required parameters', async () => {
-      const result = await handler.handle({
-        operation: 'quickparse',
-        // Missing natural_text
-      });
-
-      expect(result.isError).toBe(true);
-      expect(result.content[0].text).toContain('required');
-    });
-
-    it('should detect bundling in natural language', async () => {
-      const parseResult = await handler.handle({
-        operation: 'quickparse',
-        natural_text:
-          'Complex systems are dynamic and adaptive and have emergent properties and feedback loops',
-        preview_only: true,
-      });
-
-      expect(parseResult.isError).toBe(false);
-      expect(parseResult.content[0].text).toContain('Parsed Propositions');
-    });
-
-    it('should work with enumeration parsing', async () => {
-      const parseResult = await handler.handle({
-        operation: 'quickparse',
-        natural_text: 'Software quality includes maintainability, reliability, and performance',
-        parsing_strategy: 'enumeration',
-        preview_only: true,
-      });
-
-      expect(parseResult.isError).toBe(false);
-      expect(parseResult.content[0].text).toContain('Enumeration');
-    });
-  });
+  describe('QuickParse Operation', () => {});
 
   describe('Integration Tests', () => {
     it('should handle complex workflow with all new operations', async () => {
@@ -389,17 +316,7 @@ describe('Enhanced Tractatus Operations', () => {
       });
       expect(reviseResult.isError).toBe(false);
 
-      // 3. Add via quickparse
-      const parseResult = await handler.handle({
-        operation: 'quickparse',
-        session_id: sessionId,
-        natural_text: 'Understanding involves analysis and synthesis',
-        auto_add: true,
-        parent_number: '3',
-      });
-      expect(parseResult.isError).toBe(false);
-
-      // 4. Move a proposition (check if it exists first)
+      // 3. Move a proposition (check if it exists first)
       const exportBeforeMove = await handler.handle({
         operation: 'export',
         session_id: sessionId,
@@ -407,11 +324,11 @@ describe('Enhanced Tractatus Operations', () => {
       });
 
       // Only attempt move if we have the proposition
-      if (exportBeforeMove.content[0].text.includes('3.1')) {
+      if (exportBeforeMove.content[0].text.includes('3')) {
         const moveResult = await handler.handle({
           operation: 'move',
           session_id: sessionId,
-          proposition_number: '3.1',
+          proposition_number: '3',
           new_parent_number: '1',
         });
         expect(moveResult.isError).toBe(false);

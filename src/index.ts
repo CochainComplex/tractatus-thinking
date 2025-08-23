@@ -82,7 +82,7 @@ You should:
 10. Provide structural insight that explains WHY, not just WHAT
 11. Switch to process thinking once structure is clear, return here to verify
 
-Operations: start (reveal structure), add (build understanding), analyze (check completeness), export (capture insights), navigate (explore relationships), revise (refine), undo (reconsider), move (restructure), quickparse (decompose naturally).`;
+Operations: start (reveal structure), add (build understanding), analyze (check completeness), export (capture insights), navigate (explore relationships), revise (refine), undo (reconsider), move (restructure).`;
 
 // Helper functions to create schema properties (split for ESLint compliance)
 function createCoreProperties(): Record<string, unknown> {
@@ -90,17 +90,7 @@ function createCoreProperties(): Record<string, unknown> {
     operation: {
       type: 'string',
       description: 'Operation to perform',
-      enum: [
-        'start',
-        'add',
-        'navigate',
-        'export',
-        'analyze',
-        'revise',
-        'undo',
-        'move',
-        'quickparse',
-      ],
+      enum: ['start', 'add', 'navigate', 'export', 'analyze', 'revise', 'undo', 'move'],
     },
   };
 }
@@ -208,27 +198,6 @@ function createEnhancedOperationProperties(): Record<string, unknown> {
     new_position: {
       type: 'number',
       description: 'Position among siblings at new location (optional)',
-    },
-
-    // For 'quickparse' operation
-    natural_text: {
-      type: 'string',
-      description:
-        'Natural language text to parse into propositions (required for quickparse operation)',
-    },
-    preview_only: {
-      type: 'boolean',
-      description: 'Whether to only preview parsing without adding (optional, default true)',
-    },
-    auto_add: {
-      type: 'boolean',
-      description:
-        'Whether to automatically add parsed propositions (optional, requires session_id)',
-    },
-    parsing_strategy: {
-      type: 'string',
-      enum: ['auto', 'conjunction', 'causal', 'definition', 'enumeration'],
-      description: 'Strategy for parsing natural language (optional, default auto)',
     },
   };
 }

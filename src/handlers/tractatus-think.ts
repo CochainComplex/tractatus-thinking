@@ -7,7 +7,6 @@ import {
   ReviseParams,
   UndoParams,
   MoveParams,
-  QuickParseParams,
 } from '../types/index.js';
 import { TractusEngine } from '../tractatus/engine.js';
 import { SessionManager } from './session-manager.js';
@@ -18,7 +17,6 @@ import { ExportHandler } from './export.js';
 import { ReviseHandler } from './revise.js';
 import { UndoHandler } from './undo.js';
 import { MoveHandler } from './move.js';
-import { QuickParseHandler } from './quickparse.js';
 import { detectBundling } from '../utils/bundling-detector.js';
 import { analyzeDecomposition } from '../utils/decomposition-advisor.js';
 import { validateTreeBranchIndependence } from '../utils/independence-validator.js';
@@ -36,7 +34,6 @@ export class TractusThinkHandler {
   private reviseHandler: ReviseHandler;
   private undoHandler: UndoHandler;
   private moveHandler: MoveHandler;
-  private quickParseHandler: QuickParseHandler;
   private sessionManager: SessionManager;
   private engine: TractusEngine;
 
@@ -51,7 +48,6 @@ export class TractusThinkHandler {
     this.reviseHandler = new ReviseHandler(this.sessionManager);
     this.undoHandler = new UndoHandler(this.sessionManager);
     this.moveHandler = new MoveHandler(this.sessionManager);
-    this.quickParseHandler = new QuickParseHandler(this.sessionManager);
 
     this.engine = new TractusEngine();
   }
@@ -83,8 +79,6 @@ export class TractusThinkHandler {
           return await this.handleUndo(params);
         case 'move':
           return await this.handleMove(params);
-        case 'quickparse':
-          return await this.handleQuickParse(params);
 
         default:
           throw new WittgensteinError(
@@ -505,29 +499,6 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     };
 
     return this.moveHandler.handle(moveParams);
-  }
-
-  /**
-   * Handle quickparse operation.
-   */
-  private async handleQuickParse(params: TractusThinkParams): Promise<MCPToolResponse> {
-    if (!params.natural_text) {
-      throw new WittgensteinError(
-        'natural_text is required for quickparse operation',
-        ErrorCode.INVALID_INPUT
-      );
-    }
-
-    const quickParseParams: QuickParseParams = {
-      natural_text: params.natural_text,
-      ...(params.session_id !== undefined && { session_id: params.session_id }),
-      ...(params.preview_only !== undefined && { preview_only: params.preview_only }),
-      ...(params.auto_add !== undefined && { auto_add: params.auto_add }),
-      ...(params.parent_number !== undefined && { parent_number: params.parent_number }),
-      ...(params.parsing_strategy !== undefined && { parsing_strategy: params.parsing_strategy }),
-    };
-
-    return this.quickParseHandler.handle(quickParseParams);
   }
 
   private handleError(error: unknown): MCPToolResponse {

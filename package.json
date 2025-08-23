@@ -34,12 +34,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/awarth/tractatus_thinking.git"
+    "url": "git+https://gitlab.com/CochainComplex/tractatus-thinking.git"
   },
   "bugs": {
-    "url": "https://github.com/awarth/tractatus_thinking/issues"
+    "url": "https://gitlab.com/CochainComplex/tractatus-thinking/-/issues"
   },
-  "homepage": "https://github.com/awarth/tractatus_thinking#readme",
+  "homepage": "https://gitlab.com/CochainComplex/tractatus-thinking#readme",
   "engines": {
     "node": ">=18.0.0"
   },

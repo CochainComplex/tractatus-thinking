@@ -259,7 +259,6 @@ data/backup/
 # ============================
 # CI/CD & Build Artifacts
 # ============================
-.github/workflows/*.log
 .gitlab-ci-cache/
 artifacts/
 .buildcache/

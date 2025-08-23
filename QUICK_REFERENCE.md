@@ -6,7 +6,7 @@
 
 **Option A: Build from Source**
 ```bash
-git clone https://github.com/awarth/tractatus_thinking.git
+git clone https://gitlab.com/CochainComplex/tractatus-thinking.git
 cd tractatus_thinking && npm install && npm run build
 ```
 

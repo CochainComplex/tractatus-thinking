@@ -86,7 +86,7 @@ Or with npx (no install):
 
 ##  Post-Publish Actions
 
-### Update GitHub
+### Update GitLab
 ```bash
 # Create git tag
 git tag v4.0.0
@@ -105,7 +105,7 @@ Add this to the top of README.md:
 
 ### Announce the Release
 Share on:
-- GitHub Releases page
+- GitLab Releases page
 - Twitter/X
 - Reddit r/ClaudeAI
 - Discord MCP community

@@ -16,7 +16,7 @@ Get up and running with philosophical concept analysis in **under 5 minutes**!
 
 ```bash
 # Clone the repository
-git clone https://github.com/awarth/tractatus_thinking.git
+git clone https://gitlab.com/CochainComplex/tractatus-thinking.git
 cd tractatus_thinking
 
 # Install dependencies
@@ -344,7 +344,7 @@ Once you're comfortable with basic usage:
 
 - **Documentation:** See [README.md](README.md) for full details
 - **Examples:** Check the [examples/](examples/) directory
-- **Issues:** Report problems at [GitHub Issues](https://github.com/awarth/tractatus_thinking/issues)
+- **Issues:** Report problems at [GitLab Issues](https://gitlab.com/CochainComplex/tractatus-thinking/-/issues)
 - **Philosophy:** Read about the method in [docs/](docs/)
 
 ## ⏱️ 5-Minute Setup Checklist

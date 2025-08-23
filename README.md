@@ -299,6 +299,6 @@ MIT License - see [LICENSE](./LICENSE) file for details.
 
 ## License
 
-MIT License - Copyright (c) 2024 Alexander Warth
+MIT License - Copyright (c) 2025 Alexander Warth
 
 See [LICENSE](LICENSE) file for details.

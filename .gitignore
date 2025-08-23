@@ -237,6 +237,9 @@ sessions/
 
 # MCP configuration (local)
 .mcp.json
+
+# Claude Code internal files (not user examples)
+.claude/
 .claude/*
 CLAUDE.md
 

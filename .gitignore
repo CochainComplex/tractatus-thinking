@@ -10,6 +10,10 @@ lerna-debug.log*
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+.pnpm-debug.log
+.yarn/
+.yarnrc.yml
+.npmrc.local
 
 # ============================
 # TypeScript & Build Output
@@ -136,6 +140,10 @@ $RECYCLE.BIN/
 *.mcp.log
 .mcp-debug/
 mcp-session-*
+.mcp-cache/
+mcp-logs/
+*.mcp.tmp
+.mcp.local.json
 
 # ============================
 # Logs & Debug
@@ -158,7 +166,16 @@ temp/
 *.bak
 *.backup
 *.old
+*.orig
+*.save
+*.swp.*
+*.swo.*
+*~
 .cache/
+cache/
+.temp/
+TEMP/
+TMP/
 
 # ============================
 # Documentation Build
@@ -238,3 +255,24 @@ data/*.json
 data/backup/
 
 .python-version
+
+# ============================
+# CI/CD & Build Artifacts
+# ============================
+.github/workflows/*.log
+.gitlab-ci-cache/
+artifacts/
+.buildcache/
+*.pid
+*.seed
+*.pid.lock
+
+# ============================
+# Miscellaneous
+# ============================
+*.patch
+*.diff
+*.rej
+.history/
+.vscode-test/
+*.vsix

@@ -18,6 +18,8 @@
     "proposition",
     "logical-analysis"
   ],
+  "author": "Wittgenstein Thinking Contributors",
+  "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

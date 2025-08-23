@@ -8,7 +8,7 @@
 
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-220%20passing-brightgreen)](./tests)
+[![Tests](https://img.shields.io/badge/tests-218%20passing-brightgreen)](./tests)
 [![Coverage](https://img.shields.io/badge/coverage-73%25-yellow)](./coverage)
 
 A Model Context Protocol (MCP) server that breaks down complex concepts into their fundamental logical components. Based on Wittgenstein's Tractatus method, it helps AI assistants analyze ideas systematically through hierarchical propositions.
@@ -188,7 +188,7 @@ npm run dev
 npm run build
 
 # Run tests
-npm test              # All 220 tests
+npm test              # All 218 tests
 npm run test:coverage # With coverage report (73%)
 
 # Type checking
@@ -229,7 +229,7 @@ tractatus_thinking/
 │   ├── handlers/       # MCP handlers
 │   ├── utils/          # Utilities
 │   └── index.ts        # Entry point
-├── tests/              # Test suite (220 tests)
+├── tests/              # Test suite (218 tests)
 ├── dist/               # Built output
 └── package.json        # Dependencies
 ```
@@ -253,7 +253,7 @@ This MCP server follows Context7 best practices for optimal LLM integration:
 - **Response Time**: <100ms for all operations
 - **Error Handling**: Descriptive error codes with philosophical context
 - **Type Safety**: Full TypeScript with strict mode
-- **Test Coverage**: 220 tests ensuring reliability
+- **Test Coverage**: 218 tests ensuring reliability
 
 ### Philosophical Compliance
 - **Atomic Propositions**: Automatic detection of bundled concepts

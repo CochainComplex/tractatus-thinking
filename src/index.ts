@@ -69,6 +69,11 @@ Strategic sequencing (proven in benchmarks):
 - Then apply process thinking for HOW to proceed
 - Return here to formalize and verify your solution structure
 
+Complementary to sequential thinking:
+- This tool analyzes WHAT (structure/logic) while sequential thinking handles HOW (process/steps)
+- Start here for conceptual clarity, switch to sequential for implementation planning
+- Together they form a complete thinking system: structure → process → verification
+
 You should:
 1. Start here when concepts feel fuzzy or bundled - structure guides process
 2. Use this BEFORE planning implementation - understanding WHAT enables HOW

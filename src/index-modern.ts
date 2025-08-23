@@ -19,7 +19,7 @@ const server = new McpServer({
   },
 });
 
-// Comprehensive tool description
+// Comprehensive tool description following sequential_thinking's proven pattern
 const TRACTATUS_THINK_DESCRIPTION = `A powerful tool for logical concept analysis and structured thinking.
 
 This tool helps you break down complex ideas into their fundamental components, revealing the logical structure beneath.
@@ -44,6 +44,37 @@ Key features:
 - Reveals what must ALL be true simultaneously
 - Shows the logical architecture beneath surface complexity
 - Provides structural clarity
+
+Benchmark insights - This tool excels at:
+- Revealing multiplicative failures (why ALL factors must align for success)
+- Creating precise definitions that eliminate team confusion
+- Finding the ONE missing element preventing success
+- Understanding logical necessity vs mere correlation
+- Decomposing fuzzy concepts into measurable components
+- Showing WHY things work, not just HOW they work
+
+Strategic sequencing (proven in benchmarks):
+- Use THIS FIRST to understand WHAT you're dealing with
+- Then apply process thinking for HOW to proceed
+- Return here to formalize and verify your solution structure
+
+Complementary to sequential thinking:
+- This tool analyzes WHAT (structure/logic) while sequential thinking handles HOW (process/steps)
+- Start here for conceptual clarity, switch to sequential for implementation planning
+- Together they form a complete thinking system: structure → process → verification
+
+You should:
+1. Start here when concepts feel fuzzy or bundled - structure guides process
+2. Use this BEFORE planning implementation - understanding WHAT enables HOW
+3. Look for multiplicative relationships (A × B × C) that explain persistent failures
+4. Separate what MUST be true from what HAPPENS to be true
+5. Mark propositions that are truly atomic and cannot decompose further
+6. Identify which factors must ALL be present vs which are additive
+7. Generate the logical structure progressively as patterns emerge
+8. Verify you've found the real dependencies, not just correlations
+9. Refine the hierarchy when you discover hidden relationships
+10. Provide structural insight that explains WHY, not just WHAT
+11. Switch to process thinking once structure is clear, return here to verify
 
 Operations: start (reveal structure), add (build understanding), analyze (check completeness), export (capture insights), navigate (explore relationships), revise (refine), undo (reconsider), move (restructure).`;
 

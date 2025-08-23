@@ -35,7 +35,7 @@ This tool forces you to decompose bundled thoughts into atomic propositions, rev
 
 ### 1. Install
 ```bash
-git clone https://github.com/yourusername/tractatus_thinking.git
+git clone https://github.com/awarth/tractatus_thinking.git
 cd tractatus_thinking
 npm install
 npm run build

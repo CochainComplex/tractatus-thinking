@@ -19,7 +19,7 @@ const tractusHandler = new TractusThinkHandler();
 const server = new Server(
   {
     name: 'tractatus_thinking',
-    version: '3.0.0', // Major version bump for unified interface
+    version: '4.0.0', // Context7 modernization and security hardening
     description:
       'Logical concept analysis through structured decomposition - break down ANY idea to understand WHAT it is',
   },

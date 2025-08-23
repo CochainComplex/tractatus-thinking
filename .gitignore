@@ -218,7 +218,7 @@ examples/*.tmp.md
 sessions/
 *.session.json
 
-# MCP configuration (local) 
+# MCP configuration (local)
 .mcp.json
 .claude/*
 CLAUDE.md
@@ -229,3 +229,12 @@ examples/output/
 examples/generated/
 scripts/temp/
 docs/temp/
+
+# Task system data files
+task.json
+tasks.json
+data/backup/*.json
+data/*.json
+data/backup/
+
+.python-version

@@ -138,6 +138,29 @@ Tractatus Thinking transforms vague concepts into precise logical structures. In
 
 Notice how Tractatus separates three **independent** requirements (multiplication, not addition) - missing any one means failure, which natural language obscures.
 
+### Example 2: "What is Consciousness?"
+
+**Natural Thinking** produces: Awareness, sentience, self-awareness, subjective experience, the "hard problem"...
+
+**Tractatus Thinking** reveals:
+```
+1. Consciousness is subjective experience
+   1.1 Experience has qualitative properties (qualia)
+      1.11 Qualia are private and directly known
+      1.12 Qualia cannot be reduced to physical description
+   1.2 Experience requires a subject who experiences
+      1.21 Subject persists through time
+      1.22 Subject integrates multiple experiences
+2. Consciousness exhibits intentionality
+   2.1 Mental states are about something
+   2.2 Aboutness creates subject-object relationship
+3. Consciousness enables self-awareness
+   3.1 System can model itself
+   3.2 Model influences system behavior
+```
+
+This reveals consciousness isn't one thing but THREE distinct phenomena often conflated. The analysis stops at 1.12 because further decomposition hits philosophical silence boundaries - what Wittgenstein called "whereof one cannot speak."
+
 ## Usage Examples
 
 ### Basic Analysis

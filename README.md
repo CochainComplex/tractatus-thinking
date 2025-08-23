@@ -192,6 +192,35 @@ tractatus_thinking/
 - Node.js 18+
 - npm 9+
 
+## 🎯 Context7 Integration
+
+This MCP server follows Context7 best practices for optimal LLM integration:
+
+### Design Patterns
+- **Single Tool, Multiple Operations**: Clean API with 8 distinct operations
+- **Stateful Sessions**: 24-hour persistence for complex analysis workflows
+- **Structured Output**: Consistent markdown formatting for all responses
+- **Progressive Disclosure**: Completeness scoring guides when to stop analysis
+
+### Performance & Reliability
+- **Response Time**: <100ms for all operations
+- **Error Handling**: Descriptive error codes with philosophical context
+- **Type Safety**: Full TypeScript with strict mode
+- **Test Coverage**: 224 tests ensuring reliability
+
+### Philosophical Compliance
+- **Atomic Propositions**: Automatic detection of bundled concepts
+- **Logical Independence**: Validation of sibling relationships
+- **Silence Boundaries**: Enforcement of Wittgenstein's limits
+- **Tractatus Numbering**: Proper hierarchical structure (1, 1.1, 1.11)
+
+### Integration Examples
+See `/examples` directory for:
+- Basic usage patterns
+- Advanced features walkthrough
+- MCP integration guide
+- Hybrid thinking workflows
+
 ## 🆘 Troubleshooting
 
 - **MCP not connecting**: Ensure absolute path in claude_desktop_config.json

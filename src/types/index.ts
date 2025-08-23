@@ -161,7 +161,6 @@ export interface TractusTree {
   // New fields for enhanced operations (Phase 1 Task 1.4)
   revisionHistory: Map<string, RevisionRecord[]>;
   undoStack: UndoAction[];
-  parseHistory: ParsedStructure[];
 
   // Enhanced hybrid guidance
   hybridContext?: {
@@ -317,8 +316,7 @@ export type TractusOperation =
   | 'analyze'
   | 'revise'
   | 'undo'
-  | 'move'
-  | 'quickparse';
+  | 'move';
 
 export interface TractusThinkParams {
   operation: TractusOperation;
@@ -360,12 +358,6 @@ export interface TractusThinkParams {
   // For 'move' operation
   new_parent_number?: string | null;
   new_position?: number;
-
-  // For 'quickparse' operation
-  natural_text?: string;
-  preview_only?: boolean;
-  auto_add?: boolean;
-  parsing_strategy?: 'auto' | 'conjunction' | 'causal' | 'definition' | 'enumeration';
 }
 
 // New parameter interfaces for enhanced operations (Phase 1 Task 1.2)
@@ -411,25 +403,6 @@ export interface UndoAction {
   affectedPropositions: string[];
   reversalData: Record<string, unknown>; // Data needed to reverse the action
   description: string;
-}
-
-// Natural language parsing results
-export interface ParsedStructure {
-  originalText: string;
-  propositions: Array<{
-    content: string;
-    level: number;
-    parentRelation?: string;
-    confidence: number;
-    reasonsForSplit?: string[];
-  }>;
-  parseMethod:
-    | 'conjunction_split'
-    | 'causal_hierarchy'
-    | 'definition_expansion'
-    | 'list_enumeration';
-  ambiguityWarnings: string[];
-  atomicityScore: number; // 0-1, how atomic the parsed propositions are
 }
 
 // Enhanced coherence validation

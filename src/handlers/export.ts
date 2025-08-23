@@ -160,7 +160,7 @@ ${visualizeTree(tree, {
 
 **Suggested Action**: Continue Tractatus decomposition
 - **Focus**: Add more propositions to reach logical completeness
-- **Tools**: Use 'quickparse' for faster natural language entry
+- **Tools**: Use 'add' to build proposition structure
 - **Tools**: Use 'revise' to refine existing propositions
 
 **Future Integration**: Once you reach 70%+ completeness, switch to Sequential for implementation planning.

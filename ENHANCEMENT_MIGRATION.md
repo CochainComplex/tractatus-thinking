@@ -8,7 +8,6 @@
 - `revise` - Update proposition content while preserving logical structure
 - `undo` - Single-step rollback for structural mistakes  
 - `move` - Relocate propositions as understanding evolves
-- `quickparse` - Parse natural language into atomic propositions
 
 ### Why These Operations Matter
 
@@ -21,9 +20,8 @@ These enhancements transform the Wittgenstein Thinking tool from a static analys
 ### Immediate Benefits
 
 1. **No More Session Restarts**: Made a structural mistake? Use `undo` instead of starting over
-2. **Natural Language Entry**: Use `quickparse` to quickly enter thoughts without manual atomization
-3. **Content Refinement**: Use `revise` to improve propositions while preserving structure
-4. **Dynamic Restructuring**: Use `move` to reorganize as logical relationships become clearer
+2. **Content Refinement**: Use `revise` to improve propositions while preserving structure
+3. **Dynamic Restructuring**: Use `move` to reorganize as logical relationships become clearer
 
 ### Basic Example
 
@@ -37,14 +35,13 @@ await tractatus_think({
 });
 
 // New way - enhanced workflow
-// 1. Quick entry with automatic parsing
+// 1. Structured entry with manual decomposition
 await tractatus_think({
-  operation: 'quickparse',
+  operation: 'add',
   session_id: 'sess-123', 
-  natural_text: 'Software quality involves maintainability and performance and security',
-  auto_add: true
+  content: 'Software quality involves multiple aspects'
 });
-// Result: Automatically separated into atomic propositions
+// Add atomic propositions separately
 
 // 2. Refine understanding without losing structure
 await tractus_think({
@@ -87,7 +84,7 @@ await tractatus_think({
 
 ### Migration Path
 1. **Immediate**: Start using new operations alongside existing ones
-2. **Gradual**: Replace manual `add` patterns with `quickparse` workflow
+2. **Gradual**: Enhance `add` patterns with `revise` and `move` operations
 3. **Advanced**: Implement hybrid thinking patterns with sequential-thinking
 
 ---
@@ -111,10 +108,6 @@ Sometimes we attempt to say what can only be shown. Rather than trapping us, und
 
 Logical relationships become apparent through thinking. What seemed independent may prove to be aspects of something else. Movement preserves the thought while correcting the structure.
 
-**QuickParse Operation**
-> *"A proposition is a picture of reality."* - Tractatus 4.01
-
-Natural language bundles multiple logical pictures together. QuickParse implements Wittgenstein's insight that analysis must separate these bundles into atomic propositions.
 
 ---
 
@@ -128,10 +121,9 @@ The enhanced operations work naturally with sequential thinking to provide compl
 // Pattern: Analysis → Implementation → Synthesis
 // 1. WHAT phase: Use Tractatus for structural understanding
 await tractatus_think({
-  operation: 'quickparse',
+  operation: 'add',
   session_id: sessionId,
-  natural_text: 'API design requires clear interfaces, error handling, and documentation',
-  auto_add: true
+  content: 'API design requires multiple components'
 });
 
 // 2. HOW phase: Use Sequential for implementation planning  
@@ -158,7 +150,7 @@ The `export` operation now provides **context-aware recommendations** for when t
 
 ### Pattern 1: Iterative Refinement
 ```typescript
-// Start → QuickParse → Revise → Move → Analyze → Export
+// Start → Add → Revise → Move → Analyze → Export
 // Supports natural evolution of understanding
 ```
 
@@ -189,8 +181,8 @@ The `export` operation now provides **context-aware recommendations** for when t
 **Q: When should I use `revise` vs `undo` + `add`?**
 A: Use `revise` for content improvements that preserve meaning. Use `undo` + `add` for structural corrections.
 
-**Q: How does `quickparse` maintain atomicity?**
-A: It automatically detects bundling patterns and separates them, then validates each proposition for logical independence.
+**Q: How do I maintain atomicity when adding propositions?**
+A: Use the `add` operation carefully, ensuring each proposition expresses exactly one idea. The system validates logical independence.
 
 **Q: Can I `move` propositions between different sessions?**
 A: No, move only works within a single session to maintain logical coherence.
@@ -210,13 +202,11 @@ Enhanced operations provide **educational error messages** that teach Tractatus 
 
 ### Optimizations
 - Undo stack is memory-efficient (stores minimal reversal data)
-- QuickParse uses pattern-based parsing (no external AI calls)
 - Move operations preserve session performance through smart renumbering
 - Revision history enables efficient coherence checking
 
 ### Limits
 - Undo stack: 100 actions per session (automatically managed)
-- QuickParse: Handles up to 500 words per operation
 - Move operations: Validates circular dependencies to prevent infinite loops
 
 ---

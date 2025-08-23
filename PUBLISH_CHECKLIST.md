@@ -6,7 +6,7 @@ Your package is **READY TO PUBLISH**! Here's what to do:
 
 - ALWAYS DO **Package name available**: `tractatus_thinking` is not taken
 - ALWAYS DO **LICENSE created**: MIT License added
-- ALWAYS DO **Author added**: "Wittgenstein Thinking Contributors"
+- ALWAYS DO **Author added**: "Alexander Warth"
 - ALWAYS DO **Build complete**: dist/index.js (172.6KB) with shebang
 - ALWAYS DO **Test package created**: tractatus_thinking-4.0.0.tgz (46.5KB)
 - ALWAYS DO **Documentation included**: README, QUICKSTART, QUICK_REFERENCE

@@ -18,7 +18,7 @@
     "proposition",
     "logical-analysis"
   ],
-  "author": "Wittgenstein Thinking Contributors",
+  "author": "Alexander Warth",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",

@@ -294,3 +294,11 @@ MIT License - see [LICENSE](./LICENSE) file for details.
 
 
 **A production-ready philosophical thinking tool for the age of AI reasoning.**
+
+---
+
+## License
+
+MIT License - Copyright (c) 2024 Alexander Warth
+
+See [LICENSE](LICENSE) file for details.

@@ -13,7 +13,7 @@
 
 A Model Context Protocol (MCP) server that breaks down complex concepts into their fundamental logical components. Based on Wittgenstein's Tractatus method, it helps AI assistants analyze ideas systematically through hierarchical propositions.
 
-## MANDATORY What Makes Tractatus Powerful?
+## What Makes Tractatus Powerful?
 
 **Break through confused thinking** - When ideas feel tangled or definitions seem circular, Tractatus reveals the hidden structure beneath, showing you exactly how concepts relate to each other.
 
@@ -31,7 +31,7 @@ This tool forces you to decompose bundled thoughts into atomic propositions, rev
 - **Structural relationships** that natural language conceals
 - **Precise definitions** instead of vague intuitions
 
-## IMPROVED Quick Start
+## Quick Start
 
 **New users: See [QUICKSTART.md](QUICKSTART.md) for detailed setup instructions with examples!**
 
@@ -240,8 +240,6 @@ tractatus_thinking/
 - npm 9+
 
 ## MANDATORY Context7 Integration
-
-This MCP server follows Context7 best practices for optimal LLM integration:
 
 ### Design Patterns
 - **Single Tool, Multiple Operations**: Clean API with 8 distinct operations

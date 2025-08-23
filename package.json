@@ -22,6 +22,7 @@
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "bin": {
     "tractatus_thinking": "dist/index.js"
   },
@@ -63,7 +64,9 @@
     "quality:check:core": "npm run lint:src && npm run typecheck:src",
     "quality:check": "npm run quality:check:core && npm run test:coverage",
     "quality:check:full": "npm run lint && npm run typecheck:all && npm run test:coverage",
-    "format:check": "prettier --check \"src/**/*.ts\""
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "prepublishOnly": "npm run quality:check:core && npm run build",
+    "postpublish": "git push && git push --tags"
   },
   "lint-staged": {
     "*.ts": [

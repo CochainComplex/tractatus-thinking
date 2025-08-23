@@ -33,6 +33,8 @@ This tool forces you to decompose bundled thoughts into atomic propositions, rev
 
 ## 🚀 Quick Start
 
+**📖 New users: See [QUICKSTART.md](QUICKSTART.md) for detailed setup instructions with examples!**
+
 ### 1. Install
 ```bash
 git clone https://github.com/awarth/tractatus_thinking.git
@@ -42,7 +44,13 @@ npm run build
 ```
 
 ### 2. Configure Claude Desktop
-Add to your `claude_desktop_config.json`:
+
+Find your config file:
+- **Mac:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+- **Linux:** `~/.config/Claude/claude_desktop_config.json`
+
+Add this configuration (replace path with yours):
 ```json
 {
   "mcpServers": {
@@ -54,13 +62,29 @@ Add to your `claude_desktop_config.json`:
 }
 ```
 
-### 3. Use in Claude
-Simply ask Claude to analyze concepts:
+**Example for Mac:**
+```json
+{
+  "mcpServers": {
+    "tractatus_thinking": {
+      "command": "node",
+      "args": ["/Users/yourname/projects/tractatus_thinking/dist/index.js"]
+    }
+  }
+}
+```
+
+### 3. Restart Claude & Use
+1. Fully restart Claude Desktop
+2. Look for the 🔌 icon in the input area
+3. Start analyzing:
 ```
 "Use Tractatus thinking to analyze what makes code maintainable"
 "Help me understand the concept of technical debt using Tractatus"
 "Break down what artificial intelligence really is"
 ```
+
+**Need help?** Check [QUICKSTART.md](QUICKSTART.md) for troubleshooting and more examples!
 
 ## 💡 What It Does
 

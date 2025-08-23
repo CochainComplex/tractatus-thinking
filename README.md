@@ -35,13 +35,23 @@ This tool forces you to decompose bundled thoughts into atomic propositions, rev
 
 **📖 New users: See [QUICKSTART.md](QUICKSTART.md) for detailed setup instructions with examples!**
 
-### 1. Install
+### 1. Install (Choose One Method)
+
+#### Option A: Build from Source
 ```bash
 git clone https://github.com/awarth/tractatus_thinking.git
 cd tractatus_thinking
 npm install
 npm run build
 ```
+
+#### Option B: NPM Global (once published)
+```bash
+npm install -g tractatus_thinking
+```
+
+#### Option C: NPX (no installation)
+Use directly in Claude Desktop config without installing (see step 2)
 
 ### 2. Configure Claude Desktop
 
@@ -50,7 +60,9 @@ Find your config file:
 - **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
 - **Linux:** `~/.config/Claude/claude_desktop_config.json`
 
-Add this configuration (replace path with yours):
+Add the appropriate configuration:
+
+**For Source Build (Option A):**
 ```json
 {
   "mcpServers": {
@@ -62,13 +74,24 @@ Add this configuration (replace path with yours):
 }
 ```
 
-**Example for Mac:**
+**For NPM Global (Option B):**
 ```json
 {
   "mcpServers": {
     "tractatus_thinking": {
-      "command": "node",
-      "args": ["/Users/yourname/projects/tractatus_thinking/dist/index.js"]
+      "command": "tractatus_thinking"
+    }
+  }
+}
+```
+
+**For NPX (Option C - no install needed):**
+```json
+{
+  "mcpServers": {
+    "tractatus_thinking": {
+      "command": "npx",
+      "args": ["-y", "tractatus_thinking@latest"]
     }
   }
 }

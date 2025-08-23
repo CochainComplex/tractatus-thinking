@@ -2,10 +2,22 @@
 
 ## 🚀 Setup in 60 Seconds
 
-### 1. Build It
+### 1. Install (Choose One)
+
+**Option A: Build from Source**
 ```bash
 git clone https://github.com/awarth/tractatus_thinking.git
 cd tractatus_thinking && npm install && npm run build
+```
+
+**Option B: NPM Global (once published)**
+```bash
+npm install -g tractatus_thinking
+```
+
+**Option C: NPX (no install needed)**
+```bash
+# Just configure Claude Desktop - npx handles the rest
 ```
 
 ### 2. Configure Claude Desktop
@@ -15,13 +27,38 @@ cd tractatus_thinking && npm install && npm run build
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 - Linux: `~/.config/Claude/claude_desktop_config.json`
 
-**Add this (with YOUR path):**
+**Add this configuration:**
+
+For source build (use YOUR path):
 ```json
 {
   "mcpServers": {
     "tractatus_thinking": {
       "command": "node",
       "args": ["/YOUR/ACTUAL/PATH/tractatus_thinking/dist/index.js"]
+    }
+  }
+}
+```
+
+For npm global install:
+```json
+{
+  "mcpServers": {
+    "tractatus_thinking": {
+      "command": "tractatus_thinking"
+    }
+  }
+}
+```
+
+For npx (no install):
+```json
+{
+  "mcpServers": {
+    "tractatus_thinking": {
+      "command": "npx",
+      "args": ["-y", "tractatus_thinking@latest"]
     }
   }
 }

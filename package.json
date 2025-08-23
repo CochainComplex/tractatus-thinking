@@ -23,6 +23,24 @@
   "bin": {
     "tractatus_thinking": "dist/index.js"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "QUICKSTART.md",
+    "QUICK_REFERENCE.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/awarth/tractatus_thinking.git"
+  },
+  "bugs": {
+    "url": "https://github.com/awarth/tractatus_thinking/issues"
+  },
+  "homepage": "https://github.com/awarth/tractatus_thinking#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",

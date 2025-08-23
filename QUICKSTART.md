@@ -106,22 +106,78 @@ Open the config file and add this exact configuration:
 2. Start Claude Desktop again
 3. The server icon 🔌 should appear in the text input area
 
-### Option 2: NPX (No Installation)
+### Option 2: NPM Global Installation
 
-If you just want to try it out without cloning:
+Install globally to use with any MCP client (requires package to be published to npm):
+
+#### Step 1: Install from npm
+```bash
+# Once published to npm:
+npm install -g tractatus_thinking
+```
+
+#### Step 2: Configure Claude Desktop
+```json
+{
+  "mcpServers": {
+    "tractatus_thinking": {
+      "command": "tractatus_thinking"
+    }
+  }
+}
+```
+
+**Benefits:** No absolute paths needed, works from anywhere!
+
+### Option 3: NPM Local Installation
+
+Install in your project or home directory:
+
+#### Step 1: Install locally
+```bash
+# In your preferred directory
+mkdir ~/mcp-servers && cd ~/mcp-servers
+npm init -y
+npm install tractatus_thinking
+```
+
+#### Step 2: Configure Claude Desktop
+```json
+{
+  "mcpServers": {
+    "tractatus_thinking": {
+      "command": "npx",
+      "args": ["tractatus_thinking"],
+      "cwd": "/Users/yourname/mcp-servers"
+    }
+  }
+}
+```
+
+### Option 4: NPX (Try Without Installing)
+
+Try it instantly without any installation:
 
 ```json
 {
   "mcpServers": {
     "tractatus_thinking": {
       "command": "npx",
-      "args": ["-y", "tractatus_thinking"]
+      "args": ["-y", "tractatus_thinking@latest"]
     }
   }
 }
 ```
 
-**Note:** This requires the package to be published to npm.
+**Note:** Options 2-4 require the package to be published to npm. Currently, use Option 1 (build from source).
+
+> **For Package Maintainers:** To publish this package to npm:
+> ```bash
+> npm login  # One-time setup
+> npm run build  # Build the distribution
+> npm publish  # Publish to npm registry
+> ```
+> After publishing, users can install with `npm install -g tractatus_thinking`
 
 ## 🎯 Using Tractatus Thinking
 

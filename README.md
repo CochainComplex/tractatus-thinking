@@ -8,7 +8,7 @@
 
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-224%20passing-brightgreen)](./tests)
+[![Tests](https://img.shields.io/badge/tests-220%20passing-brightgreen)](./tests)
 [![Coverage](https://img.shields.io/badge/coverage-73%25-yellow)](./coverage)
 
 A Model Context Protocol (MCP) server that breaks down complex concepts into their fundamental logical components. Based on Wittgenstein's Tractatus method, it helps AI assistants analyze ideas systematically through hierarchical propositions.
@@ -33,7 +33,7 @@ This tool forces you to decompose bundled thoughts into atomic propositions, rev
 
 ## IMPROVED Quick Start
 
-**📖 New users: See [QUICKSTART.md](QUICKSTART.md) for detailed setup instructions with examples!**
+**New users: See [QUICKSTART.md](QUICKSTART.md) for detailed setup instructions with examples!**
 
 ### 1. Install (Choose One Method)
 
@@ -99,7 +99,7 @@ Add the appropriate configuration:
 
 ### 3. Restart Claude & Use
 1. Fully restart Claude Desktop
-2. Look for the 🔌 icon in the input area
+2. Look for the plug icon in the input area
 3. Start analyzing:
 ```
 "Use Tractatus thinking to analyze what makes code maintainable"
@@ -138,7 +138,7 @@ Tractatus Thinking transforms vague concepts into precise logical structures. In
 
 Notice how Tractatus separates three **independent** requirements (multiplication, not addition) - missing any one means failure, which natural language obscures.
 
-## 📖 Usage Examples
+## Usage Examples
 
 ### Basic Analysis
 ```
@@ -188,7 +188,7 @@ npm run dev
 npm run build
 
 # Run tests
-npm test              # All 224 tests
+npm test              # All 220 tests
 npm run test:coverage # With coverage report (73%)
 
 # Type checking
@@ -212,7 +212,7 @@ The `tractatus_thinking` tool supports these operations:
 - **revise** - Update proposition content
 - **move** - Restructure propositions
 
-## 🧠 Philosophical Foundation
+## Philosophical Foundation
 
 ### Core Principles
 - **Tractatus Structure**: Propositions numbered 1, 1.1, 1.11 (not 1.1.1)
@@ -220,7 +220,7 @@ The `tractatus_thinking` tool supports these operations:
 - **Logical Independence**: Sibling propositions are independent
 - **Silence Boundaries**: Stops at metaphysical/ethical limits
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 tractatus_thinking/
@@ -229,7 +229,7 @@ tractatus_thinking/
 │   ├── handlers/       # MCP handlers
 │   ├── utils/          # Utilities
 │   └── index.ts        # Entry point
-├── tests/              # Test suite (224 tests)
+├── tests/              # Test suite (220 tests)
 ├── dist/               # Built output
 └── package.json        # Dependencies
 ```
@@ -253,7 +253,7 @@ This MCP server follows Context7 best practices for optimal LLM integration:
 - **Response Time**: <100ms for all operations
 - **Error Handling**: Descriptive error codes with philosophical context
 - **Type Safety**: Full TypeScript with strict mode
-- **Test Coverage**: 224 tests ensuring reliability
+- **Test Coverage**: 220 tests ensuring reliability
 
 ### Philosophical Compliance
 - **Atomic Propositions**: Automatic detection of bundled concepts
@@ -274,17 +274,17 @@ See `/examples` directory for:
 - **Session expired**: Sessions last 24 hours, start a new analysis
 - **Tests failing**: Run `npm test` for details
 
-## 📜 About the Method
+## About the Method
 
 Based on Ludwig Wittgenstein's "Tractatus Logico-Philosophicus" (1921), this tool implements a hierarchical proposition system where complex ideas decompose into atomic truths. The method respects philosophical boundaries - stopping at metaphysical limits where "one must be silent."
 
-## 📄 License
+## License
 
 MIT License - see [LICENSE](./LICENSE) file for details.
 
 
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Ludwig Wittgenstein for the Tractatus Logico-Philosophicus
 - The Model Context Protocol team

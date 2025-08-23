@@ -110,7 +110,7 @@ export class ExportHandler {
 
     return `
 
-## 📊 Structure Visualization
+## [ANALYSIS] Structure Visualization
 
 ${visualizeTree(tree, {
   showContent: true,
@@ -132,7 +132,7 @@ ${visualizeTree(tree, {
     if (completeness > 0.8 && analysisDepth >= 3) {
       return `
 
-## 🔄 Hybrid Thinking Opportunity
+## Hybrid Thinking Opportunity
 
 **Status**: Your Tractatus analysis is well-developed (${(completeness * 100).toFixed(1)}% complete, depth ${analysisDepth}).
 
@@ -154,7 +154,7 @@ ${visualizeTree(tree, {
     if (propositionCount < 5 || completeness < 0.3) {
       return `
 
-## 🔄 Hybrid Thinking Opportunity
+## Hybrid Thinking Opportunity
 
 **Status**: Early stage analysis detected (${propositionCount} propositions, ${(completeness * 100).toFixed(1)}% complete).
 
@@ -170,7 +170,7 @@ ${visualizeTree(tree, {
 
     return `
 
-## 🔄 Hybrid Thinking Opportunity
+## Hybrid Thinking Opportunity
 
 **Status**: Mid-stage analysis (${propositionCount} propositions, ${(completeness * 100).toFixed(1)}% complete).
 

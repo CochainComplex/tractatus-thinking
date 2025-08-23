@@ -37,7 +37,7 @@ export class UndoHandler {
           content: [
             {
               type: 'text',
-              text: '⚠️ **Nothing to Undo**: No previous actions available to undo.',
+              text: '[WARNING] **Nothing to Undo**: No previous actions available to undo.',
             },
           ],
           isError: false,
@@ -111,14 +111,14 @@ export class UndoHandler {
   }
 
   private buildOrphaningWarning(result: any, tree: TractusTree): string {
-    return `⚠️ **Orphaning Warning**: Undoing this action would orphan ${result.orphanedPropositions.length} proposition(s):
+    return `[WARNING] **Orphaning Warning**: Undoing this action would orphan ${result.orphanedPropositions.length} proposition(s):
 
 ${result.orphanedPropositions.map((num: string) => `- ${num}: "${this.getPropositionContent(num, tree)}"`).join('\n')}
 
 **To proceed anyway**: Set \`confirm_orphaning: true\`
 **Alternative**: Move these propositions to a new location first, then undo.
 
-💡 **Philosophical Note**: Orphaning propositions breaks the logical structure. Consider if you really need to undo, or if you should revise instead.`;
+[SUGGESTION] **Philosophical Note**: Orphaning propositions breaks the logical structure. Consider if you really need to undo, or if you should revise instead.`;
   }
 
   private getPropositionContent(num: string, tree: TractusTree): string {
@@ -130,7 +130,7 @@ ${result.orphanedPropositions.map((num: string) => `- ${num}: "${this.getProposi
   }
 
   private buildUndoResponse(result: any, preview: any): string {
-    let response = `✅ **Undo Successful**: ${result.message}
+    let response = `[SUCCESS] **Undo Successful**: ${result.message}
 
 **Action Undone**: ${preview.actionType.toUpperCase()}
 **Affected**: ${preview.affectedPropositions.join(', ')}
@@ -138,7 +138,7 @@ ${result.orphanedPropositions.map((num: string) => `- ${num}: "${this.getProposi
 `;
 
     if (result.orphanedPropositions.length > 0) {
-      response += `🗑️ **Removed**: ${result.orphanedPropositions.length} orphaned proposition(s) also removed to maintain logical structure.
+      response += `[REMOVED] **Removed**: ${result.orphanedPropositions.length} orphaned proposition(s) also removed to maintain logical structure.
 
 `;
     }

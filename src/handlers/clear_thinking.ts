@@ -158,7 +158,7 @@ export class ClearThinkingHandler {
         content: [
           {
             type: 'text',
-            text: `# 💭 ${topic} - Organized
+            text: `# ${topic} - Organized
 
 ${structuredOutput}
 
@@ -218,7 +218,7 @@ ${structuredOutput}
   }
 
   private buildGuidanceHeader(topic: string, sessionId: string): string {
-    return `# 💭 Let's think clearly about: ${topic}
+    return `# Let's think clearly about: ${topic}
 
 **Session:** ${sessionId}
 

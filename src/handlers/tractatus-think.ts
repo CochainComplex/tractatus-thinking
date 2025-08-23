@@ -225,7 +225,7 @@ export class TractusThinkHandler {
     const structureVisualization = visualizeTreeSummary(tree);
 
     // Format the comprehensive analysis
-    const response = `## 🔍 Enhanced Structure Analysis
+    const response = `## [ANALYZING] Enhanced Structure Analysis
 
 ### Core Metrics
 **Total Propositions**: ${analysis.totalPropositions}
@@ -241,10 +241,10 @@ ${decompositionSuggestions}
 
 ${independenceIssues}
 
-### 📊 Structure Visualization
+### [ANALYSIS] Structure Visualization
 ${structureVisualization}
 
-${analysis.structuralIssues.length > 0 ? `### ⚠️ Issues Found:\n${analysis.structuralIssues.map(issue => `- ${issue}`).join('\n')}` : '✅ No structural issues found.'}
+${analysis.structuralIssues.length > 0 ? `### [WARNING] Issues Found:\n${analysis.structuralIssues.map(issue => `- ${issue}`).join('\n')}` : '[SUCCESS] No structural issues found.'}
 
 ${this.generateAnalysisInsights(tree, analysis)}`;
 
@@ -326,16 +326,16 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     if (bundlingIssues.length === 0) {
-      return '#### 🎯 Bundling Analysis: ✅ No bundling patterns detected - propositions appear well-separated';
+      return '#### [ANALYZING] Bundling Analysis: [SUCCESS] No bundling patterns detected - propositions appear well-separated';
     }
 
-    let result = `#### 🎯 Bundling Analysis: Found ${bundlingIssues.length} proposition(s) with potential bundling\n\n`;
+    let result = `#### [ANALYZING] Bundling Analysis: Found ${bundlingIssues.length} proposition(s) with potential bundling\n\n`;
 
     bundlingIssues.forEach(issue => {
       result += `**${issue.proposition}**: "${issue.content}"\n`;
       issue.alerts.forEach(alert => {
         result += `   - ${alert.type}: ${alert.pattern} (confidence: ${(alert.confidence * 100).toFixed(0)}%)\n`;
-        result += `     💡 ${alert.suggestion}\n`;
+        result += `     [SUGGESTION] ${alert.suggestion}\n`;
       });
       result += '\n';
     });
@@ -371,16 +371,16 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     if (opportunities.length === 0) {
-      return '#### 🌱 Decomposition Analysis: ✅ No clear decomposition opportunities identified';
+      return '#### Decomposition Analysis: [SUCCESS] No clear decomposition opportunities identified';
     }
 
-    let result = `#### 🌱 Decomposition Analysis: Found ${opportunities.length} decomposition opportunity(ies)\n\n`;
+    let result = `#### Decomposition Analysis: Found ${opportunities.length} decomposition opportunity(ies)\n\n`;
 
     opportunities.forEach(opp => {
       result += `**${opp.proposition}**: "${opp.content}"\n`;
       result += `   - Reason: ${opp.suggestion.reason}\n`;
       result += `   - Suggested type: ${opp.suggestion.suggestedType}\n`;
-      result += `   - 💡 ${opp.suggestion.guidance}\n`;
+      result += `   - [SUGGESTION] ${opp.suggestion.guidance}\n`;
       if (opp.suggestion.examples && opp.suggestion.examples.length > 0) {
         result += `   - Examples: ${opp.suggestion.examples[0]}\n`;
       }
@@ -413,17 +413,17 @@ ${this.generateAnalysisInsights(tree, analysis)}`;
     }
 
     if (violations.length === 0) {
-      return '#### 🔗 Independence Analysis: ✅ No logical independence violations detected';
+      return '#### Independence Analysis: [SUCCESS] No logical independence violations detected';
     }
 
-    let result = `#### 🔗 Independence Analysis: Found ${violations.length} independence violation(s)\n\n`;
+    let result = `#### Independence Analysis: Found ${violations.length} independence violation(s)\n\n`;
 
     violations.forEach(violation => {
       result += `**Branch ${violation.branch}**: Independence issues between children\n`;
       violation.issues.forEach(issue => {
-        const severity = issue.severity === 'error' ? '❌' : '⚠️';
+        const severity = issue.severity === 'error' ? '[ERROR]' : '[WARNING]';
         result += `   ${severity} ${issue.type}: ${issue.description}\n`;
-        result += `     💡 ${issue.suggestion}\n`;
+        result += `     [SUGGESTION] ${issue.suggestion}\n`;
       });
       result += '\n';
     });

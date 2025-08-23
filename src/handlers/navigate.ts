@@ -178,11 +178,11 @@ export class NavigationHandler {
         ? result.proposition.metadata.confidence
         : result.proposition.metadata.confidence.value;
     if (confidenceValue < 0.5) {
-      response += `⚠️ *Low confidence (${confidenceValue.toFixed(2)})*\n\n`;
+      response += `[WARNING] *Low confidence (${confidenceValue.toFixed(2)})*\n\n`;
     }
 
     if (result.proposition.metadata.approachesSilence) {
-      response += `🤫 *Approaching silence boundary*\n\n`;
+      response += `[WARNING] *Approaching silence boundary*\n\n`;
     }
 
     // Show logical metadata
@@ -192,7 +192,7 @@ export class NavigationHandler {
 
     // Show show vs say information if available
     if (result.proposition.metadata.showsNotSays) {
-      response += `## 🎭 Show vs Say\n`;
+      response += `## Show vs Say\n`;
       if (result.proposition.metadata.showsNotSays.logicalForm) {
         response += `**Logical Form:** ${result.proposition.metadata.showsNotSays.logicalForm}\n`;
       }

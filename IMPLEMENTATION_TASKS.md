@@ -1,6 +1,6 @@
 # 🧠 Tractatus Thinking Enhancement - Complete Implementation Task List
 
-## 📋 Critical Context for New Claude Instances
+##  Critical Context for New Claude Instances
 
 ### Project Overview
 This is the **Wittgenstein Thinking MCP Server** - a thinking tool that complements sequential-thinking by providing hierarchical logical analysis using Wittgenstein's Tractatus method.
@@ -11,11 +11,11 @@ This is the **Wittgenstein Thinking MCP Server** - a thinking tool that compleme
 - Together = Complete reasoning capability
 
 ### Current State (June 2025)
-- ✅ Basic MCP server working with Claude Code compatibility
-- ✅ Core engine implements Tractatus numbering (1→1.1→1.11, NOT 1.1.1)
-- ✅ Enhanced LLM utilities (bundling detection, decomposition advice, independence validation)
-- ✅ Five operations: start, add, navigate, export, analyze
-- 🎯 **NOW ADDING**: revise, undo, move, quickparse operations + hybrid integration
+- ALWAYS DO Basic MCP server working with Claude Code compatibility
+- ALWAYS DO Core engine implements Tractatus numbering (1→1.1→1.11, NOT 1.1.1)
+- ALWAYS DO Enhanced LLM utilities (bundling detection, decomposition advice, independence validation)
+- ALWAYS DO Five operations: start, add, navigate, export, analyze
+- MANDATORY **NOW ADDING**: revise, undo, move, quickparse operations + hybrid integration
 
 ### Philosophical Foundation MUST UNDERSTAND
 Read these files BEFORE coding:
@@ -30,7 +30,7 @@ Read these files BEFORE coding:
 - **Show vs Say**: Structure reveals what words cannot
 - **Tractus Numbering**: 1, 1.1, 1.11, 1.12 (NOT 1.1.1)
 
-## 🎯 Implementation Goals
+## MANDATORY Implementation Goals
 
 ### What We're Adding & Why
 1. **Revise Operation**: Update proposition content while preserving structure (humans make mistakes)
@@ -40,15 +40,15 @@ Read these files BEFORE coding:
 5. **Enhanced Hybrid Integration**: Better coordination with sequential-thinking
 
 ### Success Criteria
-- ✅ All operations preserve Tractatus philosophical principles
-- ✅ Structural mistakes don't force session restart
-- ✅ Natural language entry reduces friction without compromising rigor
-- ✅ Clear guidance for when to switch between thinking tools
-- ✅ Educational error messages teach Tractatus principles
+- ALWAYS DO All operations preserve Tractatus philosophical principles
+- ALWAYS DO Structural mistakes don't force session restart
+- ALWAYS DO Natural language entry reduces friction without compromising rigor
+- ALWAYS DO Clear guidance for when to switch between thinking tools
+- ALWAYS DO Educational error messages teach Tractatus principles
 
 ---
 
-## 📋 PHASE 1: TYPE SYSTEM EXTENSIONS
+##  PHASE 1: TYPE SYSTEM EXTENSIONS
 
 ### Task 1.1: Extend TractusOperation Union Type
 **File**: `src/types/index.ts` (line ~209)
@@ -202,7 +202,7 @@ export interface TractusThinkParams {
 
 ---
 
-## 📋 PHASE 2: CORE ENGINE ENHANCEMENTS
+##  PHASE 2: CORE ENGINE ENHANCEMENTS
 
 ### Task 2.1: Add Revision Method to TractusEngine
 **File**: `src/tractatus/engine.ts`
@@ -1058,7 +1058,7 @@ private detectParsingAmbiguities(result: ParsedStructure): string[] {
 
 ---
 
-## 📋 PHASE 3: OPERATION HANDLERS
+##  PHASE 3: OPERATION HANDLERS
 
 ### Task 3.1: Create ReviseHandler
 **File**: `src/handlers/revise.ts` (NEW FILE)
@@ -1191,7 +1191,7 @@ export class ReviseHandler {
     result: any,
     preAnalysis: any
   ): string {
-    let response = `✅ **${params.proposition_number} Revised** (${result.revisionNumber} revision${result.revisionNumber > 1 ? 's' : ''})
+    let response = `ALWAYS DO **${params.proposition_number} Revised** (${result.revisionNumber} revision${result.revisionNumber > 1 ? 's' : ''})
 
 **Original**: "${preAnalysis.originalContent}"
 **Revised**: "${params.new_content}"
@@ -1200,14 +1200,14 @@ export class ReviseHandler {
 
     // Add bundling guidance if detected in original analysis
     if (preAnalysis.bundlingAlert) {
-      response += `🎯 **Bundling Alert**: The new content was checked for bundling patterns and passed validation.
+      response += `MANDATORY **Bundling Alert**: The new content was checked for bundling patterns and passed validation.
 
 `;
     }
 
     // Add coherence warnings if any
     if (result.warnings.length > 0) {
-      response += `⚠️ **Coherence Warnings**:
+      response += `ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! **Coherence Warnings**:
 ${result.warnings.map((w: string) => `- ${w}`).join('\n')}
 
 `;
@@ -1215,8 +1215,8 @@ ${result.warnings.map((w: string) => `- ${w}`).join('\n')}
 
     // Add revision cost feedback
     if (result.revisionNumber > 1) {
-      response += `📊 **Thinking Cost**: This proposition has been revised ${result.revisionNumber} times. 
-💡 Consider if the concept needs further decomposition into child propositions.
+      response += ` **Thinking Cost**: This proposition has been revised ${result.revisionNumber} times. 
+ Consider if the concept needs further decomposition into child propositions.
 
 `;
     }
@@ -1287,7 +1287,7 @@ export class UndoHandler {
       // 3. Check if undo is possible
       if (tree.undoStack.length === 0) {
         return {
-          content: [{ type: 'text', text: '⚠️ **Nothing to Undo**: No previous actions available to undo.' }],
+          content: [{ type: 'text', text: 'ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! **Nothing to Undo**: No previous actions available to undo.' }],
           isError: false,
         };
       }
@@ -1357,14 +1357,14 @@ export class UndoHandler {
   }
 
   private buildOrphaningWarning(result: any): string {
-    return `⚠️ **Orphaning Warning**: Undoing this action would orphan ${result.orphanedPropositions.length} proposition(s):
+    return `ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! **Orphaning Warning**: Undoing this action would orphan ${result.orphanedPropositions.length} proposition(s):
 
 ${result.orphanedPropositions.map(num => `- ${num}: "${this.getPropositionContent(num)}"`).join('\n')}
 
 **To proceed anyway**: Set \`confirm_orphaning: true\`
 **Alternative**: Move these propositions to a new location first, then undo.
 
-💡 **Philosophical Note**: Orphaning propositions breaks the logical structure. Consider if you really need to undo, or if you should revise instead.`;
+ **Philosophical Note**: Orphaning propositions breaks the logical structure. Consider if you really need to undo, or if you should revise instead.`;
   }
 
   private getPropositionContent(num: string): string {
@@ -1373,7 +1373,7 @@ ${result.orphanedPropositions.map(num => `- ${num}: "${this.getPropositionConten
   }
 
   private buildUndoResponse(result: any, preview: any): string {
-    let response = `✅ **Undo Successful**: ${result.message}
+    let response = `ALWAYS DO **Undo Successful**: ${result.message}
 
 **Action Undone**: ${preview.actionType.toUpperCase()}
 **Affected**: ${preview.affectedPropositions.join(', ')}
@@ -1587,7 +1587,7 @@ export class MoveHandler {
     preAnalysis: any,
     postAnalysis: any
   ): string {
-    let response = `✅ **Proposition Moved Successfully**
+    let response = `ALWAYS DO **Proposition Moved Successfully**
 
 **From**: ${preAnalysis.originalPosition} ${preAnalysis.originalParent ? `(under ${preAnalysis.originalParent})` : '(root level)'}
 **To**: ${result.newNumber} ${params.new_parent_number ? `(under ${params.new_parent_number})` : '(root level)'}
@@ -1614,27 +1614,27 @@ export class MoveHandler {
     // Add independence analysis
     if (postAnalysis.independenceIssues.length > 0) {
       response += `🔗 **Independence Check**: Found ${postAnalysis.independenceIssues.length} potential issue(s) at new location:
-${postAnalysis.independenceIssues.map((issue: any) => `   ⚠️ ${issue.description}`).join('\n')}
+${postAnalysis.independenceIssues.map((issue: any) => `   ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! ${issue.description}`).join('\n')}
 
-💡 Consider revising the content to maintain logical independence.
+ Consider revising the content to maintain logical independence.
 
 `;
     } else if (postAnalysis.newSiblingsCount > 0) {
-      response += `🔗 **Independence Check**: ✅ Maintains logical independence with ${postAnalysis.newSiblingsCount} sibling(s).
+      response += `🔗 **Independence Check**: ALWAYS DO Maintains logical independence with ${postAnalysis.newSiblingsCount} sibling(s).
 
 `;
     }
 
     // Add structural insights
     if (preAnalysis.childrenCount > 0) {
-      response += `📊 **Structural Impact**: Moved entire subtree (${preAnalysis.subtreeSize} propositions) while preserving internal relationships.
+      response += ` **Structural Impact**: Moved entire subtree (${preAnalysis.subtreeSize} propositions) while preserving internal relationships.
 
 `;
     }
 
     // Add warnings if any
     if (result.warnings.length > 0) {
-      response += `⚠️ **Warnings**:
+      response += `ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! **Warnings**:
 ${result.warnings.map((w: string) => `- ${w}`).join('\n')}
 
 `;
@@ -1749,13 +1749,13 @@ export class QuickParseHandler {
   }
 
   private buildPreviewResponse(parseResult: ParsedStructure, params: QuickParseParams): string {
-    let response = `🔍 **Natural Language Parse Preview**
+    let response = ` **Natural Language Parse Preview**
 
 **Original Text**: "${parseResult.originalText}"
 **Parse Method**: ${this.getMethodDescription(parseResult.parseMethod)}
 **Atomicity Score**: ${(parseResult.atomicityScore * 100).toFixed(0)}%
 
-## 📋 Parsed Propositions:
+##  Parsed Propositions:
 
 `;
 
@@ -1766,35 +1766,35 @@ export class QuickParseHandler {
       response += `${indent}${prop.level}.${index + 1} "${prop.content}" ${confidence}\n`;
       
       if (prop.reasonsForSplit && prop.reasonsForSplit.length > 0) {
-        response += `${indent}    💡 ${prop.reasonsForSplit[0]}\n`;
+        response += `${indent}     ${prop.reasonsForSplit[0]}\n`;
       }
     });
 
     // Add bundling analysis
-    response += '\n## 🎯 Bundling Analysis:\n';
+    response += '\n## MANDATORY Bundling Analysis:\n';
     let bundlingFound = false;
     parseResult.propositions.forEach((prop, index) => {
       const bundlingAlert = getPrimaryBundlingAlert(prop.content);
       if (bundlingAlert) {
         bundlingFound = true;
-        response += `   ${prop.level}.${index + 1} ⚠️ ${bundlingAlert.suggestion}\n`;
+        response += `   ${prop.level}.${index + 1} ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! ${bundlingAlert.suggestion}\n`;
       }
     });
     
     if (!bundlingFound) {
-      response += '   ✅ No bundling patterns detected in parsed propositions\n';
+      response += '   ALWAYS DO No bundling patterns detected in parsed propositions\n';
     }
 
     // Add ambiguity warnings
     if (parseResult.ambiguityWarnings.length > 0) {
-      response += '\n⚠️ **Ambiguity Warnings**:\n';
+      response += '\nALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! **Ambiguity Warnings**:\n';
       parseResult.ambiguityWarnings.forEach(warning => {
         response += `- ${warning}\n`;
       });
     }
 
     // Add action guidance
-    response += '\n## 🎯 Next Steps:\n';
+    response += '\n## MANDATORY Next Steps:\n';
     if (params.session_id) {
       response += '- Set `auto_add: true` to add these propositions to your session\n';
       response += '- Use `add` operation to add them individually with more control\n';
@@ -1875,12 +1875,12 @@ export class QuickParseHandler {
   }
 
   private buildAddResponse(parseResult: ParsedStructure, addResult: any): string {
-    let response = `✅ **QuickParse: Added ${addResult.addedCount} Propositions**
+    let response = `ALWAYS DO **QuickParse: Added ${addResult.addedCount} Propositions**
 
 **Original Text**: "${parseResult.originalText}"
 **Parse Method**: ${this.getMethodDescription(parseResult.parseMethod)}
 
-## 📋 Added Propositions:
+##  Added Propositions:
 
 `;
 
@@ -1890,7 +1890,7 @@ export class QuickParseHandler {
     });
 
     if (addResult.warnings.length > 0) {
-      response += '\n⚠️ **Warnings**:\n';
+      response += '\nALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! **Warnings**:\n';
       addResult.warnings.forEach((warning: string) => {
         response += `- ${warning}\n`;
       });
@@ -1934,7 +1934,7 @@ export class QuickParseHandler {
 
 ---
 
-## 📋 PHASE 4: UNIFIED HANDLER INTEGRATION
+##  PHASE 4: UNIFIED HANDLER INTEGRATION
 
 ### Task 4.1: Update TractusThinkHandler Routing
 **File**: `src/handlers/tractatus-think.ts`
@@ -2121,7 +2121,7 @@ private generateHybridGuidance(tree: TractusTree): string {
   if (completeness > 0.8 && analysisDepth >= 3) {
     return `
 
-## 🔄 Hybrid Thinking Opportunity
+##  Hybrid Thinking Opportunity
 
 **Status**: Your Tractatus analysis is well-developed (${(completeness*100).toFixed(1)}% complete, depth ${analysisDepth}).
 
@@ -2135,7 +2135,7 @@ private generateHybridGuidance(tree: TractusTree): string {
 **Why Switch**: You've achieved structural clarity. Sequential thinking will help you ACT on this understanding.
 
 **Integration Pattern**: Analysis → Implementation → Synthesis
-1. ✅ **DONE**: Tractatus analysis (understanding WHAT)
+1. ALWAYS DO **DONE**: Tractatus analysis (understanding WHAT)
 2. **NEXT**: Sequential planning (figuring out HOW)  
 3. **FUTURE**: Return to Tractatus to formalize lessons learned`;
   }
@@ -2143,7 +2143,7 @@ private generateHybridGuidance(tree: TractusTree): string {
   if (propositionCount < 5 || completeness < 0.3) {
     return `
 
-## 🔄 Hybrid Thinking Opportunity
+##  Hybrid Thinking Opportunity
 
 **Status**: Early stage analysis detected (${propositionCount} propositions, ${(completeness*100).toFixed(1)}% complete).
 
@@ -2159,7 +2159,7 @@ private generateHybridGuidance(tree: TractusTree): string {
 
   return `
 
-## 🔄 Hybrid Thinking Opportunity
+##  Hybrid Thinking Opportunity
 
 **Status**: Mid-stage analysis (${propositionCount} propositions, ${(completeness*100).toFixed(1)}% complete).
 
@@ -2262,7 +2262,7 @@ parsing_strategy: {
 
 ---
 
-## 📋 PHASE 5: TESTING & VALIDATION
+##  PHASE 5: TESTING & VALIDATION
 
 ### Task 5.1: Create Comprehensive Test Suite
 **File**: `tests/enhancements/enhanced-operations.test.ts` (NEW FILE)
@@ -2751,7 +2751,7 @@ npm run lint
 
 ---
 
-## 📋 PHASE 6: DOCUMENTATION & FINALIZATION
+##  PHASE 6: DOCUMENTATION & FINALIZATION
 
 ### Task 6.1: Update Main Documentation
 **File**: `.claude/implementation-examples.md`
@@ -2958,11 +2958,11 @@ await tractatus_thinking({ operation: 'export' });
 ## Philosophical Integrity Maintained
 
 ### All Core Principles Preserved
-- ✅ Atomicity: One thought per proposition
-- ✅ Logical Independence: Siblings don't reference each other
-- ✅ Silence Boundaries: Stop at metaphysical limits
-- ✅ Show vs Say: Structure reveals what words cannot
-- ✅ Tractatus Numbering: 1→1.1→1.11 (not 1.1.1)
+- ALWAYS DO Atomicity: One thought per proposition
+- ALWAYS DO Logical Independence: Siblings don't reference each other
+- ALWAYS DO Silence Boundaries: Stop at metaphysical limits
+- ALWAYS DO Show vs Say: Structure reveals what words cannot
+- ALWAYS DO Tractatus Numbering: 1→1.1→1.11 (not 1.1.1)
 
 ### Enhanced, Not Replaced
 - Tools reduce mechanical friction
@@ -2990,7 +2990,7 @@ npm start
 
 ---
 
-## 🎯 Implementation Success Checklist
+## MANDATORY Implementation Success Checklist
 
 ### Phase Completion Criteria
 - [ ] **Phase 1**: Types compile without errors, new operations in union type
@@ -3025,7 +3025,7 @@ npm start
 
 ---
 
-## 🚀 Getting Started Instructions for New Claude Instances
+## IMPROVED Getting Started Instructions for New Claude Instances
 
 ### Immediate Steps (First 5 minutes)
 1. **Read Philosophy**: `cat .claude/wittgenstein-philosophy.md` (understand core principles)

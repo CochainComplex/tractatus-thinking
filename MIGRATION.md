@@ -18,10 +18,10 @@ The `tractatus` package has been renamed to `tractatus_thinking` to provide bett
 - **Still**: `tractatus_thinking` - The tool name remains the same!
 
 ### Functionality (Unchanged)
-- ✅ All operations work identically
-- ✅ Same philosophical principles
-- ✅ Same API and parameters
-- ✅ Same output formats
+- ALWAYS DO All operations work identically
+- ALWAYS DO Same philosophical principles
+- ALWAYS DO Same API and parameters
+- ALWAYS DO Same output formats
 
 ## Migration Steps
 
@@ -183,10 +183,10 @@ The `wittgenstein-thinking` package was previously renamed to `tractatus` to mak
 - **Still**: `tractatus_thinking` - The tool name remains the same!
 
 ### Functionality (Unchanged)
-- ✅ All operations work identically
-- ✅ Same philosophical principles
-- ✅ Same API and parameters
-- ✅ Same output formats
+- ALWAYS DO All operations work identically
+- ALWAYS DO Same philosophical principles
+- ALWAYS DO Same API and parameters
+- ALWAYS DO Same output formats
 
 ## Migration Steps
 

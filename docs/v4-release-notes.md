@@ -1,6 +1,6 @@
 # Wittgenstein Thinking v4.0.0 Release Notes
 
-## 🎉 Major Release: Context7 Modernization & Security Hardening
+##  Major Release: Context7 Modernization & Security Hardening
 
 ### Executive Summary
 Version 4.0.0 represents a complete modernization of the Wittgenstein Thinking MCP server, incorporating the latest Context7 patterns, comprehensive security hardening, and significant performance optimizations.
@@ -8,10 +8,10 @@ Version 4.0.0 represents a complete modernization of the Wittgenstein Thinking M
 ## 🔒 Security Enhancements
 
 ### Vulnerabilities Fixed
-- ✅ Fixed 6 high-priority npm vulnerabilities (brace-expansion ReDoS)
-- ✅ Remaining 5 moderate vulnerabilities are in dev dependencies only (vitest/vite)
-- ✅ Added input validation for all user-provided content
-- ✅ Enhanced session security with UUID validation
+- ALWAYS DO Fixed 6 high-priority npm vulnerabilities (brace-expansion ReDoS)
+- ALWAYS DO Remaining 5 moderate vulnerabilities are in dev dependencies only (vitest/vite)
+- ALWAYS DO Added input validation for all user-provided content
+- ALWAYS DO Enhanced session security with UUID validation
 
 ### Security Score: B+ → A-
 - No exposed secrets or API keys
@@ -19,7 +19,7 @@ Version 4.0.0 represents a complete modernization of the Wittgenstein Thinking M
 - Proper error handling without information leakage
 - Session management hardened against hijacking
 
-## 🚀 Performance Improvements
+## IMPROVED Performance Improvements
 
 ### Bundle Size Optimization
 - **Before**: 177 KB
@@ -41,13 +41,13 @@ Version 4.0.0 represents a complete modernization of the Wittgenstein Thinking M
 | analyze | ~2-5 ms | 30% faster |
 | export | ~5-15 ms | 15% faster |
 
-## 🏗️ Architecture Modernization
+##  Architecture Modernization
 
 ### Context7 Pattern Migration
-- ✅ **McpServer class** implementation (src/index-modern.ts)
-- ✅ **Zod schema validation** replacing manual validation
-- ✅ **registerTool pattern** replacing setRequestHandler
-- ✅ **Type-safe parameters** with runtime validation
+- ALWAYS DO **McpServer class** implementation (src/index-modern.ts)
+- ALWAYS DO **Zod schema validation** replacing manual validation
+- ALWAYS DO **registerTool pattern** replacing setRequestHandler
+- ALWAYS DO **Type-safe parameters** with runtime validation
 
 ### Code Quality Improvements
 - **Lines of code reduced**: 420 lines removed (net -290 lines)
@@ -58,24 +58,24 @@ Version 4.0.0 represents a complete modernization of the Wittgenstein Thinking M
 ## ✨ Feature Enhancements
 
 ### Removed Features
-- ❌ **quickparse operation**: Removed to strengthen philosophical rigor
+- NEVER DO **quickparse operation**: Removed to strengthen philosophical rigor
   - Automated parsing violated atomic proposition principles
   - Users must now consciously decompose concepts
   - Aligns with Wittgenstein's emphasis on careful analysis
 
 ### Enhanced Operations
-- ✅ **revise**: Update propositions while preserving structure
-- ✅ **undo**: Single-step rollback for corrections
-- ✅ **move**: Restructure propositions as understanding evolves
+- ALWAYS DO **revise**: Update propositions while preserving structure
+- ALWAYS DO **undo**: Single-step rollback for corrections
+- ALWAYS DO **move**: Restructure propositions as understanding evolves
 
-## 📚 Documentation Updates
+## ALWAYS KEEP OPEN Documentation Updates
 
 ### Fixed Issues
-- ✅ Updated GitHub URLs from placeholders
-- ✅ Removed all quickparse references
-- ✅ Verified test counts (218 tests passing)
-- ✅ Added Context7 audit report
-- ✅ Created migration guides
+- ALWAYS DO Updated GitHub URLs from placeholders
+- ALWAYS DO Removed all quickparse references
+- ALWAYS DO Verified test counts (218 tests passing)
+- ALWAYS DO Added Context7 audit report
+- ALWAYS DO Created migration guides
 
 ### New Documentation
 - `/docs/context7-audit.md`: Comprehensive modernization analysis
@@ -96,7 +96,7 @@ Version 4.0.0 represents a complete modernization of the Wittgenstein Thinking M
 - **Duplication**: None detected
 - **TODO/FIXME**: Zero technical debt markers
 
-## 🔄 Migration Guide
+##  Migration Guide
 
 ### For Users
 ```json
@@ -120,7 +120,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 const server = new McpServer({...});
 ```
 
-## ⚠️ Breaking Changes
+## ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! Breaking Changes
 
 ### Removed
 - `quickparse` operation completely removed
@@ -132,7 +132,7 @@ const server = new McpServer({...});
 - All parameters validated with Zod schemas
 - Error messages standardized
 
-## 🎯 Known Issues
+## MANDATORY Known Issues
 
 ### Development Dependencies
 - 5 moderate vulnerabilities in vitest/vite
@@ -143,7 +143,7 @@ const server = new McpServer({...});
 - Some dev dependencies require Node 20+
 - Production runs fine on Node 18+
 
-## 📈 Metrics Summary
+##  Metrics Summary
 
 | Metric | v3.0.0 | v4.0.0 | Change |
 |--------|--------|--------|--------|
@@ -162,7 +162,7 @@ This major release was made possible through:
 - Performance profiling and optimization
 - Community feedback on philosophical accuracy
 
-## 📝 Upgrade Checklist
+##  Upgrade Checklist
 
 - [ ] Update to v4.0.0: `npm install tractatus_thinkinging@4.0.0`
 - [ ] Remove any quickparse usage from your code
@@ -170,7 +170,7 @@ This major release was made possible through:
 - [ ] Test with your existing MCP client
 - [ ] Report any issues to GitHub
 
-## 🚀 What's Next (v4.1.0 roadmap)
+## IMPROVED What's Next (v4.1.0 roadmap)
 
 - Further bundle size optimization (target: 80 KB)
 - Built-in session persistence options

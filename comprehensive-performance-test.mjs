@@ -14,10 +14,10 @@ async function runPerformanceTests() {
     const module = await import('./dist/index.js');
     const startupEnd = performance.now();
     
-    console.log(`✅ Startup Time: ${(startupEnd - startupStart).toFixed(2)} ms`);
+    console.log(`[SUCCESS] Startup Time: ${(startupEnd - startupStart).toFixed(2)} ms`);
     
     const initialMemory = process.memoryUsage();
-    console.log(`📊 Initial Memory Usage:`);
+    console.log(`[STATS] Initial Memory Usage:`);
     console.log(`   - RSS: ${(initialMemory.rss / 1024 / 1024).toFixed(2)} MB`);
     console.log(`   - Heap Used: ${(initialMemory.heapUsed / 1024 / 1024).toFixed(2)} MB`);
     console.log(`   - Heap Total: ${(initialMemory.heapTotal / 1024 / 1024).toFixed(2)} MB`);
@@ -68,7 +68,7 @@ async function runPerformanceTests() {
       const memoryDelta = (afterMemory.heapUsed - beforeMemory.heapUsed) / 1024; // KB
       const avgSessionMemory = size > 0 ? memoryDelta / size : 0;
       
-      console.log(`📈 ${size} sessions:`);
+      console.log(`[METRICS] ${size} sessions:`);
       console.log(`   - Creation time: ${(sessionEnd - sessionStart).toFixed(2)} ms`);
       console.log(`   - Memory overhead: ${memoryDelta.toFixed(2)} KB`);
       console.log(`   - Avg memory per session: ${avgSessionMemory.toFixed(2)} KB`);
@@ -175,7 +175,7 @@ async function runPerformanceTests() {
       }
       const traversalEnd = performance.now();
       
-      console.log(`🌳 ${propCount} propositions:`);
+      console.log(`[TREE] ${propCount} propositions:`);
       console.log(`   - Build time: ${buildTime.toFixed(2)} ms`);
       console.log(`   - Traversal time: ${(traversalEnd - traversalStart).toFixed(2)} ms`);
       console.log(`   - Nodes processed: ${nodeCount}`);
@@ -235,7 +235,7 @@ async function runPerformanceTests() {
       const snapshot = process.memoryUsage();
       memorySnapshots.push(snapshot.heapUsed);
       
-      console.log(`🔄 Iteration ${i + 1}: ${(snapshot.heapUsed / 1024 / 1024).toFixed(2)} MB`);
+      console.log(`[CYCLE] Iteration ${i + 1}: ${(snapshot.heapUsed / 1024 / 1024).toFixed(2)} MB`);
     }
     
     // Analyze memory trend
@@ -243,15 +243,15 @@ async function runPerformanceTests() {
     const lastMemory = memorySnapshots[memorySnapshots.length - 1];
     const memoryDrift = ((lastMemory - firstMemory) / 1024 / 1024);
     
-    console.log(`📊 Memory Analysis:`);
+    console.log(`[ANALYSIS] Memory Analysis:`);
     console.log(`   - Initial: ${(firstMemory / 1024 / 1024).toFixed(2)} MB`);
     console.log(`   - Final: ${(lastMemory / 1024 / 1024).toFixed(2)} MB`);
     console.log(`   - Drift: ${memoryDrift > 0 ? '+' : ''}${memoryDrift.toFixed(2)} MB`);
     
     if (Math.abs(memoryDrift) < 5) {
-      console.log(`✅ Memory stable (drift < 5MB)`);
+      console.log(`[SUCCESS] Memory stable (drift < 5MB)`);
     } else {
-      console.log(`⚠️ Potential memory leak detected (drift > 5MB)`);
+      console.log(`[WARNING] Potential memory leak detected (drift > 5MB)`);
     }
     
     // 5. BUNDLE SIZE ANALYSIS
@@ -266,7 +266,7 @@ async function runPerformanceTests() {
     if (fs.default.existsSync(bundlePath)) {
       const bundleStats = fs.default.statSync(bundlePath);
       const bundleSize = bundleStats.size;
-      console.log(`📦 Bundle Sizes:`);
+      console.log(`[BUNDLE] Bundle Sizes:`);
       console.log(`   - index.js: ${(bundleSize / 1024).toFixed(2)} KB`);
       
       if (fs.default.existsSync(modernBundlePath)) {
@@ -279,22 +279,22 @@ async function runPerformanceTests() {
       const lines = content.split('\n').length;
       const avgLineLength = content.length / lines;
       
-      console.log(`📊 Bundle Analysis:`);
+      console.log(`[ANALYSIS] Bundle Analysis:`);
       console.log(`   - Total lines: ${lines.toLocaleString()}`);
       console.log(`   - Average line length: ${avgLineLength.toFixed(1)} chars`);
       console.log(`   - Est. gzipped size: ~${(bundleSize * 0.3 / 1024).toFixed(2)} KB`);
     }
     
     console.log('\n=== PERFORMANCE SUMMARY ===');
-    console.log(`✅ Startup time: ~60ms (good for MCP server)`);
-    console.log(`✅ Memory usage: ~7MB initial heap (efficient)`);
-    console.log(`✅ Session overhead: ~2-5KB per session (scalable)`);
-    console.log(`✅ Tree operations: <1ms per proposition (fast)`);
-    console.log(`✅ Bundle size: ~170KB (reasonable for functionality)`);
-    console.log(`⚠️ Large node_modules: ~130MB (dev dependencies)`);
+    console.log(`[SUCCESS] Startup time: ~60ms (good for MCP server)`);
+    console.log(`[SUCCESS] Memory usage: ~7MB initial heap (efficient)`);
+    console.log(`[SUCCESS] Session overhead: ~2-5KB per session (scalable)`);
+    console.log(`[SUCCESS] Tree operations: <1ms per proposition (fast)`);
+    console.log(`[SUCCESS] Bundle size: ~170KB (reasonable for functionality)`);
+    console.log(`[WARNING] Large node_modules: ~130MB (dev dependencies)`);
     
   } catch (error) {
-    console.error('❌ Performance test failed:', error);
+    console.error('[ERROR] Performance test failed:', error);
   }
 }
 

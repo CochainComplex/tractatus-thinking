@@ -188,7 +188,7 @@ export class MoveHandler {
     preAnalysis: any,
     postAnalysis: any
   ): string {
-    let response = `✅ **Proposition Moved Successfully**
+    let response = `[SUCCESS] **Proposition Moved Successfully**
 
 **From**: ${preAnalysis.originalPosition} ${preAnalysis.originalParent ? `(under ${preAnalysis.originalParent})` : '(root level)'}
 **To**: ${result.newNumber} ${params.new_parent_number ? `(under ${params.new_parent_number})` : '(root level)'}
@@ -199,7 +199,7 @@ export class MoveHandler {
 
     // Show renumbering information if significant
     if (result.renumberedPropositions.size > 1) {
-      response += `🔢 **Renumbered**: ${result.renumberedPropositions.size} proposition(s) renumbered to maintain structure
+      response += `**Renumbered**: ${result.renumberedPropositions.size} proposition(s) renumbered to maintain structure
 `;
 
       // Show first few renumberings
@@ -214,28 +214,28 @@ export class MoveHandler {
 
     // Add independence analysis
     if (postAnalysis.independenceIssues.length > 0) {
-      response += `🔗 **Independence Check**: Found ${postAnalysis.independenceIssues.length} potential issue(s) at new location:
-${postAnalysis.independenceIssues.map((issue: any) => `   ⚠️ ${issue.description}`).join('\n')}
+      response += `**Independence Check**: Found ${postAnalysis.independenceIssues.length} potential issue(s) at new location:
+${postAnalysis.independenceIssues.map((issue: any) => `   [WARNING] ${issue.description}`).join('\n')}
 
-💡 Consider revising the content to maintain logical independence.
+[SUGGESTION] Consider revising the content to maintain logical independence.
 
 `;
     } else if (postAnalysis.newSiblingsCount > 0) {
-      response += `🔗 **Independence Check**: ✅ Maintains logical independence with ${postAnalysis.newSiblingsCount} sibling(s).
+      response += `**Independence Check**: [SUCCESS] Maintains logical independence with ${postAnalysis.newSiblingsCount} sibling(s).
 
 `;
     }
 
     // Add structural insights
     if (preAnalysis.childrenCount > 0) {
-      response += `📊 **Structural Impact**: Moved entire subtree (${preAnalysis.subtreeSize} propositions) while preserving internal relationships.
+      response += `[ANALYSIS] **Structural Impact**: Moved entire subtree (${preAnalysis.subtreeSize} propositions) while preserving internal relationships.
 
 `;
     }
 
     // Add warnings if any
     if (result.warnings.length > 0) {
-      response += `⚠️ **Warnings**:
+      response += `[WARNING] **Warnings**:
 ${result.warnings.map((w: string) => `- ${w}`).join('\n')}
 
 `;

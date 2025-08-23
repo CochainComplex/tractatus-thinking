@@ -1,14 +1,14 @@
-# 🚀 Wittgenstein Thinking - Quick Start Guide
+# IMPROVED Wittgenstein Thinking - Quick Start Guide
 
 Get up and running with philosophical concept analysis in **under 5 minutes**!
 
-## 📋 Prerequisites
+##  Prerequisites
 
 - **Node.js 18+** installed
 - **npm or yarn** package manager
 - **Claude Desktop** app (for Claude users)
 
-## ⚡ Installation Options
+## Quick Reference Installation Options
 
 ### Option 1: Claude Desktop (Recommended)
 
@@ -60,7 +60,7 @@ Open the config file and add this exact configuration:
 }
 ```
 
-**⚠️ IMPORTANT:** Replace `/absolute/path/to/tractatus_thinking` with your actual path!
+**ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! IMPORTANT:** Replace `/absolute/path/to/tractatus_thinking` with your actual path!
 
 **Real Examples:**
 
@@ -179,7 +179,7 @@ Try it instantly without any installation:
 > ```
 > After publishing, users can install with `npm install -g tractatus_thinking`
 
-## 🎯 Using Tractatus Thinking
+## MANDATORY Using Tractatus Thinking
 
 ### Your First Analysis
 
@@ -221,7 +221,7 @@ All commands work through natural language. Just ask Claude:
 - **Undo:** "Undo the last change"
 - **Move:** "Move proposition 2.1 under proposition 1"
 
-## 💡 Example Conversations
+##  Example Conversations
 
 ### Philosophy Example
 ```
@@ -264,7 +264,7 @@ Claude: Decomposing into logical components...
    1.3 Solutions must be technically feasible
 ```
 
-## 🔧 Troubleshooting
+## WHEN IN DOUBT Troubleshooting
 
 ### Server Not Connecting
 
@@ -287,7 +287,7 @@ If Claude doesn't recognize the tool:
 - Check the server is running: Look for the 🔌 icon
 - Try a simple test: "Use tractatus_thinking with operation start and concept 'What is truth?'"
 
-## 📊 Quick Test
+##  Quick Test
 
 After setup, test with this exact message to Claude:
 
@@ -321,7 +321,7 @@ Once you're comfortable with basic usage:
 4. **Revise and refine:** Use revise/undo/move operations
 5. **Analyze structure:** Check logical completeness
 
-## 📚 More Examples
+## ALWAYS KEEP OPEN More Examples
 
 ```
 # Personal concepts
@@ -340,7 +340,7 @@ Once you're comfortable with basic usage:
 "What is innovation?"
 ```
 
-## 🆘 Getting Help
+## Troubleshooting Getting Help
 
 - **Documentation:** See [README.md](README.md) for full details
 - **Examples:** Check the [examples/](examples/) directory
@@ -358,7 +358,7 @@ Once you're comfortable with basic usage:
 - [ ] Restart Claude Desktop
 - [ ] See 🔌 icon in Claude
 - [ ] Try first analysis
-- [ ] Success! 🎉
+- [ ] Success! 
 
 ---
 

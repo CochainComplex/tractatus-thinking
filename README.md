@@ -13,7 +13,7 @@
 
 A Model Context Protocol (MCP) server that breaks down complex concepts into their fundamental logical components. Based on Wittgenstein's Tractatus method, it helps AI assistants analyze ideas systematically through hierarchical propositions.
 
-## 🎯 What Makes Tractatus Powerful?
+## MANDATORY What Makes Tractatus Powerful?
 
 **Break through confused thinking** - When ideas feel tangled or definitions seem circular, Tractatus reveals the hidden structure beneath, showing you exactly how concepts relate to each other.
 
@@ -31,7 +31,7 @@ This tool forces you to decompose bundled thoughts into atomic propositions, rev
 - **Structural relationships** that natural language conceals
 - **Precise definitions** instead of vague intuitions
 
-## 🚀 Quick Start
+## IMPROVED Quick Start
 
 **📖 New users: See [QUICKSTART.md](QUICKSTART.md) for detailed setup instructions with examples!**
 
@@ -109,7 +109,7 @@ Add the appropriate configuration:
 
 **Need help?** Check [QUICKSTART.md](QUICKSTART.md) for troubleshooting and more examples!
 
-## 💡 What It Does
+##  What It Does
 
 Tractatus Thinking transforms vague concepts into precise logical structures. Instead of circular definitions and bundled ideas, you get:
 
@@ -175,7 +175,7 @@ Claude: Excellent! I'll add these as:
 
 
 
-## 🛠️ Development
+##  Development
 
 ```bash
 # Install dependencies
@@ -198,7 +198,7 @@ npm run typecheck
 npm run lint
 ```
 
-## ⚙️ Technical Details
+##  Technical Details
 
 ### MCP Tool Operations
 
@@ -234,12 +234,12 @@ tractatus_thinking/
 └── package.json        # Dependencies
 ```
 
-## 🔧 Requirements
+## WHEN IN DOUBT Requirements
 
 - Node.js 18+
 - npm 9+
 
-## 🎯 Context7 Integration
+## MANDATORY Context7 Integration
 
 This MCP server follows Context7 best practices for optimal LLM integration:
 
@@ -268,7 +268,7 @@ See `/examples` directory for:
 - MCP integration guide
 - Hybrid thinking workflows
 
-## 🆘 Troubleshooting
+## Troubleshooting
 
 - **MCP not connecting**: Ensure absolute path in claude_desktop_config.json
 - **Session expired**: Sessions last 24 hours, start a new analysis

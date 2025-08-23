@@ -315,20 +315,20 @@ export class AddInsightHandler {
     preValidation: any,
     postValidation: any
   ): string {
-    let response = `✅ **${number}**: ${content}\n\n`;
+    let response = `[SUCCESS] **${number}**: ${content}\n\n`;
 
     // Add bundling guidance if detected
     if (preValidation.bundlingAlert) {
       const alert = preValidation.bundlingAlert;
-      response += `🎯 **Bundling Detected**: Found "${alert.pattern}" (${alert.type})\n`;
-      response += `💡 ${alert.suggestion}\n\n`;
+      response += `[ANALYZING] **Bundling Detected**: Found "${alert.pattern}" (${alert.type})\n`;
+      response += `[SUGGESTION] ${alert.suggestion}\n\n`;
     }
 
     // Add independence warnings
     if (preValidation.independenceIssues.length > 0) {
-      response += `🔗 **Independence Check**:\n`;
+      response += `**Independence Check**:\n`;
       preValidation.independenceIssues.forEach((issue: any) => {
-        const icon = issue.severity === 'error' ? '❌' : '⚠️';
+        const icon = issue.severity === 'error' ? '[ERROR]' : '[WARNING]';
         response += `${icon} ${issue.description}\n`;
       });
       response += '\n';
@@ -340,16 +340,16 @@ export class AddInsightHandler {
       postValidation.decompositionSuggestion.recommended
     ) {
       const suggestion = postValidation.decompositionSuggestion;
-      response += `🌱 **Decomposition Opportunity**: ${suggestion.guidance}\n`;
+      response += `**Decomposition Opportunity**: ${suggestion.guidance}\n`;
       if (suggestion.examples && suggestion.examples.length > 0) {
-        response += `💡 Example: ${suggestion.examples[0]}\n`;
+        response += `[SUGGESTION] Example: ${suggestion.examples[0]}\n`;
       }
       response += '\n';
     }
 
     // Add structural insights
     if (postValidation.structuralInsights.length > 0) {
-      response += `📊 **Structural Insights**:\n`;
+      response += `[ANALYSIS] **Structural Insights**:\n`;
       postValidation.structuralInsights.forEach((insight: string) => {
         response += `- ${insight}\n`;
       });
@@ -359,7 +359,7 @@ export class AddInsightHandler {
     // Add traditional warnings if any
     const allWarnings = [...validationWarnings, ...resultWarnings];
     if (allWarnings.length > 0) {
-      response += `⚠️ **Warnings**:\n`;
+      response += `[WARNING] **Warnings**:\n`;
       allWarnings.forEach(warning => {
         response += `- ${warning}\n`;
       });
@@ -368,7 +368,7 @@ export class AddInsightHandler {
 
     // Add next steps guidance
     const numberingGuide = this.generateNumberingGuidance(number, suggestions.canDecompose);
-    response += `📍 **${numberingGuide.position}** - ${numberingGuide.nextOptions}`;
+    response += `**${numberingGuide.position}** - ${numberingGuide.nextOptions}`;
 
     return response;
   }

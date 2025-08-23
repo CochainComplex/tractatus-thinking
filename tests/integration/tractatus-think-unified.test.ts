@@ -38,7 +38,7 @@ describe('TractusThink Unified Interface', () => {
 
       const addResult1 = await handler.handle(addParams1);
       expect(addResult1.isError).toBe(false);
-      expect(addResult1.content[0].text).toContain('✅ **1**:');
+      expect(addResult1.content[0].text).toContain('[SUCCESS] **1**:');
       expect(addResult1.content[0].text).toContain('Well-designed APIs have clear contracts');
 
       // 3. ADD: Decompose further
@@ -52,7 +52,7 @@ describe('TractusThink Unified Interface', () => {
 
       const addResult2 = await handler.handle(addParams2);
       expect(addResult2.isError).toBe(false);
-      expect(addResult2.content[0].text).toContain('✅ **1.1**:');
+      expect(addResult2.content[0].text).toContain('[SUCCESS] **1.1**:');
 
       // 4. ADD: Independent proposition
       const addParams3: TractusThinkParams = {
@@ -63,7 +63,7 @@ describe('TractusThink Unified Interface', () => {
 
       const addResult3 = await handler.handle(addParams3);
       expect(addResult3.isError).toBe(false);
-      expect(addResult3.content[0].text).toContain('✅ **2**:');
+      expect(addResult3.content[0].text).toContain('[SUCCESS] **2**:');
 
       // 5. NAVIGATE: Review structure
       const navParams: TractusThinkParams = {
@@ -84,7 +84,7 @@ describe('TractusThink Unified Interface', () => {
 
       const analyzeResult = await handler.handle(analyzeParams);
       expect(analyzeResult.isError).toBe(false);
-      expect(analyzeResult.content[0].text).toContain('## 🔍 Enhanced Structure Analysis');
+      expect(analyzeResult.content[0].text).toContain('## [ANALYZING] Enhanced Structure Analysis');
       expect(analyzeResult.content[0].text).toContain('**Total Propositions**:');
       expect(analyzeResult.content[0].text).toContain('**Maximum Depth**:');
 
@@ -170,7 +170,7 @@ describe('TractusThink Unified Interface', () => {
 
         const result = await handler.handle(addParams);
         expect(result.isError).toBe(false);
-        expect(result.content[0].text).toContain(`✅ **${index + 1}**:`);
+        expect(result.content[0].text).toContain(`[SUCCESS] **${index + 1}**:`);
       }
 
       // Analyze the structure

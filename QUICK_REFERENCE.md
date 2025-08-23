@@ -1,6 +1,6 @@
-# 🎯 Wittgenstein Thinking - Quick Reference Card
+# MANDATORY Wittgenstein Thinking - Quick Reference Card
 
-## 🚀 Setup in 60 Seconds
+## IMPROVED Setup in 60 Seconds
 
 ### 1. Install (Choose One)
 
@@ -80,7 +80,7 @@ For npx (no install):
 | Revise | "Change 1.2 to say [new text]" |
 | Reorganize | "Move 2.1 under proposition 1" |
 
-## 📝 Quick Examples
+##  Quick Examples
 
 ```
 You: Use Tractatus to analyze "What is intelligence?"
@@ -101,13 +101,13 @@ Claude: 1.4 Intelligence identifies patterns in information
 - `1.11` → Sub-point of 1.1 (NOT 1.1.1!)
 - `2` → Second main idea
 
-## ⚡ Pro Tips
+## Quick Reference Pro Tips
 - Sessions last 24 hours
 - Each proposition should express ONE idea
 - Siblings must be logically independent
 - Mark atomic propositions that can't decompose further
 
-## 🆘 Not Working?
+## Troubleshooting Not Working?
 1. Check path is absolute (`/Users/...` not `./...`)
 2. Restart Claude completely
 3. Look for 🔌 icon in input area

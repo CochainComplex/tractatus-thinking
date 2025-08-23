@@ -325,7 +325,7 @@ export class CrossReferenceManager {
   private getRelationshipArrow(type: keyof PropositionRelationships): string {
     const arrows: Record<keyof PropositionRelationships, string> = {
       supports: '→ supports',
-      contradicts: '⚡ contradicts',
+      contradicts: '[CONTRADICTION] contradicts',
       elaborates: '↘ elaborates',
       questions: '? questions',
       requires: '← requires',

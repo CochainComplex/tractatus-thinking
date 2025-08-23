@@ -100,7 +100,7 @@ export function visualizeTree(
     .sort((a, b) => parseFloat(a) - parseFloat(b));
 
   // Add header with tree metadata
-  lines.push(`📊 Logical Structure Analysis`);
+  lines.push(`[ANALYSIS] Logical Structure Analysis`);
   lines.push(`Topic: ${tree.topic}`);
   lines.push(
     `Propositions: ${tree.metadata.totalPropositions}, Max Depth: ${tree.metadata.maxDepth}`
@@ -119,7 +119,7 @@ export function visualizeTree(
   const insights = generateStructuralInsights(tree);
   if (insights.length > 0) {
     lines.push('');
-    lines.push('🔍 Structural Insights:');
+    lines.push('[ANALYZING] Structural Insights:');
     insights.forEach(insight => lines.push(`   ${insight}`));
   }
 
@@ -191,7 +191,7 @@ function renderProposition(
     metadata.push('atomic');
   }
   if (proposition.metadata.approachesSilence) {
-    metadata.push('⚠ silence');
+    metadata.push('[WARNING] silence');
   }
 
   if (metadata.length > 0) {
@@ -371,26 +371,26 @@ export function visualizeNavigation(tree: TractusTree, currentPosition: string):
   if (current.parent !== null) {
     const parent = tree.propositions.get(current.parent);
     if (parent) {
-      lines.push(`⬆️  Parent: ${parent.number} - ${truncateContent(parent.content, 40)}`);
+      lines.push(`Parent: ${parent.number} - ${truncateContent(parent.content, 40)}`);
     }
   } else {
-    lines.push(`⬆️  Parent: [Root level]`);
+    lines.push(`Parent: [Root level]`);
   }
 
   // Show siblings
   const siblings = getSiblings(current, tree);
   if (siblings.length > 0) {
-    lines.push('↔️  Siblings:');
+    lines.push('Siblings:');
     siblings.forEach(sibling => {
       lines.push(`     ${sibling.number} - ${truncateContent(sibling.content, 35)}`);
     });
   } else {
-    lines.push('↔️  Siblings: None');
+    lines.push('Siblings: None');
   }
 
   // Show children
   if (current.children.length > 0) {
-    lines.push('⬇️  Children:');
+    lines.push('Children:');
     current.children.forEach(childNum => {
       const child = tree.propositions.get(childNum);
       if (child) {
@@ -398,7 +398,7 @@ export function visualizeNavigation(tree: TractusTree, currentPosition: string):
       }
     });
   } else {
-    lines.push('⬇️  Children: None');
+    lines.push('Children: None');
   }
 
   return lines.join('\n');
@@ -448,11 +448,11 @@ function truncateContent(content: string, maxLength: number): string {
 export function visualizeTreeSummary(tree: TractusTree): string {
   const lines: string[] = [];
 
-  lines.push(`📋 Structure Summary: ${tree.topic}`);
+  lines.push(`Structure Summary: ${tree.topic}`);
   lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
 
   // Basic metrics
-  lines.push(`📊 Metrics:`);
+  lines.push(`[ANALYSIS] Metrics:`);
   lines.push(`   Total Propositions: ${tree.metadata.totalPropositions}`);
   lines.push(`   Maximum Depth: ${tree.metadata.maxDepth}`);
   lines.push(
@@ -490,7 +490,7 @@ export function visualizeTreeSummary(tree: TractusTree): string {
     byLevel.get(p.level)!.push(p);
   });
 
-  lines.push(`📋 By Level:`);
+  lines.push(`By Level:`);
   Array.from(byLevel.keys())
     .sort()
     .forEach(level => {

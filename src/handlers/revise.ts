@@ -140,28 +140,28 @@ export class ReviseHandler {
       revisionHistory: number;
     }
   ): string {
-    let response = `✅ **Proposition ${params.proposition_number} Revised**
+    let response = `[SUCCESS] **Proposition ${params.proposition_number} Revised**
 
 **Old**: "${preAnalysis.currentContent}"
 **New**: "${params.new_content}"
 
-📊 **Revision Analysis**:
+[ANALYSIS] **Revision Analysis**:
 - Revision number: ${result.revisionNumber}
 - Children preserved: ${preAnalysis.childrenCount} child proposition${preAnalysis.childrenCount !== 1 ? 's' : ''}
-- Logical structure maintained: ✅
+- Logical structure maintained: [SUCCESS]
 
 `;
 
     // Add bundling guidance if detected in original analysis
     if (preAnalysis.bundlingAlert) {
-      response += `🎯 **Bundling Alert**: The new content was checked for bundling patterns and passed validation.
+      response += `[ANALYZING] **Bundling Alert**: The new content was checked for bundling patterns and passed validation.
 
 `;
     }
 
     // Add coherence warnings if any
     if (result.warnings.length > 0) {
-      response += `⚠️ **Coherence Warnings**:
+      response += `[WARNING] **Coherence Warnings**:
 ${result.warnings.map((w: string) => `- ${w}`).join('\n')}
 
 `;
@@ -169,15 +169,15 @@ ${result.warnings.map((w: string) => `- ${w}`).join('\n')}
 
     // Add revision cost feedback
     if (result.revisionNumber > 1) {
-      response += `📊 **Thinking Cost**: This proposition has been revised ${result.revisionNumber} times. 
-💡 Consider if the concept needs further decomposition into child propositions.
+      response += `[ANALYSIS] **Thinking Cost**: This proposition has been revised ${result.revisionNumber} times. 
+[SUGGESTION] Consider if the concept needs further decomposition into child propositions.
 
 `;
     }
 
     // Add children impact note
     if (preAnalysis.childrenCount > 0) {
-      response += `🔗 **Children Impact**: ${preAnalysis.childrenCount} child proposition${preAnalysis.childrenCount > 1 ? 's' : ''} checked for coherence with revision.
+      response += `**Children Impact**: ${preAnalysis.childrenCount} child proposition${preAnalysis.childrenCount > 1 ? 's' : ''} checked for coherence with revision.
 
 `;
     }

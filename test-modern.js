@@ -99,7 +99,7 @@ async function testModernServer() {
       console.log(errorOutput);
     }
 
-    console.log('\n✅ Test completed');
+    console.log('\n[SUCCESS] Test completed');
   }, 2000);
 }
 

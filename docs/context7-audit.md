@@ -2,7 +2,7 @@
 
 ## Executive Summary
 **Date**: 2025-08-23
-**Status**: ⚠️ **MODERNIZATION REQUIRED**
+**Status**: ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! **MODERNIZATION REQUIRED**
 **Current Pattern**: Low-level Server class (deprecated)
 **Target Pattern**: McpServer with registerTool
 
@@ -196,7 +196,7 @@ export class SessionManager {
 ## 7. Recommended Implementation Order
 
 1. **Phase 1: Prepare** (Tasks #26-28)
-   - Audit current patterns ✅
+   - Audit current patterns ALWAYS DO
    - Document migration plan
    - Set up test environment
 
@@ -221,12 +221,12 @@ export class SessionManager {
 
 ## 8. Success Criteria
 
-✅ All operations work identically to current version
-✅ Runtime validation catches all invalid inputs
-✅ Code reduction of at least 200 lines
-✅ All existing tests pass
-✅ Performance improvement or parity
-✅ Clear migration documentation
+ALWAYS DO All operations work identically to current version
+ALWAYS DO Runtime validation catches all invalid inputs
+ALWAYS DO Code reduction of at least 200 lines
+ALWAYS DO All existing tests pass
+ALWAYS DO Performance improvement or parity
+ALWAYS DO Clear migration documentation
 
 ## 9. Conclusion
 

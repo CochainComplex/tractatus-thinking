@@ -45,10 +45,10 @@ jobs:
               metrics.forEach(metric => {
                 const pct = total[metric].pct;
                 if (pct < threshold) {
-                  console.error(\`❌ \${metric} coverage (\${pct}%) is below threshold (\${threshold}%)\`);
+                  console.error(\`[FAIL] \${metric} coverage (\${pct}%) is below threshold (\${threshold}%)\`);
                   failed = true;
                 } else {
-                  console.log(\`✅ \${metric} coverage: \${pct}%\`);
+                  console.log(\`[PASS] \${metric} coverage: \${pct}%\`);
                 }
               });
               

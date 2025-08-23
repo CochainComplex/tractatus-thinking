@@ -1,4 +1,4 @@
-# 📦 Publishing to NPM
+#  Publishing to NPM
 
 This guide is for maintainers who want to publish Wittgenstein Thinking to the npm registry.
 

@@ -90,7 +90,7 @@ export class HypothesisTestHandler {
       content: [
         {
           type: 'text',
-          text: `## 🧪 Hypothesis Test Created
+          text: `## [HYPOTHESIS] Test Created
 
 **Proposition ${params.proposition_number}**: "${proposition.content}"
 
@@ -226,7 +226,7 @@ Use the 'run_test' operation to execute this test.`,
       content: [
         {
           type: 'text',
-          text: `## 🧪 Hypothesis Test Results
+          text: `## [HYPOTHESIS] Test Results
 
 **Test ID**: ${test.id}
 **Proposition ${propNumber}**: "${proposition.content}"
@@ -244,9 +244,9 @@ ${params.evidence
   .join('\n')}
 
 ### Summary
-- ✅ Passed: ${passedCount}/${test.testConditions.length}
-- ❌ Failed: ${failedCount}/${test.testConditions.length}
-- ❓ Inconclusive: ${inconclusiveCount}/${test.testConditions.length}
+- [SUCCESS] Passed: ${passedCount}/${test.testConditions.length}
+- [ERROR] Failed: ${failedCount}/${test.testConditions.length}
+- [WARNING] Inconclusive: ${inconclusiveCount}/${test.testConditions.length}
 
 ### Proposition Status Updated
 **New Status**: ${proposition.metadata.status}
@@ -305,7 +305,7 @@ ${this.getStatusGuidance(proposition.metadata.status as PropositionStatus)}`,
       {} as Record<string, Array<{ prop: string; test: HypothesisTest }>>
     );
 
-    let response = '## 🧪 Hypothesis Tests\n\n';
+    let response = '## [HYPOTHESIS] Tests\n\n';
 
     for (const [status, items] of Object.entries(groupedByStatus)) {
       response += `### ${status.toUpperCase()} ${this.getStatusEmoji(status)}\n\n`;
@@ -337,33 +337,33 @@ ${this.getStatusGuidance(proposition.metadata.status as PropositionStatus)}`,
 
   private getStatusEmoji(status: string): string {
     const emojis: Record<string, string> = {
-      pending: '⏳',
-      testing: '🔬',
-      passed: '✅',
-      failed: '❌',
-      inconclusive: '❓',
+      pending: '[PENDING]',
+      testing: '[TESTING]',
+      passed: '[SUCCESS]',
+      failed: '[ERROR]',
+      inconclusive: '[WARNING]',
     };
-    return emojis[status] || '📊';
+    return emojis[status] || '[ANALYSIS]';
   }
 
   private getOutcomeEmoji(outcome: string): string {
     const emojis: Record<string, string> = {
-      passed: '✅',
-      failed: '❌',
-      inconclusive: '❓',
+      passed: '[SUCCESS]',
+      failed: '[ERROR]',
+      inconclusive: '[WARNING]',
     };
-    return emojis[outcome] || '📊';
+    return emojis[outcome] || '[ANALYSIS]';
   }
 
   private getStatusGuidance(status: PropositionStatus): string {
     const guidance: Record<PropositionStatus, string> = {
-      hypothesis: '💡 Initial proposition requiring validation',
-      exploring: '🔍 Under active investigation and refinement',
-      testing: '🔬 Currently being validated against criteria',
-      provisional: '📝 Tentatively accepted, pending further evidence',
-      established: '✅ Fully validated and accepted as true',
-      rejected: '❌ Found to be invalid or false',
-      revised: '♻️ Superseded by an updated formulation',
+      hypothesis: '[SUGGESTION] Initial proposition requiring validation',
+      exploring: '[ANALYZING] Under active investigation and refinement',
+      testing: '[TESTING] Currently being validated against criteria',
+      provisional: 'Tentatively accepted, pending further evidence',
+      established: '[SUCCESS] Fully validated and accepted as true',
+      rejected: '[ERROR] Found to be invalid or false',
+      revised: 'Superseded by an updated formulation',
     };
     return guidance[status] || '';
   }

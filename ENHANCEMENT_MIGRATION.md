@@ -4,7 +4,7 @@
 
 ### Four New Operations
 
-**🎯 Enhanced Thinking Capabilities**
+**MANDATORY Enhanced Thinking Capabilities**
 - `revise` - Update proposition content while preserving logical structure
 - `undo` - Single-step rollback for structural mistakes  
 - `move` - Relocate propositions as understanding evolves
@@ -15,7 +15,7 @@ These enhancements transform the Wittgenstein Thinking tool from a static analys
 
 ---
 
-## 🚀 Quick Start with New Features
+## IMPROVED Quick Start with New Features
 
 ### Immediate Benefits
 
@@ -68,16 +68,16 @@ await tractatus_thinking({
 
 ---
 
-## 📚 Compatibility & Migration
+## ALWAYS KEEP OPEN Compatibility & Migration
 
 ### Backward Compatibility
-✅ **All existing operations work unchanged**
+ALWAYS DO **All existing operations work unchanged**
 - `start`, `add`, `navigate`, `export`, `analyze` maintain exact same behavior
 - Existing session data is fully compatible
 - No breaking changes to API
 
 ### Enhanced Capabilities
-🎯 **Existing operations now provide better guidance**
+MANDATORY **Existing operations now provide better guidance**
 - `export` now includes hybrid thinking recommendations
 - `analyze` detects more structural patterns and provides LLM-specific guidance
 - Error messages are more educational about Tractatus principles
@@ -111,7 +111,7 @@ Logical relationships become apparent through thinking. What seemed independent 
 
 ---
 
-## 🔄 Hybrid Thinking Integration
+##  Hybrid Thinking Integration
 
 ### Seamless Sequential-Thinking Coordination
 
@@ -146,7 +146,7 @@ The `export` operation now provides **context-aware recommendations** for when t
 
 ---
 
-## 🛠️ Advanced Usage Patterns
+##  Advanced Usage Patterns
 
 ### Pattern 1: Iterative Refinement
 ```typescript
@@ -174,7 +174,7 @@ The `export` operation now provides **context-aware recommendations** for when t
 
 ---
 
-## 🔍 Troubleshooting
+##  Troubleshooting
 
 ### Common Questions
 
@@ -198,7 +198,7 @@ Enhanced operations provide **educational error messages** that teach Tractatus 
 
 ---
 
-## 📈 Performance Considerations
+##  Performance Considerations
 
 ### Optimizations
 - Undo stack is memory-efficient (stores minimal reversal data)
@@ -211,7 +211,7 @@ Enhanced operations provide **educational error messages** that teach Tractatus 
 
 ---
 
-## 🎯 Next Steps
+## MANDATORY Next Steps
 
 1. **Try the enhanced operations** with your existing thinking patterns
 2. **Experiment with hybrid workflows** - combine Tractatus and Sequential thinking

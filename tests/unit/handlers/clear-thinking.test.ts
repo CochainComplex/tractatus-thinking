@@ -22,7 +22,7 @@ describe('ClearThinkingHandler', () => {
       expect(result.content).toHaveLength(1);
       expect(result.content[0].type).toBe('text');
       expect(result.content[0].text).toContain("Let's think clearly about");
-      // Topic is in the header: # 💭 Let's think clearly about: What is truth?
+      // Topic is in the header: # Let's think clearly about: What is truth?
       expect(result.content[0].text).toContain('**Session:**');
       expect(result.content[0].text).toContain('Ready to organize your thoughts');
       expect(result.content[0].text).toContain('add_insight');

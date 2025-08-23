@@ -9,24 +9,24 @@ const __dirname = dirname(__filename);
 // Test the modern server implementation
 async function testModernServer() {
   console.log('Testing modern MCP server implementation...\n');
-  
+
   // Start the server
   const serverPath = join(__dirname, 'dist', 'index-modern.js');
   const server = spawn('node', [serverPath], {
     stdio: ['pipe', 'pipe', 'pipe']
   });
-  
+
   let output = '';
   let errorOutput = '';
-  
+
   server.stdout.on('data', (data) => {
     output += data.toString();
   });
-  
+
   server.stderr.on('data', (data) => {
     errorOutput += data.toString();
   });
-  
+
   // Send initialization request
   const initRequest = {
     jsonrpc: '2.0',
@@ -41,9 +41,9 @@ async function testModernServer() {
       }
     }
   };
-  
+
   server.stdin.write(JSON.stringify(initRequest) + '\n');
-  
+
   // Send tools/list request
   setTimeout(() => {
     const listRequest = {
@@ -54,7 +54,7 @@ async function testModernServer() {
     };
     server.stdin.write(JSON.stringify(listRequest) + '\n');
   }, 500);
-  
+
   // Send a test tool call
   setTimeout(() => {
     const toolCall = {
@@ -62,7 +62,7 @@ async function testModernServer() {
       id: 3,
       method: 'tools/call',
       params: {
-        name: 'tractatus_think',
+        name: 'tractatus_thinking',
         arguments: {
           operation: 'start',
           concept: 'What is truth?',
@@ -72,11 +72,11 @@ async function testModernServer() {
     };
     server.stdin.write(JSON.stringify(toolCall) + '\n');
   }, 1000);
-  
+
   // Wait for responses and close
   setTimeout(() => {
     server.kill();
-    
+
     console.log('Server output:');
     if (output) {
       try {
@@ -93,12 +93,12 @@ async function testModernServer() {
         console.log(output);
       }
     }
-    
+
     if (errorOutput) {
       console.log('\nServer logs:');
       console.log(errorOutput);
     }
-    
+
     console.log('\n✅ Test completed');
   }, 2000);
 }

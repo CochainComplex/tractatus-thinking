@@ -2764,7 +2764,7 @@ Perfect for refining propositions while maintaining structure:
 
 ```typescript
 // Revise proposition content
-await tractatus_think({
+await tractatus_thinking({
   operation: 'revise',
   session_id: 'session-123',
   proposition_number: '1.2',
@@ -2779,7 +2779,7 @@ Single-step rollback for structural mistakes:
 
 ```typescript
 // Undo last action
-await tractatus_think({
+await tractatus_thinking({
   operation: 'undo',
   session_id: 'session-123',
   confirm_orphaning: false // Will warn about orphaned propositions
@@ -2791,7 +2791,7 @@ Restructure as understanding evolves:
 
 ```typescript
 // Move proposition to new location
-await tractatus_think({
+await tractatus_thinking({
   operation: 'move',
   session_id: 'session-123',
   proposition_number: '2.1',
@@ -2805,14 +2805,14 @@ Natural language to atomic propositions:
 
 ```typescript
 // Preview parsing
-await tractatus_think({
+await tractatus_thinking({
   operation: 'quickparse',
   natural_text: 'Truth involves correspondence and coherence with reality',
   preview_only: true // Shows how it would be parsed
 });
 
 // Auto-add parsed propositions
-await tractatus_think({
+await tractatus_thinking({
   operation: 'quickparse',
   session_id: 'session-123',
   natural_text: 'Knowledge requires justification because beliefs need support',
@@ -2828,7 +2828,7 @@ await tractatus_think({
 **Update the operations section**:
 ```markdown
 ## MCP Tool
-**`tractatus_think`** - Decompose ANY concept into logical structures
+**`tractatus_thinking`** - Decompose ANY concept into logical structures
 
 Operations:
 - `start` - Begin analyzing a concept  
@@ -2879,7 +2879,7 @@ Operations:
 Before: Structural mistakes required session restart
 ```typescript
 // OLD: Had to start over if you made a structural mistake
-await tractatus_think({ operation: 'start', concept: 'Truth' });
+await tractatus_thinking({ operation: 'start', concept: 'Truth' });
 // ... add many propositions
 // Make mistake -> had to restart entire session
 ```
@@ -2887,7 +2887,7 @@ await tractatus_think({ operation: 'start', concept: 'Truth' });
 After: Use revise, undo, or move operations
 ```typescript
 // NEW: Fix mistakes without starting over
-await tractatus_think({ 
+await tractatus_thinking({ 
   operation: 'revise',
   session_id: sessionId,
   proposition_number: '1.2',
@@ -2899,14 +2899,14 @@ await tractatus_think({
 Before: Had to manually create atomic propositions
 ```typescript
 // OLD: Manual proposition creation
-await tractatus_think({ operation: 'add', content: 'Truth is correspondence' });
-await tractatus_think({ operation: 'add', content: 'Truth is coherence' });
+await tractatus_thinking({ operation: 'add', content: 'Truth is correspondence' });
+await tractatus_thinking({ operation: 'add', content: 'Truth is coherence' });
 ```
 
 After: Use quickparse for natural language
 ```typescript
 // NEW: Parse natural language automatically
-await tractatus_think({
+await tractatus_thinking({
   operation: 'quickparse',
   natural_text: 'Truth is correspondence and coherence',
   auto_add: true
@@ -2917,14 +2917,14 @@ await tractatus_think({
 Before: Manual coordination between thinking tools
 ```typescript
 // OLD: Manual switching
-await tractatus_think({ operation: 'export' });
+await tractatus_thinking({ operation: 'export' });
 // User manually decides when to switch to sequential-thinking
 ```
 
 After: Guided hybrid integration
 ```typescript
 // NEW: Automatic guidance provided
-await tractatus_think({ operation: 'export' });
+await tractatus_thinking({ operation: 'export' });
 // Includes specific guidance on when/how to use sequential-thinking
 ```
 

@@ -241,7 +241,7 @@ function createSchemaProperties(): Record<string, unknown> {
 // Configure MCP tool with flat schema (Claude Code compatible)
 function createTractusThinkTool(): unknown {
   return {
-    name: 'tractatus_think',
+    name: 'tractatus_thinking',
     description: TRACTATUS_THINK_DESCRIPTION,
     inputSchema: {
       type: 'object',
@@ -264,7 +264,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest)
   try {
     const { name, arguments: args } = request.params;
 
-    if (name === 'tractatus_think') {
+    if (name === 'tractatus_thinking') {
       const response = await tractusHandler.handle(args as unknown as TractusThinkParams);
       // Convert our MCPToolResponse to MCP SDK format
       return {

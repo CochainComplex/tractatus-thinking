@@ -11,9 +11,9 @@ Add to your Claude Desktop configuration:
 ```json
 {
   "mcpServers": {
-    "tractatus_thinking": {
+    "tractatus_thinkinging": {
       "command": "npx",
-      "args": ["tractatus_thinking"]
+      "args": ["tractatus_thinkinging"]
     }
   }
 }
@@ -23,10 +23,10 @@ Add to your Claude Desktop configuration:
 
 ```bash
 # Install globally
-npm install -g tractatus_thinking
+npm install -g tractatus_thinkinging
 
 # Run with inspector
-npx @modelcontextprotocol/inspector tractatus_thinking
+npx @modelcontextprotocol/inspector tractatus_thinkinging
 ```
 
 ### Local Development
@@ -48,7 +48,7 @@ claude mcp add . --scope local
 
 ```typescript
 // Claude can directly call the tool
-const result = await useMCPTool('tractatus_think', {
+const result = await useMCPTool('tractatus_thinking', {
   operation: 'start',
   concept: 'What is artificial intelligence?',
   style: 'analytical'
@@ -61,13 +61,13 @@ Combine with other thinking tools for comprehensive analysis:
 
 ```typescript
 // 1. WHAT: Use Tractatus for structural understanding
-const structure = await tractatus_think({
+const structure = await tractatus_thinking({
   operation: 'start',
   concept: 'What is the architecture needed?'
 });
 
 // Add detailed propositions
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: structure.session_id,
   content: 'Architecture requires component separation'
@@ -81,7 +81,7 @@ const implementation = await sequential_think({
 });
 
 // 3. SYNTHESIS: Return insights to Tractatus
-await tractatus_think({
+await tractatus_thinking({
   operation: 'revise',
   session_id: structure.session_id,
   proposition_number: '1',
@@ -95,7 +95,7 @@ await tractatus_think({
 
 ```json
 {
-  "name": "tractatus_think",
+  "name": "tractatus_thinking",
   "description": "Logical concept analysis through structured decomposition",
   "inputSchema": {
     "type": "object",
@@ -131,20 +131,20 @@ interface MCPToolResponse {
 
 ```typescript
 // Analyze research topic structure
-const research = await tractatus_think({
+const research = await tractatus_thinking({
   operation: 'start',
   concept: 'What is quantum computing?'
 });
 
 // Build knowledge tree
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: research.session_id,
   content: 'Quantum computing uses quantum mechanical phenomena'
 });
 
 // Export for documentation
-const docs = await tractatus_think({
+const docs = await tractatus_thinking({
   operation: 'export',
   session_id: research.session_id,
   format: 'markdown'
@@ -155,19 +155,19 @@ const docs = await tractatus_think({
 
 ```typescript
 // Decompose system requirements
-const system = await tractatus_think({
+const system = await tractatus_thinking({
   operation: 'start',
   concept: 'What is needed for the payment system?'
 });
 
 // Add technical requirements
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: system.session_id,
   content: 'Payment system requires transaction processing'
 });
 
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: system.session_id,
   content: 'Transaction processing needs idempotency',
@@ -179,26 +179,26 @@ await tractatus_think({
 
 ```typescript
 // Break down complex problem
-const problem = await tractatus_think({
+const problem = await tractatus_thinking({
   operation: 'start',
   concept: 'What causes the performance issue?'
 });
 
 // Analyze factors
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: problem.session_id,
   content: 'Performance depends on database queries'
 });
 
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: problem.session_id,
   content: 'Performance depends on caching strategy'
 });
 
 // Check completeness
-const analysis = await tractatus_think({
+const analysis = await tractatus_thinking({
   operation: 'analyze',
   session_id: problem.session_id
 });
@@ -220,7 +220,7 @@ The Wittgenstein Thinking server follows Context7 best practices:
 ### Enable Verbose Output
 
 ```typescript
-const result = await tractatus_think({
+const result = await tractatus_thinking({
   operation: 'analyze',
   session_id: sessionId,
   style: 'exhaustive'  // More detailed analysis
@@ -230,7 +230,7 @@ const result = await tractatus_think({
 ### Check Session State
 
 ```typescript
-const export = await tractatus_think({
+const export = await tractatus_thinking({
   operation: 'export',
   session_id: sessionId,
   format: 'json',

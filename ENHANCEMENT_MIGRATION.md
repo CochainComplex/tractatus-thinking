@@ -27,7 +27,7 @@ These enhancements transform the Wittgenstein Thinking tool from a static analys
 
 ```typescript
 // Old way - manual and error-prone
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: 'sess-123',
   content: 'Software quality involves maintainability and performance and security'
@@ -36,7 +36,7 @@ await tractatus_think({
 
 // New way - enhanced workflow
 // 1. Structured entry with manual decomposition
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: 'sess-123', 
   content: 'Software quality involves multiple aspects'
@@ -52,7 +52,7 @@ await tractus_think({
 });
 
 // 3. Restructure as relationships become clear
-await tractatus_think({
+await tractatus_thinking({
   operation: 'move',
   session_id: 'sess-123',
   proposition_number: '1.3', // Security
@@ -60,7 +60,7 @@ await tractatus_think({
 });
 
 // 4. Made a mistake? Just undo
-await tractatus_think({
+await tractatus_thinking({
   operation: 'undo',
   session_id: 'sess-123'
 });
@@ -120,7 +120,7 @@ The enhanced operations work naturally with sequential thinking to provide compl
 ```typescript
 // Pattern: Analysis → Implementation → Synthesis
 // 1. WHAT phase: Use Tractatus for structural understanding
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: sessionId,
   content: 'API design requires multiple components'
@@ -133,7 +133,7 @@ const implementationPlan = await sequential_thinking({
 });
 
 // 3. SYNTHESIS phase: Return insights to Tractatus structure
-await tractatus_think({
+await tractatus_thinking({
   operation: 'revise',
   session_id: sessionId,
   proposition_number: '1.1',

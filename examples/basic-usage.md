@@ -6,7 +6,7 @@ This guide demonstrates the basic operations of the Wittgenstein Thinking MCP se
 
 ```typescript
 // Start analyzing a concept
-const result = await tractatus_think({
+const result = await tractatus_thinking({
   operation: 'start',
   concept: 'What is software quality?',
   style: 'analytical'
@@ -20,7 +20,7 @@ const sessionId = result.session_id;
 
 ```typescript
 // Add atomic propositions to build your logical structure
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: sessionId,
   content: 'Software quality involves multiple dimensions',
@@ -28,14 +28,14 @@ await tractatus_think({
 });
 
 // Add child propositions to elaborate
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add', 
   session_id: sessionId,
   content: 'Maintainability enables long-term evolution',
   parent_number: '1'  // Child of proposition 1
 });
 
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: sessionId,
   content: 'Performance affects user experience',
@@ -47,21 +47,21 @@ await tractatus_think({
 
 ```typescript
 // Navigate to a specific proposition
-const navResult = await tractatus_think({
+const navResult = await tractatus_thinking({
   operation: 'navigate',
   session_id: sessionId,
   target: '1.1'
 });
 
 // Navigate to parent
-await tractatus_think({
+await tractatus_thinking({
   operation: 'navigate',
   session_id: sessionId,
   target: 'parent'
 });
 
 // Navigate to root
-await tractatus_think({
+await tractatus_thinking({
   operation: 'navigate',
   session_id: sessionId,
   target: 'root'
@@ -72,7 +72,7 @@ await tractatus_think({
 
 ```typescript
 // Check if your analysis is complete
-const analysis = await tractatus_think({
+const analysis = await tractatus_thinking({
   operation: 'analyze',
   session_id: sessionId
 });
@@ -88,21 +88,21 @@ const analysis = await tractatus_think({
 
 ```typescript
 // Export as markdown
-const mdExport = await tractatus_think({
+const mdExport = await tractatus_thinking({
   operation: 'export',
   session_id: sessionId,
   format: 'markdown'
 });
 
 // Export as JSON for programmatic use
-const jsonExport = await tractatus_think({
+const jsonExport = await tractatus_thinking({
   operation: 'export',
   session_id: sessionId,
   format: 'json'
 });
 
 // Export as GraphViz for visualization
-const graphExport = await tractatus_think({
+const graphExport = await tractatus_thinking({
   operation: 'export',
   session_id: sessionId,
   format: 'graphviz'

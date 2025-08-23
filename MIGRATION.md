@@ -15,7 +15,7 @@ The `tractatus` package has been renamed to `tractatus_thinking` to provide bett
 - **New**: `tractatus_thinking`
 
 ### Tool Name (Unchanged)
-- **Still**: `tractatus_think` - The tool name remains the same!
+- **Still**: `tractatus_thinking` - The tool name remains the same!
 
 ### Functionality (Unchanged)
 - ✅ All operations work identically
@@ -114,11 +114,11 @@ import { TractusThinkHandler } from 'tractatus_thinking';
 
 ## Tool Usage (No Changes Needed!)
 
-The `tractatus_think` tool works exactly the same:
+The `tractatus_thinking` tool works exactly the same:
 
 ```typescript
 // This remains unchanged!
-tractatus_think({
+tractatus_thinking({
   operation: "start",
   concept: "What is knowledge?",
   style: "analytical"
@@ -158,7 +158,7 @@ tractatus_think({
 | Package | tractatus | tractatus_thinking |
 | Server | tractatus | tractatus_thinking |
 | Command | tractatus | tractatus_thinking |
-| Tool | tractatus_think | tractatus_think (unchanged) |
+| Tool | tractatus_thinking | tractatus_thinking (unchanged) |
 | Operations | All unchanged | All unchanged |
 
 ---
@@ -180,7 +180,7 @@ The `wittgenstein-thinking` package was previously renamed to `tractatus` to mak
 - **New**: `tractatus`
 
 ### Tool Name (Unchanged)
-- **Still**: `tractatus_think` - The tool name remains the same!
+- **Still**: `tractatus_thinking` - The tool name remains the same!
 
 ### Functionality (Unchanged)
 - ✅ All operations work identically
@@ -279,11 +279,11 @@ import { TractusThinkHandler } from 'tractatus';
 
 ## Tool Usage (No Changes Needed!)
 
-The `tractatus_think` tool works exactly the same:
+The `tractatus_thinking` tool works exactly the same:
 
 ```typescript
 // This remains unchanged!
-tractatus_think({
+tractatus_thinking({
   operation: "start",
   concept: "What is knowledge?",
   style: "analytical"
@@ -346,7 +346,7 @@ npm install -g tractatus
 | Package | wittgenstein-thinking | tractatus |
 | Server | wittgenstein-thinking | tractatus |
 | Command | wittgenstein-thinking | tractatus |
-| Tool | tractatus_think | tractatus_think (unchanged) |
+| Tool | tractatus_thinking | tractatus_thinking (unchanged) |
 | Operations | All unchanged | All unchanged |
 
 ---

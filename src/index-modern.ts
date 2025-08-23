@@ -169,7 +169,7 @@ const tractatusThinkSchema = {
 
 // Register the tool with modern pattern
 server.registerTool(
-  'tractatus_think',
+  'tractatus_thinking',
   {
     description: TRACTATUS_THINK_DESCRIPTION,
     inputSchema: tractatusThinkSchema,

@@ -283,16 +283,16 @@ Claude: Decomposing into logical components...
 ### Commands Not Working
 
 If Claude doesn't recognize the tool:
-- Say explicitly: "Use the tractatus_think tool to analyze..."
+- Say explicitly: "Use the tractatus_thinking tool to analyze..."
 - Check the server is running: Look for the 🔌 icon
-- Try a simple test: "Use tractatus_think with operation start and concept 'What is truth?'"
+- Try a simple test: "Use tractatus_thinking with operation start and concept 'What is truth?'"
 
 ## 📊 Quick Test
 
 After setup, test with this exact message to Claude:
 
 ```
-Use the tractatus_think tool with these parameters:
+Use the tractatus_thinking tool with these parameters:
 - operation: "start"
 - concept: "What is knowledge?"
 - depth_limit: 3

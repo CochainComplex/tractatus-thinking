@@ -23,7 +23,7 @@ import { validateTreeBranchIndependence } from '../utils/independence-validator.
 import { visualizeTreeSummary } from '../utils/structure-visualizer.js';
 
 /**
- * Unified handler for the tractatus_think tool.
+ * Unified handler for the tractatus_thinking tool.
  * Consolidates all operations into a single interface.
  */
 export class TractusThinkHandler {
@@ -53,7 +53,7 @@ export class TractusThinkHandler {
   }
 
   /**
-   * Handles tractatus_think MCP tool requests.
+   * Handles tractatus_thinking MCP tool requests.
    * Routes to appropriate operation handler based on operation type.
    */
   async handle(params: TractusThinkParams): Promise<MCPToolResponse> {

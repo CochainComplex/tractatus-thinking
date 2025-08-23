@@ -202,7 +202,7 @@ npm run lint
 
 ### MCP Tool Operations
 
-The `tractatus_think` tool supports these operations:
+The `tractatus_thinking` tool supports these operations:
 
 - **start** - Begin analyzing a concept
 - **add** - Add propositions to the logical structure

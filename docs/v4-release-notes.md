@@ -103,7 +103,7 @@ Version 4.0.0 represents a complete modernization of the Wittgenstein Thinking M
 // No changes required to tool usage!
 // The API remains stable:
 {
-  "tool": "tractatus_think",
+  "tool": "tractatus_thinking",
   "operation": "start",
   "concept": "What is consciousness?"
 }
@@ -164,7 +164,7 @@ This major release was made possible through:
 
 ## 📝 Upgrade Checklist
 
-- [ ] Update to v4.0.0: `npm install tractatus_thinking@4.0.0`
+- [ ] Update to v4.0.0: `npm install tractatus_thinkinging@4.0.0`
 - [ ] Remove any quickparse usage from your code
 - [ ] Review security improvements in production
 - [ ] Test with your existing MCP client

@@ -111,6 +111,6 @@ Claude: 1.4 Intelligence identifies patterns in information
 1. Check path is absolute (`/Users/...` not `./...`)
 2. Restart Claude completely
 3. Look for 🔌 icon in input area
-4. Try: "Use tractatus_think tool with operation start"
+4. Try: "Use tractatus_thinking tool with operation start"
 
 **Ready? Start with:** "What is [something you want to understand]?"

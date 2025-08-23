@@ -6,7 +6,7 @@ This guide demonstrates the enhanced operations for dynamic thinking.
 
 ```typescript
 // Refine understanding without losing structure
-await tractatus_think({
+await tractatus_thinking({
   operation: 'revise',
   session_id: sessionId,
   proposition_number: '1.1',
@@ -21,13 +21,13 @@ await tractatus_think({
 
 ```typescript
 // Made a mistake? Undo the last operation
-const undoResult = await tractatus_think({
+const undoResult = await tractatus_thinking({
   operation: 'undo',
   session_id: sessionId
 });
 
 // If undo would orphan propositions, you'll need to confirm
-await tractatus_think({
+await tractatus_thinking({
   operation: 'undo',
   session_id: sessionId,
   confirm_orphaning: true
@@ -38,7 +38,7 @@ await tractatus_think({
 
 ```typescript
 // Restructure as understanding evolves
-await tractatus_think({
+await tractatus_thinking({
   operation: 'move',
   session_id: sessionId,
   proposition_number: '1.3',  // Security proposition
@@ -46,7 +46,7 @@ await tractatus_think({
 });
 
 // Move to root level
-await tractatus_think({
+await tractatus_thinking({
   operation: 'move',
   session_id: sessionId,
   proposition_number: '1.1.1',
@@ -58,7 +58,7 @@ await tractatus_think({
 
 ```typescript
 // Control analysis depth
-await tractatus_think({
+await tractatus_thinking({
   operation: 'start',
   concept: 'What is distributed systems?',
   depth_limit: 3,  // Limit to 3 levels deep
@@ -70,26 +70,26 @@ await tractatus_think({
 
 ```typescript
 // Example: Analyzing a multi-faceted concept
-const session = await tractatus_think({
+const session = await tractatus_thinking({
   operation: 'start',
   concept: 'What is machine learning?'
 });
 
 // Build main categories
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: session.session_id,
   content: 'Machine learning is automated pattern recognition'
 });
 
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: session.session_id,
   content: 'Machine learning requires training data',
   parent_number: '1'
 });
 
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: session.session_id,
   content: 'Machine learning involves model optimization',
@@ -97,7 +97,7 @@ await tractatus_think({
 });
 
 // Revise for clarity
-await tractatus_think({
+await tractatus_thinking({
   operation: 'revise',
   session_id: session.session_id,
   proposition_number: '1',
@@ -105,7 +105,7 @@ await tractatus_think({
 });
 
 // Analyze structure
-const analysis = await tractatus_think({
+const analysis = await tractatus_thinking({
   operation: 'analyze',
   session_id: session.session_id
 });
@@ -118,7 +118,7 @@ The system enforces Wittgenstein's principles:
 ### Silence Boundaries
 ```typescript
 // The system will detect and warn about metaphysical claims
-const result = await tractatus_think({
+const result = await tractatus_thinking({
   operation: 'add',
   session_id: sessionId,
   content: 'The meaning of life is...'  // Will trigger silence boundary
@@ -129,7 +129,7 @@ const result = await tractatus_think({
 ### Atomic Propositions
 ```typescript
 // Bundled content is detected
-const result = await tractatus_think({
+const result = await tractatus_thinking({
   operation: 'add',
   session_id: sessionId,
   content: 'Systems need reliability and scalability and security'
@@ -140,14 +140,14 @@ const result = await tractatus_think({
 ### Logical Independence
 ```typescript
 // Dependent siblings are flagged
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: sessionId,
   content: 'Performance is critical',
   parent_number: '1'
 });
 
-await tractatus_think({
+await tractatus_thinking({
   operation: 'add',
   session_id: sessionId,
   content: 'Without performance, systems fail',  // Depends on sibling
@@ -160,7 +160,7 @@ await tractatus_think({
 
 ```typescript
 try {
-  const result = await tractatus_think({
+  const result = await tractatus_thinking({
     operation: 'add',
     session_id: 'invalid-session',
     content: 'Test proposition'

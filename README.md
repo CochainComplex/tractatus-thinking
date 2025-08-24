@@ -9,7 +9,7 @@
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 [![Tests](https://img.shields.io/badge/tests-218%20passing-brightgreen)](./tests)
-[![Coverage](https://img.shields.io/badge/coverage-73%25-yellow)](./coverage)
+[![Coverage](https://img.shields.io/badge/coverage-67%25-yellow)](./coverage)
 
 A Model Context Protocol (MCP) server that breaks down complex concepts into their fundamental logical components. Based on Wittgenstein's Tractatus method, it helps AI assistants analyze ideas systematically through hierarchical propositions.
 
@@ -212,7 +212,7 @@ npm run build
 
 # Run tests
 npm test              # All 218 tests
-npm run test:coverage # With coverage report (73%)
+npm run test:coverage # With coverage report (67%)
 
 # Type checking
 npm run typecheck

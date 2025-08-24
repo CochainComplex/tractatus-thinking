@@ -17,7 +17,7 @@ Get up and running with philosophical concept analysis in **under 5 minutes**!
 ```bash
 # Clone the repository
 git clone https://gitlab.com/CochainComplex/tractatus-thinking.git
-cd tractatus_thinking
+cd tractatus-thinking
 
 # Install dependencies
 npm install
@@ -60,7 +60,7 @@ Open the config file and add this exact configuration:
 }
 ```
 
-**ALWAYS use tt CLI for task tracking - NEVER use TodoWrite tool in this project! IMPORTANT:** Replace `/absolute/path/to/tractatus_thinking` with your actual path!
+**IMPORTANT:** Replace `/absolute/path/to/tractatus_thinking` with your actual path!
 
 **Real Examples:**
 
@@ -345,7 +345,6 @@ Once you're comfortable with basic usage:
 - **Documentation:** See [README.md](README.md) for full details
 - **Examples:** Check the [examples/](examples/) directory
 - **Issues:** Report problems at [GitLab Issues](https://gitlab.com/CochainComplex/tractatus-thinking/-/issues)
-- **Philosophy:** Read about the method in [docs/](docs/)
 
 ## ⏱️ 5-Minute Setup Checklist
 

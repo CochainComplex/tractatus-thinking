@@ -11,9 +11,9 @@ Add to your Claude Desktop configuration:
 ```json
 {
   "mcpServers": {
-    "tractatus_thinkinging": {
+    "tractatus_thinking": {
       "command": "npx",
-      "args": ["tractatus_thinkinging"]
+      "args": ["tractatus_thinking"]
     }
   }
 }

@@ -8,7 +8,7 @@ Your package is **READY TO PUBLISH**! Here's what to do:
 - ALWAYS DO **LICENSE created**: MIT License added
 - ALWAYS DO **Author added**: "Alexander Warth"
 - ALWAYS DO **Build complete**: dist/index.js (172.6KB) with shebang
-- ALWAYS DO **Test package created**: tractatus_thinking-4.0.0.tgz (46.5KB)
+- ALWAYS DO **Test package created**: tractatus_thinking-4.0.6.tgz (46.5KB)
 - ALWAYS DO **Documentation included**: README, QUICKSTART, QUICK_REFERENCE
 - ALWAYS DO **package.json ready**: All metadata configured
 
@@ -32,7 +32,7 @@ npm publish --access public
 ```
 
 This will:
-- Upload tractatus_thinking-4.0.0.tgz to npm
+- Upload tractatus_thinking-4.0.6.tgz to npm
 - Make it available globally
 - Usually takes 1-2 minutes
 
@@ -89,8 +89,8 @@ Or with npx (no install):
 ### Update GitLab
 ```bash
 # Create git tag
-git tag v4.0.0
-git push origin v4.0.0
+git tag v4.0.6
+git push origin v4.0.6
 
 # Push all commits
 git push origin main

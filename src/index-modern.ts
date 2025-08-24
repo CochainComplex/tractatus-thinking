@@ -13,7 +13,7 @@ const tractusHandler = new TractusThinkHandler();
 // Create modern MCP server instance
 const server = new McpServer({
   name: 'tractatus_thinking',
-  version: '4.0.0',
+  version: '4.0.6',
   capabilities: {
     tools: {},
   },

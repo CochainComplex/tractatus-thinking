@@ -1,5 +1,9 @@
 # Tractatus Thinking
 
+### Love Sequential-Thinking? You'll Need Tractatus-Thinking Too
+
+**If you use `sequential-thinking` MCP**, you know the power of structured reasoning. But sequential thinking shows you HOW to solve problems step-by-step. **Tractatus-Thinking shows you WHAT you're actually dealing with.**
+
 **Logical concept analysis through structured decomposition**
 
 <p align="center">
@@ -13,11 +17,11 @@
 [![npm version](https://badge.fury.io/js/tractatus_thinking.svg)](https://www.npmjs.com/package/tractatus_thinking)
 [![npm downloads](https://img.shields.io/npm/dm/tractatus_thinking.svg)](https://www.npmjs.com/package/tractatus_thinking)
 
+
+## What is tractatus_thinking?
+
 A Model Context Protocol (MCP) server that breaks down complex concepts into their fundamental logical components. Based on Wittgenstein's Tractatus method, it helps AI assistants analyze ideas systematically through hierarchical propositions.
 
-## 💡 Love Sequential-Thinking? You'll Need Tractatus-Thinking Too
-
-**If you use `sequential-thinking` MCP**, you know the power of structured reasoning. But sequential thinking shows you HOW to solve problems step-by-step. **Tractatus-Thinking shows you WHAT you're actually dealing with.**
 
 ### Why You Need Both:
 

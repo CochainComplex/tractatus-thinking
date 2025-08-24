@@ -10,8 +10,52 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 [![Tests](https://img.shields.io/badge/tests-218%20passing-brightgreen)](./tests)
 [![Coverage](https://img.shields.io/badge/coverage-67%25-yellow)](./coverage)
+[![npm version](https://badge.fury.io/js/tractatus_thinking.svg)](https://www.npmjs.com/package/tractatus_thinking)
+[![npm downloads](https://img.shields.io/npm/dm/tractatus_thinking.svg)](https://www.npmjs.com/package/tractatus_thinking)
 
 A Model Context Protocol (MCP) server that breaks down complex concepts into their fundamental logical components. Based on Wittgenstein's Tractatus method, it helps AI assistants analyze ideas systematically through hierarchical propositions.
+
+## 💡 Love Sequential-Thinking? You'll Need Tractatus-Thinking Too
+
+**If you use `sequential-thinking` MCP**, you know the power of structured reasoning. But sequential thinking shows you HOW to solve problems step-by-step. **Tractatus-Thinking shows you WHAT you're actually dealing with.**
+
+### Why You Need Both:
+
+| Sequential-Thinking | Tractatus-Thinking |
+|-------------------|-------------------|
+| Reveals the **process** | Reveals the **structure** |
+| Shows HOW to do something | Shows WHAT something IS |
+| Linear chain of steps | Hierarchical tree of concepts |
+| "First do A, then B, then C" | "A requires (B AND C AND D)" |
+| Great for execution | Great for understanding |
+| Finds the path forward | Finds hidden requirements |
+
+### The Power of Combination:
+- **Use Tractatus FIRST** to understand what you're dealing with - uncover all the hidden requirements and dependencies
+- **Then use Sequential** to plan how to address each requirement systematically
+- **Together**: Complete understanding + perfect execution
+
+### Real Example:
+**Question**: "How do I make my startup successful?"
+
+**Sequential-Thinking** gives you:
+```
+1. Identify a problem
+2. Build an MVP
+3. Find customers
+4. Iterate based on feedback
+5. Scale when ready
+```
+
+**Tractatus-Thinking** reveals:
+```
+Success = (Value Creation × Market Fit × Execution)
+- If ANY factor is zero, success is zero
+- Sequential thinking might perfect your execution (steps 1-5)
+- But miss that your market doesn't actually exist
+```
+
+**This is what sequential-thinking CAN'T do** - reveal the multiplicative nature of requirements where missing ANY single factor guarantees failure, no matter how well you execute the steps.
 
 ## What Makes Tractatus Powerful?
 
@@ -45,7 +89,7 @@ npm install
 npm run build
 ```
 
-#### Option B: NPM Global (once published)
+#### Option B: NPM Global
 ```bash
 npm install -g tractatus_thinking
 ```
